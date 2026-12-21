@@ -89,15 +89,63 @@ input[type=checkbox]{width:20px;height:20px}
 @media(prefers-reduced-motion:reduce){#ball{transition:none}.ez.tgt{animation:none}}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.clock{grid-column:1/-1;display:flex;gap:10px;justify-content:center;align-items:baseline}.tile{padding:8px 10px}.lab table{font-size:13px}}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.mode{display:block;text-align:left;padding:22px;border-radius:16px;border:3px solid var(--line);background:var(--card);min-height:150px}
+.mode b{display:block;font-family:"Saira Condensed",Impact,sans-serif;font-size:32px;line-height:1.1;margin-bottom:6px}
+.mode span{color:var(--mut)}.mode:hover{border-color:var(--tc)}.mode:focus-visible,.pick:focus-visible,.seg button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.simhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.bandhd{color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.rb{position:relative;height:10px;background:var(--soft);border-radius:99px}.rb i{position:absolute;top:0;bottom:0;border-radius:99px}
+.pts{font-family:"Saira Condensed",Impact,sans-serif;font-size:24px;font-weight:800}
+.mini{font-size:14px;color:var(--mut)}.plain{list-style:none;padding:0;margin:0}.plain li{padding:3px 0}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.pick{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:14px;max-width:100%}
+.pick[aria-pressed=true]{border-color:var(--ink);background:var(--soft);box-shadow:inset 4px 0 0 var(--ink)}
+.pick:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 12px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.field{display:grid;gap:4px;margin-bottom:12px}.field>span:first-child{font-weight:700}
+input[type=range]{width:100%;accent-color:#2c7436}
+.ticker{list-style:none;margin:0;padding:0;font-size:14px;max-height:260px;overflow:auto}
+.ticker li{padding:5px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:baseline}.ticker li:first-child{border:0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%}
+.pend{opacity:0;transition:opacity .2s}
+.prompt{border:3px solid var(--tc)}
+.timer{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}.timer i{display:block;height:100%;background:var(--tc);animation:drain linear forwards}
+@keyframes drain{from{width:100%}to{width:0}}
+.flash.fast{font-size:15px;font-weight:400;color:var(--mut)}
+table.wide{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}table.wide th,table.wide td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}table.wide th:first-child,table.wide td:first-child{text-align:left}
+.grade{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;font-size:20px}
+details summary{cursor:pointer;margin:10px 0}
+@media(prefers-reduced-motion:reduce){.timer i{animation:none}}
 </style>
 </head>
 <body>
+<div id="menu" class="band" hidden><div class="wrap">
+  <h1>Tri-Bowl</h1>
+  <p class="sub">Three teams, one Y-shaped field. Pick how you want to coach.</p>
+  <div class="modes">
+    <button class="mode" data-s="sim"><b>Sim a game</b><span>Scout two opponents, set your lineup and game plan, then watch it play out with the key plays and a few big calls.</span></button>
+    <button class="mode" data-s="pbp"><b>Play by play</b><span>Call every snap yourself. CPU teams, rule options and the balance lab are here too.</span></button>
+  </div>
+</div></div>
+<div id="sim" class="band" hidden><div class="wrap">
+  <div class="simhead"><h1>Tri-Bowl Sim</h1><button class="go dark" data-s="menu">Menu</button></div>
+  <section id="simSetup"></section>
+  <section id="simView" hidden></section>
+  <section id="simPost" hidden></section>
+</div></div>
+<div id="pbp" hidden>
 <div class="band"><div class="wrap">
-  <h1>Tri-Bowl v2</h1>
+  <div class="simhead"><h1>Tri-Bowl v2</h1><button class="go dark" data-s="menu">Menu</button></div>
   <p class="sub">Generated 20-man rosters, d20 rolls with crits, and the Spoiler as an uneasy ally. Prototype for testing the design doc's rules.</p>
   <div class="board" id="board"></div>
-  <div class="game">
-    <div class="stadium"><svg id="field" viewBox="0 40 600 500" role="img" aria-label="Y-shaped field with three end zones"></svg></div>
+  <div class="game" id="pbpGame">
+    <div class="stadium" id="stadium"><svg id="field" viewBox="0 40 600 500" role="img" aria-label="Y-shaped field with three end zones"></svg></div>
     <div class="panel">
       <div class="card" id="sit"></div>
       <div class="card"><div class="flash" id="flash"></div><ul class="rolls" id="rolls"></ul></div>
@@ -156,6 +204,7 @@ input[type=checkbox]{width:20px;height:20px}
     </div>
   </section>
 </div></div>
+</div>
 <script>
 {
 const TEAMS=[{n:'Red',c:'#d93a3a'},{n:'Blue',c:'#2e6bd6'},{n:'Gold',c:'#d99a00'}];
@@ -173,7 +222,10 @@ const OPT={
 };
 const ROLE={off:'Offense',def:'Defense',spo:'Spoiler',commit:'Spoiler'};
 OPT.commit={help:['Help','Commit your 3 to this drive. Earn +1 if it ends without a score, and you can still hunt takeaways.'],abdicate:['Abdicate','Sit this drive out. Your 3 rest, but no point and no takeaway chances.']};
-const $=id=>document.getElementById(id),rnd=Math.random,nm=i=>TEAMS[i].n;
+let RNG=Math.random,SIM=null,QUIET=false;
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seedRng=x=>{RNG=mulberry(x)};
+const $=id=>document.getElementById(id),rnd=()=>RNG(),nm=i=>TEAMS[i].n;
 const gauss=(m,s)=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pickW=o=>{let t=0;for(const k in o)t+=o[k];let r=rnd()*t;for(const k in o){r-=o[k];if(r<=0)return k}return Object.keys(o)[0]};
@@ -214,6 +266,7 @@ function roll(p,label,abm,dc,o={}){
   if(has(p,'Kingmaker')&&g.T===leader()&&p.team===g.O)adv=true;
   if(has(p,'Clutch')&&g.period===3&&g.clock<180)adv=true;
   if(has(p,'Hub Specialist')&&Math.abs(g.p)<5)adv=true;
+  if(g.installs){const e=installFx(p,label);if(e==='adv')adv=true;else if(e==='dis')dis=true}
   if(adv&&dis)adv=dis=false;
   const a=1+Math.floor(rnd()*20),b=1+Math.floor(rnd()*20),d=adv?Math.max(a,b):dis?Math.min(a,b):a;
   const crowd=(g.host===p.team&&g.period===3)?1:0;
@@ -221,7 +274,8 @@ function roll(p,label,abm,dc,o={}){
   const ch=d>=critAt(p)&&(p.ab.LCK>7||1+Math.floor(rnd()*20)>=11),cm=d===1;
   const tot=d+bonus,ok=ch||(!cm&&tot>=dc);
   if(ST){ST.rolls++;if(ch)ST.ch++;if(cm)ST.cm++}
-  g.rolls.push({label,who:p.n,d,adv:adv?'adv':dis?'dis':'',bonus,tot,dc,ok,ch,cm});
+  g.rolls.push({label,who:p.n,team:p.team,d,adv:adv?'adv':dis?'dis':'',bonus,tot,dc,ok,ch,cm});
+  if(g.stats){const q=g.stats.pl[p.id]||(g.stats.pl[p.id]={n:0,ok:0,ch:0,cm:0});q.n++;if(ok)q.ok++;if(ch)q.ch++;if(cm)q.cm++}
   return{ok,m:tot-dc,ch,cm};
 }
 
@@ -257,13 +311,14 @@ function updField(){
 
 /* flow */
 function leader(){const m=Math.max(...g.score),L=[0,1,2].filter(i=>g.score[i]===m);return L.length===1?L[0]:null}
-function note(m){if(!g.quiet){g.log.unshift(m);if(g.log.length>40)g.log.pop()}}
+function note(m){if(g.feed)g.feed.push(m);if(!g.quiet){g.log.unshift(m);if(g.log.length>40)g.log.pop()}}
 function flash(m,sc){g.flash=m;g.flashScore=!!sc;note(m)}
 const humans=()=>cfg.ctrl.filter(c=>c==='human').length;
 function readCfg(){return{ctrl:[0,1,2].map(i=>$('c'+i).value),len:+$('len').value,lock:$('lock').checked,pay:$('pay').checked,bonus:$('bonus').value,revenge:$('rev').checked,tired:$('tired').checked}}
-function newGameCore(boost,strat){
-  g={strat:strat||[],since:[0,0,0],lastBy:[null,null,null],inDrive:false,score:[0,0,0],period:1,clock:cfg.len,lastT:[null,null,null],log:[],ot:false,phase:'',T:null,flash:'',picks:{},queue:[],rolls:[],host:Math.floor(rnd()*3),quiet:!!ST&&ST.quiet};
-  g.teams=[0,1,2].map(i=>genTeam(i,i===0?boost:0));g.order=[0,1,2].sort(()=>rnd()-.5);
+function newGameCore(boost,strat,teams,plans){
+  g={strat:strat||[],since:[0,0,0],lastBy:[null,null,null],inDrive:false,score:[0,0,0],period:1,clock:cfg.len,lastT:[null,null,null],log:[],ot:false,phase:'',T:null,flash:'',picks:{},queue:[],rolls:[],host:Math.floor(rnd()*3),quiet:(!!ST&&ST.quiet)||QUIET,plans:plans||[null,null,null]};
+  if(plans){g.feed=[];g.drives=[];g.att=[[0,0,0],[0,0,0],[0,0,0]];g.stats=[0,1,2].map(newStats);g.stats.pl={};g.installs=SIM&&SIM.live?mkInstalls():null}
+  g.teams=teams||[0,1,2].map(i=>genTeam(i,i===0?boost:0));g.order=[0,1,2].sort(()=>rnd()-.5);
   flash(`Opening kickoff. ${nm(g.host)} hosts. ${nm(g.order[0])} receives.`);
   kickoff(g.order[0],g.order[2]);
 }
@@ -282,7 +337,8 @@ function targetOpts(){const all=[0,1,2].filter(t=>t!==g.O);return cfg.lock&&g.fr
 function beginDrive(O,abs,fresh){
   g.O=O;g.abs=abs;g.fresh=fresh;g.retg=false;g.T=null;
   const o=targetOpts();
-  if(cfg.ctrl[O]==='cpu')setTarget(cpuTarget(o));
+  if(g.plans[0]||g.plans[1]||g.plans[2])restRule();
+  if(cfg.ctrl[O]==='cpu'){if(o.length>1&&wantPrompt('target',O)){const d=cpuTarget(o);return ask('target',O,d,o.map(t=>({v:t,label:'Attack '+nm(t),desc:targetDesc(O,t)})),v=>setTarget(+v))}setTarget(cpuTarget(o))}
   else if(o.length===1){note(`Rotation lock: ${nm(O)} must attack ${nm(o[0])}.`);setTarget(o[0])}
   else{g.phase='target';g.cover=humans()>1}
 }
@@ -293,31 +349,34 @@ function setTarget(T){
   if(a.arm===T){g.p=a.d;g.B=g.O}else if(a.arm==null||a.d===0){g.p=0;g.B=g.O}else{g.B=a.arm;g.p=-a.d}
   g.down=1;g.togo=Math.min(10,50-g.p);
   note(`${nm(g.O)} attacks ${nm(T)}. ${nm(g.S)} is the Spoiler.`);
+  if(g.stats)trackTarget(T);
   startPlay();
 }
 function doRetarget(){
   const nt=other(g.O,g.T);if(g.p>0){g.B=g.T;g.p=-g.p}
   g.T=nt;g.S=other(g.O,nt);g.lastT[g.O]=nt;g.retg=true;g.down=1;g.togo=Math.min(10,50-g.p);
+  if(g.drive){g.drive.T=nt;g.drive.S=g.S}
   flash(`${nm(g.O)} re-targets through the Hub and now attacks ${nm(nt)}. 1st and 10.`);
   if(cfg.pay){g.commit=null;if(!g.queue.includes('commit'))g.queue.splice(1,0,'commit')}
 }
 function startPlay(){g.picks={};g.queue=cfg.pay&&g.commit==null?['off','commit','def','spo']:['off','def','spo'];advance()}
 function teamOf(r){return r==='off'?g.O:r==='def'?g.T:g.S}
-function setPick(r,v){if(r==='commit'){g.commit=v;if(ST){ST.commits++;if(v==='abdicate')ST.abd++}if(v==='abdicate')note(`${nm(g.S)} abdicates the Spoiler role this drive.`)}else g.picks[r]=v}
+function setPick(r,v){if(r==='commit'){g.commit=v;if(g.stats)g.stats[g.S].commit[v]++;if(ST){ST.commits++;if(v==='abdicate')ST.abd++}if(v==='abdicate')note(`${nm(g.S)} abdicates the Spoiler role this drive.`)}else g.picks[r]=v}
 function advance(){
   while(g.queue.length){
     const r=g.queue[0],t=teamOf(r);
     if(r!=='off'&&(g.picks.off==='punt'||g.picks.off==='fg')){g.queue.shift();continue}
     if(r==='spo'&&g.commit==='abdicate'){g.picks.spo='layoff';g.queue.shift();continue}
-    if(cfg.ctrl[t]==='cpu'){setPick(r,cpuPick(r));g.queue.shift();continue}
+    if(cfg.ctrl[t]==='cpu'){if(simPrompt(r,t))return;setPick(r,cpuPick(r));g.queue.shift();continue}
     g.phase='pick';g.picker=r;g.cover=humans()>1;return;
   }
   if(humans()===0){g.phase='snap';return}
   resolve();
 }
-function score(X,pts,msg,on){g.score[X]+=pts;if(ST)ST.pts[X]+=pts;if(on!=null){g.since[on]=0;g.lastBy[on]=X}if(g.inDrive&&X===g.O)g.driveScored=true;flash(`${msg} ${nm(X)} +${pts}.`,true)}
+function score(X,pts,msg,on){g.score[X]+=pts;if(ST)ST.pts[X]+=pts;if(on!=null){g.since[on]=0;g.lastBy[on]=X;if(g.stats)g.stats[X].ptsVs[on]+=pts}if(g.inDrive&&X===g.O){g.driveScored=true;if(g.drive)g.drive.pts+=pts;if(g.feed&&g.commit==='abdicate'&&on===g.T)msg+=` ${nm(g.S)} sat this drive out. That's the kingmaker play.`}flash(`${msg} ${nm(X)} +${pts}.`,true)}
 function endDrive(ended){
   if(!g.inDrive)return;g.inDrive=false;for(let t=0;t<3;t++)g.since[t]++;
+  if(g.drives&&g.drive){g.drive.commit=g.commit;g.drive.res=ended?resultOf(g.flash):'End of period';g.drives.push(g.drive);g.drive=null}
   if(ended&&cfg.pay&&g.commit==='help'&&!g.driveScored){g.score[g.S]+=1;if(ST){ST.pts[g.S]+=1;ST.assist++}g.flash+=` ${nm(g.S)} +1 Spoiler assist.`;note(`${nm(g.S)} earns a Spoiler assist.`)}
 }
 function bestBy(t,f){return [...g.teams[t].spo].sort((a,b)=>f(b)-f(a))[0]}
@@ -370,7 +429,7 @@ function resolve(){
   }
   if(gain&&!to&&(whiff||wrong)){const b=whiff?10:pen;y+=b;txt+=whiff?` (${nm(S)} whiffs, +10)`:` (${nm(S)} guessed wrong, +${b})`}
   if(ST){const c=ST.calls[spo];c.n++;if(!to)c.y+=y;if(to&&to.by===S)c.to++;if(spo==='layoff'&&leader()===T&&T!==S)ST.layLead++}
-  g.clock-=t;stamina(spo);
+  g.clock-=t;stamina(spo);if(g.stats)trackPlay(off,def,spo,y,to);
   if(to)return turnover(to,g.p+(to.spot??y));
   if(gain||y)txt+=y>=0?` for ${y}.`:` for a loss of ${-y}.`;else txt+='.';
   g.p+=y;
@@ -418,7 +477,7 @@ function after(next){
 function endPeriod(){
   note(`End of period ${g.period}.`);
   for(const t of g.teams)for(const p of t.ros)p.st=Math.min(100,p.st+25);
-  if(g.period<3){g.period++;g.clock=cfg.len;const rc=g.order[g.period-1];flash(`Period ${g.period}: ${nm(rc)} receives the opening kickoff.`);return kickoff(rc,g.order[(g.period)%3])}
+  if(g.period<3){const go=()=>{g.period++;g.clock=cfg.len;const rc=g.order[g.period-1];flash(`Period ${g.period}: ${nm(rc)} receives the opening kickoff.`);return kickoff(rc,g.order[(g.period)%3])};if(g.stats)adaptCPU();if(wantPrompt('adjust')){g.phase='adjust';g.resume=go;return}return go()}
   const L=leader();if(L!=null)return finish(L,'');
   const m=Math.max(...g.score);g.ot=true;g.otRounds=0;g.otOrder=[0,1,2].filter(i=>g.score[i]===m);g.otIdx=0;
   flash(`Tied for first: OVERTIME. ${g.otOrder.map(nm).join(', ')} each get one drive.`);beginDrive(g.otOrder[0],{arm:g.otOrder[0],d:25},true);
@@ -435,7 +494,7 @@ function finish(L,how){g.phase='over';g.T=null;flash(`Final whistle. ${nm(L)} wi
 
 /* CPU coaches */
 function cpuTarget(o){
-  const L=leader(),st=g.strat[g.O];
+  const L=leader(),st=g.strat[g.O];if(g.plans[g.O]){const r=planTarget(o,L);if(r!=null)return r}
   if(st==='leader'&&o.includes(L))return L;
   if(st==='random')return pickA(o);
   const above=[0,1,2].filter(x=>x!==g.O&&g.score[x]>g.score[g.O]).sort((a,b)=>g.score[a]-g.score[b])[0];
@@ -446,10 +505,11 @@ function cpuTarget(o){
     if(s>bs){bs=s;best=t}}
   return best;
 }
-function cpuCommit(){const L=leader(),st=g.teams[g.S].spo.reduce((a,p)=>a+p.st,0)/3;
+function cpuCommit(){const L=leader(),st=g.teams[g.S].spo.reduce((a,p)=>a+p.st,0)/3;if(g.plans[g.S])return planCommit(st);
   if(L===g.T&&L!==g.S&&g.score[g.T]-g.score[g.S]>=4&&rnd()<.6)return'abdicate';
   if(st<45&&rnd()<.5)return'abdicate';return'help'}
 function cpuPick(r){
+  const P=g.plans[teamOf(r)];if(P)return planPick(r,P);
   const tg=g.togo,L=leader();
   if(r==='off'){
     if(Math.abs(g.p)<5&&!g.retg){const nt=other(g.O,g.T);if(L===nt&&L!==g.T&&rnd()<.8)doRetarget()}
@@ -554,7 +614,368 @@ document.addEventListener('click',e=>{
   else if(a==='snap')resolve();
   render();
 });
-drawField();newGame();
+/* ===== Sim mode: plans, CPU coach hooks, intel ===== */
+const DEFP={bal:{stop:1,zone:1,blitz:1},run:{stop:2.2,zone:.7,blitz:1},cover:{stop:.6,zone:2.2,blitz:.8},blitz:{stop:.8,zone:.7,blitz:2.4}};
+const DEFN={bal:'Balanced',run:'Sell out vs the run',cover:'Coverage first',blitz:'Blitz-heavy'};
+const POSN={ally:'Ally',opp:'Opportunist',sab:'Saboteur'};
+const POSD={ally:'Help stop the drive: mostly Support.',opp:'Help, but hunt takeaways with jump routes and strips.',sab:'Sit the drive out and let them get scored on.'};
+const TGTN={smart:'Best available (staff judgment)',leader:'Hunt the leader',soft:'Softest defense',rotate:'Rotate evenly'};
+const HUBN={never:'Never',stalled:'When stalled (3rd down or later)',aggr:'Aggressive: whenever it helps'};
+const RISKN={cons:'Conservative',norm:'Normal',aggr:'Aggressive'};
+const ORDERS={
+ protect:['Protect a lead','If we lead by 8+ in period 3, run more, skip deep shots and play it safe on 4th down.'],
+ chase:['Chase late','If we trail in the last 3:00 of period 3 or in overtime, throw deep and go for it on 4th down.'],
+ sabLeader:['Sabotage the leader','If another team leads and is defending, we sit out as Spoiler.'],
+ restSpo:['Rest tired Spoilers','If our Spoiler package is under 40% stamina, sit out the drive.'],
+ huntLate:['Hunt the leader late','In period 3, attack the leader whenever the rotation lock allows.']
+};
+const INST={
+ rush:['Pass-rush plan','Their blockers roll with disadvantage when you blitz them.'],
+ cover:['Coverage plan','Their catches roll with disadvantage against your zone.'],
+ fits:['Run fits','Their runs roll with disadvantage against your run stop.'],
+ script:['Opening script','Your plays attacking them roll with advantage.']
+};
+const STYLES=[
+ {name:'Air Raid',pass:.7,deep:.45,def:'bal',post:'opp',tgt:'smart'},
+ {name:'Ground and Pound',pass:.33,deep:.2,def:'run',post:'ally',tgt:'smart'},
+ {name:'Blitz-happy',pass:.5,deep:.3,def:'blitz',post:'opp',tgt:'soft'},
+ {name:"Bend, don't break",pass:.5,deep:.25,def:'cover',post:'ally',tgt:'smart',risk:'cons'},
+ {name:'Kingmakers',pass:.55,deep:.35,def:'bal',post:'opp',tgt:'leader',orders:['sabLeader','huntLate']},
+ {name:'Ball hawks',pass:.5,deep:.35,def:'cover',post:'opp',tgt:'smart',risk:'aggr'}
+];
+const TENDN={pass:'Pass rate',deep:'Deep shots, of passes',stop:'Run stop calls',zone:'Zone calls',blitz:'Blitz calls',abd:'Sits out as Spoiler',hunt:'Hunts takeaways as Spoiler',leader:'Attacks the leader'};
+const WID=[.22,.15,.1,.06,.035,.015],INST_LEFT=10,PREP=10;
+function newPlan(o={}){const P=Object.assign({tgt:'smart',hub:'stalled',pass:.5,deep:.3,risk:'norm',orders:[],rest:0},o);P.def=Object.assign({0:'bal',1:'bal',2:'bal'},o.def);P.post=Object.assign({0:'opp',1:'opp',2:'opp'},o.post);P.adj={stop:1,zone:1,blitz:1};return P}
+function stylePlan(s){const j=()=>(rnd()-.5)*.1;return newPlan({style:s.name,tgt:s.tgt,hub:pickA(['stalled','aggr']),pass:clamp(s.pass+j(),.2,.8),deep:clamp(s.deep+j(),.1,.6),risk:s.risk||'norm',def:{0:s.def,1:s.def,2:s.def},post:{0:s.post,1:s.post,2:s.post},orders:[...(s.orders||[])],rest:pickA([0,40,55])})}
+const clonePlan=P=>JSON.parse(JSON.stringify(P));
+function newStats(){const z=()=>({n:0,y:0});return{off:{run:z(),short:z(),deep:z()},def:{stop:z(),zone:z(),blitz:z()},spo:{support:0,jump:0,strip:0,layoff:0},commit:{help:0,abdicate:0},spoTO:0,ptsVs:[0,0,0],tgt:{n:0,ln:0,l:0},vs:[0,0,0]}}
+const addZ=(a,b)=>{a.n+=b.n;a.y+=b.y};
+const lead=t=>g.score[t]-Math.max(...[0,1,2].filter(x=>x!==t).map(x=>g.score[x]));
+const late=()=>g.ot||(g.period===3&&g.clock<180);
+function effOff(t,P){let pass=P.pass,deep=P.deep,risk=P.risk;const o=P.orders;
+ if(o.includes('protect')&&g.period===3&&lead(t)>=8){pass*=.6;deep*=.3;risk='cons'}
+ if(o.includes('chase')&&late()&&lead(t)<0){pass=Math.max(pass,.65);deep=Math.max(deep,.5);risk='aggr'}
+ return{pass,deep,risk}}
+function effPost(S,T,P){const L=leader();if(P.orders.includes('sabLeader')&&L===T&&L!==S)return'sab';return P.post[T]}
+function defQ(t){return g.teams[t].def6.reduce((a,p)=>a+pmod(p)+fat(p)+Math.max(mod(p.ab.STR),mod(p.ab.DEX)),0)/6}
+function planTarget(o,L){const P=g.plans[g.O];let m=P.tgt;
+ if(P.orders.includes('huntLate')&&g.period===3&&L!=null&&L!==g.O)m='leader';
+ if(m==='leader'&&o.includes(L))return L;
+ if(m[0]==='f'&&o.includes(+m[1]))return +m[1];
+ if(m==='soft')return[...o].sort((a,b)=>defQ(a)-defQ(b))[0];
+ if(m==='rotate'&&g.att)return[...o].sort((a,b)=>g.att[g.O][a]-g.att[g.O][b])[0];
+ return null}
+function planCommit(st){const P=g.plans[g.S];
+ if(P.orders.includes('restSpo')&&st<40)return'abdicate';
+ const pos=effPost(g.S,g.T,P);
+ if(pos==='sab')return rnd()<.85?'abdicate':'help';
+ if(st<(pos==='ally'?25:35)&&rnd()<.5)return'abdicate';return'help'}
+function fourth(P,t){const tg=g.togo,dist=50-g.p,behind=Math.max(...g.score)-g.score[t],lt=late()&&behind>0,risk=effOff(t,P).risk,go=tg<=3?'run':'short';
+ if(lt&&behind>3)return go;
+ if(risk==='aggr'){if(tg<=3&&g.p>-25)return go;if(dist<=38)return'fg';if(tg<=5&&g.p>10)return go;return'punt'}
+ if(risk==='cons'){if(dist<=36)return'fg';if(tg<=1&&g.p>0)return go;return lt?go:'punt'}
+ if(dist<=36)return'fg';if((tg<=2&&g.p>-15)||lt)return go;return'punt'}
+function planPick(r,P){const tg=g.togo,t=teamOf(r);
+ if(r==='off'){
+  if(Math.abs(g.p)<5&&!g.retg&&!g.hubAsked&&P.hub!=='never'){const nt=other(g.O,g.T),L=leader();
+   if(P.hub==='stalled'?g.down>=3:((L===nt&&L!==g.T)||defQ(nt)<defQ(g.T)-1))doRetarget()}
+  if(g.down===4)return fourth(P,t);
+  const e=effOff(t,P),w=tg<=3?{run:6,short:3,deep:1}:tg>=8?{run:2.5,short:4.5,deep:3}:{run:4.5,short:4,deep:1.5};
+  w.run*=(1-e.pass)*2;w.short*=e.pass*2*(1-e.deep)/.7;w.deep*=e.pass*2*e.deep/.3;return pickW(w)}
+ if(r==='def'){const w=tg>=7?{zone:5.5,blitz:3,stop:1.5}:tg<=3?{stop:5.5,blitz:3,zone:1.5}:{stop:3.5,zone:3.5,blitz:3},d=DEFP[P.def[g.O]];for(const k in w)w[k]*=d[k]*P.adj[k];return pickW(w)}
+ if(r==='commit')return cpuCommit();
+ if(g.spoLock&&SIM&&t===SIM.you)return g.spoLock;
+ const pos=effPost(g.S,g.T,P),w=tg>=7?{jump:5,support:2.5,strip:1.5}:tg<=3?{strip:5,support:2.5,jump:1.5}:{jump:3,strip:3,support:3.5};
+ if(pos==='ally')w.support*=3;if(pos==='opp')w.support*=.4;
+ if(!cfg.pay)w.layoff=pos==='sab'?20:.3;
+ return pickW(w)}
+function restRule(){for(let t=0;t<3;t++){const P=g.plans[t];if(!P||!P.rest)continue;const T=g.teams[t],d6=T.def6,bench=T.ros.filter(p=>['DL','LB','CB','S'].includes(p.pos)&&!d6.includes(p));
+ for(let i=0;i<6;i++){const p=d6[i];if(p.st>=P.rest)continue;bench.sort((a,b)=>b.st-a.st);const b=bench[0];if(b&&b.st>p.st+15){d6[i]=b;bench[0]=p;if(SIM&&t===SIM.you)note(`${nm(t)} rests ${p.n} (${p.pos}); ${b.n} steps into the defending six.`)}}}}
+function mkInstalls(){return SIM.prep.inst.map(x=>({...x,left:INST_LEFT,used:0}))}
+function installFx(p,label){const Y=SIM?SIM.you:null;if(Y==null)return'';const dc=g.picks&&g.picks.def;
+ for(const I of g.installs){if(I.left<=0)continue;let hit='';
+  if(I.k==='rush'&&p.team===I.t&&g.T===Y&&label==='Block'&&dc==='blitz')hit='dis';
+  else if(I.k==='cover'&&p.team===I.t&&g.T===Y&&label==='Catch'&&dc==='zone')hit='dis';
+  else if(I.k==='fits'&&p.team===I.t&&g.T===Y&&label==='Run'&&dc==='stop')hit='dis';
+  else if(I.k==='script'&&p.team===Y&&g.O===Y&&g.T===I.t&&['Run','Throw','Deep throw','Catch'].includes(label))hit='adv';
+  if(hit){I.left--;I.used++;return hit}}
+ return''}
+function trackTarget(T){const O=g.O,L=leader(),s=g.stats[O].tgt;s.n++;if(L!=null&&L!==O){s.ln++;if(T===L)s.l++}g.att[O][T]++;g.stats[O].vs[T]++;
+ g.drive={O,T,S:g.S,plays:0,y:0,pts:0,period:g.period,spo:{support:0,jump:0,strip:0,layoff:0}};g.hubAsked=false;g.spoAsked=false;g.spoLock=null;g.fourthAsked=false}
+function trackPlay(off,def,spo,y,to){const S=g.stats,yy=to?0:y;S[g.O].off[off].n++;S[g.O].off[off].y+=yy;S[g.T].def[def].n++;S[g.T].def[def].y+=yy;S[g.S].spo[spo]++;if(to&&to.by===g.S)S[g.S].spoTO++;
+ if(g.drive){g.drive.plays++;g.drive.y+=yy;g.drive.spo[spo]++}}
+function resultOf(f){return /Intercepted|Stripped|Strip-sack|Fumble|muffs/.test(f)?'Turnover':/TOUCHDOWN|all the way back|takes the (kickoff|punt)/.test(f)?'TD':/field goal is GOOD/.test(f)?'FG':/SAFETY/.test(f)?'Safety':/downs/.test(f)?'Downs':/no good|BLOCKED/.test(f)?'Missed FG':/punt|Touchback|shanks/i.test(f)?'Punt':'Drive over'}
+function adaptCPU(){for(let t=0;t<3;t++){const P=g.plans[t];if(!P||(SIM&&t===SIM.you))continue;const s=g.stats[t],r=s.off.run,ps={n:s.off.short.n+s.off.deep.n,y:s.off.short.y+s.off.deep.y};
+ if(r.n>=4&&ps.n>=4){const d=ps.y/ps.n-r.y/r.n;if(d>1.5&&P.pass<.8){P.pass=Math.min(.8,P.pass+.1);note(`${nm(t)} adjusts: throwing more.`)}else if(d<-1.5&&P.pass>.2){P.pass=Math.max(.2,P.pass-.1);note(`${nm(t)} adjusts: running more.`)}}
+ const ds=Object.entries(s.def).filter(([,v])=>v.n>=3).map(([k,v])=>[k,v.y/v.n]).sort((a,b)=>a[1]-b[1]);
+ if(ds.length>=2&&ds[ds.length-1][1]-ds[0][1]>1.5){P.adj[ds[0][0]]*=1.35;P.adj[ds[ds.length-1][0]]*=.75;note(`${nm(t)} adjusts its defense: more ${OPT.def[ds[0][0]][0].toLowerCase()}.`)}}}
+function wantPrompt(kind,t){if(!SIM||!SIM.live||SIMV.speed==='instant'||SIM.involve==='off')return false;
+ if(kind==='adjust')return true;
+ if(t!==SIM.you)return false;const co=SIM.involve==='coord',big=g.period===3||g.ot;
+ if(kind==='target')return co||big;
+ if(kind==='fourth'){const dist=50-g.p;return co||(g.period>=2&&(dist<=40||g.togo<=2)&&lead(t)>-10)}
+ if(kind==='hub')return co||big||leader()===other(g.O,g.T);
+ if(kind==='spo')return(co||big)&&g.p>=35&&!g.spoAsked;
+ return false}
+function ask(kind,t,def,opts,fn){g.phase='prompt';g.prompt={kind,t,def,opts,fn}}
+function targetDesc(O,t){return`A touchdown is worth ${tdv(O,t)}. Their defense is at ${Math.round(defSt(t))}% stamina.${g.abs.arm===t?' The ball is already in their arm.':''} ${nm(other(O,t))} becomes the Spoiler.`}
+function simPrompt(r,t){if(!SIM||!SIM.live||t!==SIM.you)return false;
+ if(r==='off'){
+  if(Math.abs(g.p)<5&&!g.retg&&!g.hubAsked&&wantPrompt('hub',t)){const nt=other(g.O,g.T);g.hubAsked=true;
+   ask('hub',t,'stay',[{v:'stay',label:`Stay on ${nm(g.T)}`,desc:`Keep attacking ${nm(g.T)}. It's ${ord(g.down)} and ${g.togo}.`},{v:'switch',label:`Switch to ${nm(nt)}`,desc:`Re-target through the Hub and reset to 1st and 10. A touchdown there is worth ${tdv(g.O,nt)}.`}],v=>{if(v==='switch')doRetarget();advance()});return true}
+  if(g.down===4&&!g.fourthAsked&&wantPrompt('fourth',t)){g.fourthAsked=true;const d=fourth(g.plans[t],t),dist=50-g.p,opts=[{v:'punt',label:'Punt',desc:'Flip the field.'}];
+   if(dist<=45)opts.push({v:'fg',label:`Field goal (${dist+17} yds)`,desc:'Your kicker rolls; longer kicks are harder.'});
+   opts.push({v:g.togo<=3?'run':'short',label:'Go for it',desc:`${g.togo} to go, ${dist} yards from the end zone.`});
+   ask('fourth',t,opts.some(o=>o.v===d)?d:'punt',opts,v=>{g.fourthAsked=false;setPick('off',v);g.queue.shift();advance()});return true}}
+ if(r==='spo'&&g.commit!=='abdicate'&&wantPrompt('spo',t)){g.spoAsked=true;const d=planPick('spo',g.plans[t]);
+  ask('spo',t,d==='layoff'?'support':d,['support','jump','strip'].map(k=>({v:k,label:OPT.spo[k][0],desc:OPT.spo[k][1]})),v=>{g.spoLock=v;setPick('spo',v);g.queue.shift();advance()});return true}
+ return false}
+function probs(){if(g.phase==='over'){const L=leader();return[0,1,2].map(i=>i===L?1:0)}const rem=g.ot?0:(3-g.period)*cfg.len+Math.max(0,g.clock),tau=3+rem*.012,e=g.score.map(s=>Math.exp(s/tau)),z=e[0]+e[1]+e[2];return e.map(x=>x/z)}
+
+/* ===== Sim mode: setup data ===== */
+const SIMCFG={ctrl:['cpu','cpu','cpu'],len:480,lock:true,pay:true,bonus:'bounty',revenge:false,tired:true};
+const SIMV={speed:'key',timer:null,tri:[],ticker:[],ptimer:null};
+const teamCopy=T=>({...T,def6:[...T.def6],spo:[...T.spo]});
+const restAll=()=>SIM.teams.forEach(T=>T.ros.forEach(p=>p.st=100));
+function simPast(t,n){const agg=newStats(),res=[];QUIET=true;
+ for(let i=0;i<n;i++){const teams=[0,1,2].map(k=>k===t?teamCopy(SIM.teams[t]):genTeam(k,Math.round(gauss(0,3))));
+  const plans=[0,1,2].map(k=>k===t?clonePlan(SIM.cpu[t]):stylePlan(pickA(STYLES)));
+  newGameCore(0,[],teams,plans);let guard=0;while(g.phase==='snap'&&guard++<4000)resolve();
+  const s=g.stats[t];for(const k in s.off)addZ(agg.off[k],s.off[k]);for(const k in s.def)addZ(agg.def[k],s.def[k]);for(const k in s.spo)agg.spo[k]+=s.spo[k];
+  agg.commit.help+=s.commit.help;agg.commit.abdicate+=s.commit.abdicate;agg.spoTO+=s.spoTO;for(const k in s.tgt)agg.tgt[k]+=s.tgt[k];
+  res.push({place:[0,1,2].sort((a,b)=>g.score[b]-g.score[a]).indexOf(t)+1,score:g.score.map(Math.floor)});
+  restAll()}
+ QUIET=false;return{agg,res}}
+function tend(a){const o=a.off,pa=o.short.n+o.deep.n,tot=pa+o.run.n||1,d=a.def,dt=d.stop.n+d.zone.n+d.blitz.n||1,sp=a.spo,st=sp.support+sp.jump+sp.strip+sp.layoff||1,cm=a.commit.help+a.commit.abdicate;
+ return{pass:pa/tot,deep:o.deep.n/(pa||1),stop:d.stop.n/dt,zone:d.zone.n/dt,blitz:d.blitz.n/dt,abd:cm?a.commit.abdicate/cm:0,hunt:(sp.jump+sp.strip)/st,leader:a.tgt.ln?a.tgt.l/a.tgt.ln:.5}}
+function newSim(){const you=SIM?SIM.you:0,speed=SIM?SIM.speed:'key',involve=SIM?SIM.involve:'key';
+ SIM={you,speed,involve,seed:(Date.now()%1e9)|0,week:1,live:false,step:1,view:'setup'};
+ seedRng(SIM.seed);cfg={...SIMCFG};
+ SIM.teams=[0,1,2].map(i=>genTeam(i,0));
+ SIM.cpu=[0,1,2].map(()=>stylePlan(pickA(STYLES)));
+ SIM.intel=[0,1,2].map(t=>{const{agg,res}=simPast(t,4);return{tr:tend(agg),res,u:Object.fromEntries(Object.keys(TENDN).map(k=>[k,(rnd()-.5)*1.2]))}});
+ SIM.mine=newPlan();resetPrep()}
+function resetPrep(){SIM.prep={scout:[0,0,0],inst:[]}}
+const opps=()=>[0,1,2].filter(t=>t!==SIM.you);
+const prepUsed=()=>SIM.prep.scout.reduce((a,b)=>a+b,0)+3*SIM.prep.inst.length;
+function rangeOf(t,k){const I=SIM.intel[t],W=WID[SIM.prep.scout[t]],c=clamp(I.tr[k]+I.u[k]*W,0,1);return[clamp(c-W,0,1),clamp(c+W,0,1),c]}
+const pc=x=>Math.round(100*x)+'%';
+const avg=(ps,f)=>ps.reduce((a,p)=>a+f(p),0)/(ps.length||1);
+const spoGrade=p=>mod(p.ab.WIS)*2+mod(p.ab.DEX)+(p.tags.includes('Ball Hawk')?2:0);
+function edges(Y,t){const A=SIM.teams[Y].ros,B=SIM.teams[t].ros,by=(R,ps)=>R.filter(p=>ps.includes(p.pos)),blk=p=>pmod(p)+mod(p.ab.STR),hands=p=>pmod(p)+mod(p.ab.DEX);
+ return[['Your blockers vs their pass rush',avg(by(A,['OL']),blk)-avg(by(B,['DL']),blk)],
+  ['Your receivers vs their coverage',avg(by(A,['WR','TE']),hands)-avg(by(B,['CB','S']),hands)],
+  ['Your run game vs their front',avg(by(A,['RB']),p=>pmod(p)+Math.max(mod(p.ab.STR),mod(p.ab.DEX)))-avg(by(B,['DL','LB']),p=>mod(p.ab.STR)+pmod(p)/2)],
+  ['Your coverage vs their receivers',avg(by(A,['CB','S']),hands)-avg(by(B,['WR','TE']),hands)]].map(([l,d])=>({l,d:Math.round(d)}))}
+function keysToGame(){const Y=SIM.you,out=[];
+ for(const t of opps()){const c=k=>rangeOf(t,k)[2],T=SIM.teams[t];
+  if(c('pass')>.58)out.push([c('pass'),`${nm(t)} throws about ${pc(c('pass'))} of the time. Coverage first, or a Coverage plan, should pay.`]);
+  if(c('pass')<.42)out.push([1-c('pass'),`${nm(t)} runs on about ${pc(1-c('pass'))} of plays. Sell out vs the run, or install Run fits.`]);
+  if(c('blitz')>.4)out.push([c('blitz'),`${nm(t)} blitzes on about ${pc(c('blitz'))} of snaps. Short passes beat the blitz.`]);
+  if(c('abd')>.25)out.push([c('abd')+.2,`${nm(t)} sits out as Spoiler on about ${pc(c('abd'))} of drives. Don't count on them when you're defending.`]);
+  if(c('leader')>.7)out.push([c('leader')-.1,`${nm(t)} goes after the leader. If you get ahead, expect them to come for you.`]);
+  const e=edges(Y,t).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];if(e&&Math.abs(e.d)>=2)out.push([.5+Math.abs(e.d)/10,`${e.l.replace('their',nm(t)+"'s")}: ${sgn(e.d)}, ${e.d>0?'lean on it':'a weak spot to protect'}.`]);
+  const hurt=T.ros.find(p=>p.cond.length&&p.rat>=70);if(hurt)out.push([.45,`${nm(t)}'s ${hurt.pos} ${hurt.n} is ${hurt.cond[0]==='Nagging Hamstring'?'playing through a Nagging Hamstring':hurt.cond[0]}.`])}
+ const ys=avg(SIM.teams[Y].spo,p=>p.st);
+ return out.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])}
+function staffPrep(){const Y=SIM.you,O=opps(),tr=t=>SIM.intel[t].tr;resetPrep();O.forEach(t=>SIM.prep.scout[t]=3);
+ const best=[...O].sort((a,b)=>Math.abs(tr(b).pass-.5)-Math.abs(tr(a).pass-.5))[0],k=tr(best).pass>.5?'cover':'fits';SIM.prep.inst.push({k,t:best});
+ const P=SIM.mine;P.tgt='soft';P.hub='stalled';P.risk='norm';P.pass=.5;P.deep=.3;
+ O.forEach(t=>{const q=rangeOf(t,'pass')[2];P.def[t]=q>.56?'cover':q<.44?'run':'bal';P.post[t]='opp'});P.def[best]=k==='cover'?'cover':'run';
+ P.orders=['protect','chase','restSpo'];P.rest=40}
+
+/* ===== Sim mode: UI ===== */
+function simShow(v){
+ const stad=$('stadium');
+ $('menu').hidden=v!=='menu';$('pbp').hidden=v!=='pbp';$('sim').hidden=!['setup','viewer','post'].includes(v);
+ if(v!=='viewer'){clearTimeout(SIMV.timer);clearTimeout(SIMV.ptimer)}
+ if(v==='pbp'){if(SIM)SIM.live=false;$('pbpGame').prepend(stad);newGame();return}
+ if(v==='menu')return;
+ SIM.view=v;
+ $('simSetup').hidden=v!=='setup';$('simView').hidden=v!=='viewer';$('simPost').hidden=v!=='post';
+ if(v==='setup')renderSetup();
+ if(v==='viewer'){renderViewer();$('vSlot').append(stad);updField();vLoop()}
+ if(v==='post')renderPost();
+ window.scrollTo(0,0)}
+const curPlan=()=>SIM.view==='viewer'&&g.plans?g.plans[SIM.you]:SIM.mine;
+const tc=t=>TEAMS[t].c;
+function segBtns(name,cur,opts,extra=''){return`<div class="seg" role="group">${Object.entries(opts).map(([k,l])=>`<button data-s="${name}" data-v="${k}" ${extra} aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`}
+function sel(k,cur,opts){return`<select data-k="${k}">${Object.entries(opts).map(([v,l])=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+function renderSetup(){
+ const Y=SIM.you,steps=['Scout and prep','Lineup','Game plan','Kickoff'];
+ let h=`<div class="row" style="margin-bottom:6px"><b>You coach</b>${TEAMS.map((t,i)=>`<button class="tab" data-s="you" data-v="${i}" aria-selected="${i===Y}" style="${i===Y?`background:${t.c};border-color:${t.c};color:#fff`:''}">${t.n}</button>`).join('')}<span class="mini">Week ${SIM.week}. Opponents: ${opps().map(nm).join(' and ')}.</span></div>
+ <div class="steps">${steps.map((s,i)=>`<button class="tab" data-s="step" data-v="${i+1}" aria-selected="${SIM.step===i+1}">${i+1}. ${s}</button>`).join('')}</div>`;
+ h+=[null,scoutHTML,lineupHTML,planHTML,kickHTML][SIM.step]();
+ const nx=SIM.step<4?`<button class="go" data-s="step" data-v="${SIM.step+1}">Next: ${steps[SIM.step]}</button>`:'';
+ $('simSetup').innerHTML=h+`<div class="row" style="margin-top:16px">${SIM.step>1?`<button class="go dark" data-s="step" data-v="${SIM.step-1}">Back</button>`:''}${nx}</div>`}
+function scoutHTML(){const left=PREP-prepUsed();
+ let h=`<div class="card row" style="margin-bottom:16px;justify-content:space-between"><div><span class="pts">${left} of ${PREP}</span> prep points left<div class="mini">Scouting costs 1 point a level and narrows the ranges. An install costs 3 points and needs scouting level 2 on that team.</div></div><button class="go dark" data-s="staff">Let my staff handle it</button></div><div class="g2">`;
+ for(const t of opps()){const I=SIM.intel[t],lv=SIM.prep.scout[t],T=SIM.teams[t],st=SIM.cpu[t].style;
+  const rows=Object.keys(TENDN).map(k=>{const[lo,hi]=rangeOf(t,k);return`<span>${TENDN[k]}</span><div class="rb" title="${pc(lo)} to ${pc(hi)}"><i style="left:${lo*100}%;width:${Math.max(2,(hi-lo)*100)}%;background:${tc(t)}"></i></div><span class="num" style="font-size:17px">${pc(lo)}–${pc(hi)}</span>`}).join('');
+  const top=[...T.ros].sort((a,b)=>b.rat-a.rat)[0],spo=[...T.ros].sort((a,b)=>spoGrade(b)-spoGrade(a))[0],weak=[...T.def6].sort((a,b)=>a.rat-b.rat)[0];
+  const conds=T.ros.filter(p=>p.cond.length);
+  const inst=Object.entries(INST).map(([k,[n,d]])=>{const on=SIM.prep.inst.some(x=>x.k===k&&x.t===t),can=on||(lv>=2&&left>=3);return`<button class="pick" data-s="inst" data-v="${k}" data-t="${t}" aria-pressed="${on}" ${can?'':'disabled'}><b>${n}${on?' (installed)':''}</b><span class="mini">${d}</span></button>`}).join('');
+  h+=`<div class="card opp"><div class="bandhd" style="background:${tc(t)}"><h3 style="margin:0">${nm(t)}</h3><span>Style: ${lv>=3?esc(st):'scout to level 3 to see it'}</span></div>
+  <div class="row" style="margin-bottom:10px"><b>Scouting level</b><button class="go dark" data-s="scout" data-v="-1" data-t="${t}" aria-label="Less scouting" ${lv?'':'disabled'}>−</button><span class="pts">${lv}</span><button class="go dark" data-s="scout" data-v="1" data-t="${t}" aria-label="More scouting" ${lv<5&&left>0?'':'disabled'}>+</button><span class="mini">Last 4 games: ${I.res.map(r=>ord(r.place)).join(', ')}</span></div>
+  <h3>Tendencies</h3><div class="tl">${rows}</div>
+  <h3 style="margin-top:14px">Key players</h3><ul class="mini plain">
+   <li><b>Best player:</b> ${esc(top.n)}, ${top.pos} ${top.rat}</li>
+   <li><b>Best Spoiler:</b> ${esc(spo.n)}, ${spo.pos} (WIS ${spo.ab.WIS}, DEX ${spo.ab.DEX})</li>
+   <li><b>Weak link:</b> ${lv>=2?`${esc(weak.n)}, ${weak.pos} ${weak.rat}, in their defending six`:'scout to level 2 to find it'}</li>
+   ${conds.length?`<li><b>Conditions:</b> ${conds.map(p=>`${esc(p.n)} (${p.pos}): ${p.cond.join(', ')}`).join('; ')}</li>`:'<li><b>Conditions:</b> none reported</li>'}</ul>
+  <h3 style="margin-top:14px">Matchup edges</h3><ul class="mini plain">${edges(SIM.you,t).map(e=>`<li>${e.l}: <b>${sgn(e.d)}</b>, ${e.d?`about ${Math.abs(e.d)*5}% ${e.d>0?'in your favor':'in theirs'}`:'even'}</li>`).join('')}</ul>
+  <h3 style="margin-top:14px">Installs vs ${nm(t)}</h3><div class="picks">${inst}</div></div>`}
+ h+=`</div><div class="card" style="margin-top:16px"><h3>Keys to the game</h3><ul>${keysToGame().map(k=>`<li>${esc(k)}</li>`).join('')||'<li>No clear edges. Scout more to sharpen the picture.</li>'}</ul></div>`;
+ return h}
+function lineupHTML(){const Y=SIM.you,T=SIM.teams[Y],D=T.ros.filter(p=>['DL','LB','CB','S'].includes(p.pos)),off=new Set(T.ros.filter(p=>['QB','RB','WR','TE','OL'].includes(p.pos)));
+ const role=p=>off.has(p)?'Also plays offense':T.def6.includes(p)?'Also in your defending six':['K','KR'].includes(p.pos)?'Specialist':'Bench defender';
+ const gs=g;g={teams:SIM.teams,score:[0,0,0]};const deck=T.ros.map(card).join('');g=gs;
+ return`<div class="g2"><div class="card"><h3>Defending package: ${T.def6.length} of 6</h3><p class="mini">When you're the target, these 6 play and the other 3 sit. The Spoiler's 3 fill in.</p><div class="picks">${D.map(p=>`<button class="pick" data-s="d6" data-v="${p.id}" aria-pressed="${T.def6.includes(p)}"><b>${p.pos} ${esc(p.n)}</b><span class="mini">${p.rat} · STR ${p.ab.STR} DEX ${p.ab.DEX} CON ${p.ab.CON}</span></button>`).join('')}</div>
+ <div class="field" style="margin-top:14px"><span>Rest rule</span>${sel('rest',SIM.mine.rest,{0:'Off',40:'Sit defenders under 40% stamina',55:'Sit defenders under 55% stamina'})}<span class="mini">At each drive, a tired player in the defending six swaps with your freshest bench defender.</span></div></div>
+ <div class="card"><h3>Spoiler package: ${T.spo.length} of 3</h3><p class="mini">Any 3 players. WIS reads the play, DEX jumps routes. Every Spoiler snap costs stamina, so starters you send will be more tired on their own drives.</p><div class="picks">${[...T.ros].sort((a,b)=>spoGrade(b)-spoGrade(a)).map(p=>`<button class="pick" data-s="spo" data-v="${p.id}" aria-pressed="${T.spo.includes(p)}"><b>${p.pos} ${esc(p.n)} · Spo ${sgn(spoGrade(p))}</b><span class="mini">${role(p)}</span></button>`).join('')}</div></div></div>
+ <h3 style="margin-top:18px">Your roster</h3><div class="deck">${deck}</div>`}
+function planHTML(){const P=SIM.mine,O=opps();return planForm(P,O,false)}
+function planForm(P,O,compact){
+ const tg={...TGTN};O.forEach(t=>tg['f'+t]='Focus '+nm(t));
+ let h=`<div class="g2"><div class="card"><h3>Offense</h3>
+ <div class="field"><span>Targeting</span>${sel('tgt',P.tgt,tg)}<span class="mini">Who you attack at the start of each drive, within the rotation lock.</span></div>
+ <div class="field"><span>Hub re-target</span>${sel('hub',P.hub,HUBN)}</div>
+ <div class="field"><span>Run / pass: <output id="o-pass">${pc(P.pass)} pass</output></span><input type="range" min="20" max="80" step="5" value="${Math.round(P.pass*100)}" data-k="pass" aria-label="Pass rate"></div>
+ <div class="field"><span>Short / deep: <output id="o-deep">${pc(P.deep)} of passes deep</output></span><input type="range" min="10" max="60" step="5" value="${Math.round(P.deep*100)}" data-k="deep" aria-label="Deep share"></div>
+ <div class="field"><span>4th down</span>${segBtns('risk',P.risk,RISKN)}</div></div>
+ <div class="card"><h3>Defense, when you're the target</h3>${O.map(t=>`<div class="field"><span>vs ${nm(t)}</span>${sel('def.'+t,P.def[t],DEFN)}</div>`).join('')}
+ <h3 style="margin-top:14px">Spoiler posture</h3>${O.map(t=>`<div class="field"><span>When ${nm(t)} is defending (${nm(other(SIM.you,t))} attacking)</span>${segBtns('posture',P.post[t],POSN,`data-t="${t}"`)}<span class="mini">${POSD[P.post[t]]}</span></div>`).join('')}</div>`;
+ if(!compact)h+=`<div class="card"><h3>Standing orders: ${P.orders.length} of 3</h3><div class="picks">${Object.entries(ORDERS).map(([k,[n,d]])=>{const on=P.orders.includes(k);return`<button class="pick" data-s="order" data-v="${k}" aria-pressed="${on}" ${on||P.orders.length<3?'':'disabled'}><b>${n}</b><span class="mini">${d}</span></button>`}).join('')}</div></div>`;
+ return h+'</div>'}
+function kickHTML(){const T=SIM.teams[SIM.you],P=SIM.mine,ok=T.def6.length===6&&T.spo.length===3,O=opps();
+ return`<div class="g2"><div class="card"><h3>How involved do you want to be?</h3>${segBtns('involve',SIM.involve,{off:'Hands-off',key:'Key decisions',coord:'Coordinator'})}<p class="mini">Hands-off pauses for nothing. Key decisions asks about 4 to 8 big calls a game and pauses between periods. Coordinator asks every target choice and every 4th down.</p>
+ <h3 style="margin-top:14px">Starting speed</h3>${segBtns('speed0',SIM.speed,{every:'Every play',key:'Key plays',score:'Scoring only',instant:'Instant'})}<p class="mini">You can change speed during the game.</p></div>
+ <div class="card"><h3>Your plan</h3><ul class="mini plain"><li><b>Targeting:</b> ${P.tgt[0]==='f'?'Focus '+nm(+P.tgt[1]):TGTN[P.tgt]}. <b>Hub:</b> ${HUBN[P.hub]}.</li><li><b>Offense:</b> ${pc(P.pass)} pass, ${pc(P.deep)} of passes deep, ${RISKN[P.risk].toLowerCase()} on 4th down.</li>${O.map(t=>`<li><b>vs ${nm(t)}:</b> ${DEFN[P.def[t]]} on defense; ${POSN[P.post[t]]} when they defend.</li>`).join('')}<li><b>Standing orders:</b> ${P.orders.map(k=>ORDERS[k][0]).join(', ')||'none'}.</li><li><b>Installs:</b> ${SIM.prep.inst.map(x=>INST[x.k][0]+' vs '+nm(x.t)).join(', ')||'none'}.</li><li><b>Spoiler package:</b> ${T.spo.map(p=>esc(p.n)+' ('+p.pos+')').join(', ')}.</li></ul>
+ ${ok?'':'<p class="mini" style="color:var(--bad)">Pick exactly 6 defenders and 3 Spoilers on the Lineup step first.</p>'}<button class="go" data-s="kick" ${ok?'':'disabled'}>Kick off</button></div></div>`}
+
+/* ===== Viewer ===== */
+function kickoffSim(){restAll();SIM.live=true;SIMV.speed=SIM.speed;SIMV.tri=[];SIMV.ticker=[];cfg={...SIMCFG};
+ seedRng(SIM.seed+SIM.week*7919);
+ const teams=SIM.teams.map(teamCopy),plans=[0,1,2].map(t=>t===SIM.you?clonePlan(SIM.mine):clonePlan(SIM.cpu[t]));
+ SIM.view='viewer';newGameCore(0,[],teams,plans);simShow('viewer')}
+function renderViewer(){
+ $('simView').innerHTML=`<div class="board" id="vBoard"></div><div class="game"><div><div class="stadium" id="vSlot"></div>
+ <div class="card" style="margin-top:12px"><h3>Drives</h3><ul class="ticker" id="vTicker"></ul></div></div>
+ <div class="panel"><div class="card" id="vKey"><div class="flash" id="vFlash">Kickoff.</div><ul class="rolls" id="vRolls"></ul></div>
+ <div id="vPrompt"></div>
+ <div class="card row" style="justify-content:space-between"><div><b>Speed</b><div id="vSpeed"></div></div><div><b>Involvement</b><div id="vInv"></div></div></div>
+ <div class="card row" style="align-items:center;gap:14px"><div id="vTri" style="width:150px;flex:none"></div><p class="mini" style="flex:1">Momentum. The dot drifts toward the team most likely to finish 1st, and the trail shows how the game has swung.</p></div></div></div>`;
+ vControls()}
+function vControls(){$('vSpeed').innerHTML=segBtns('speed',SIMV.speed,{every:'Every play',key:'Key plays',score:'Scoring',instant:'Skip to end'});$('vInv').innerHTML=segBtns('involve',SIM.involve,{off:'Hands-off',key:'Key',coord:'Coordinator'})}
+function vBoard(){const L=leader(),ordr=[0,1,2].sort((a,b)=>g.score[b]-g.score[a]),live=g.T!=null&&g.phase!=='over';
+ $('vBoard').innerHTML=TEAMS.map((t,i)=>{const role=!live?'':i===g.O?'Offense':i===g.T?'Defense':'Spoiler',pl=ordr.indexOf(i);
+  return`<div class="tile${live&&i===g.O?' on':''}" style="background:${t.c}"><div class="n">${t.n}${i===SIM.you?'<span class="tag">You</span>':''}${role?`<span class="tag">${role}</span>`:''}${g.host===i?'<span class="tag">Host</span>':''}</div><div class="num">${Math.floor(g.score[i])}</div><div class="n" style="font-size:13px">${ord(pl+1)} now · ${[3,1,0][pl]} standings pts</div></div>`}).join('')+
+ `<div class="clock"><small>${g.ot?'Overtime':'Period '+g.period+' of 3'}</small><div class="num">${g.ot?'OT':Math.floor(Math.max(0,g.clock)/60)+':'+String(Math.max(0,g.clock)%60).padStart(2,'0')}</div></div>`}
+function vTri(){const V=[[75,10],[10,122],[140,122]],pt=P=>[0,1].map(j=>P[0]*V[0][j]+P[1]*V[1][j]+P[2]*V[2][j]),tr=SIMV.tri.map(pt),cur=pt(SIMV.tri.length?SIMV.tri[SIMV.tri.length-1]:[1/3,1/3,1/3]);
+ $('vTri').innerHTML=`<svg viewBox="0 0 150 140" role="img" aria-label="Momentum triangle"><polygon points="${V.map(v=>v.join(',')).join(' ')}" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/>${V.map((v,i)=>`<circle cx="${v[0]}" cy="${v[1]}" r="7" fill="${tc(i)}"/>`).join('')}<text x="75" y="137" text-anchor="middle" font-size="10" fill="var(--mut)">${TEAMS.map(t=>t.n).join(' · ')}</text>${tr.length>1?`<polyline points="${tr.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-opacity=".6"/>`:''}<circle cx="${cur[0]}" cy="${cur[1]}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/></svg>`}
+function vTicker(drives,notes){for(const d of drives)SIMV.ticker.unshift(`<li><span class="dot" style="background:${tc(d.O)}"></span><span>${nm(d.O)} vs ${nm(d.T)}: ${d.plays} play${d.plays===1?'':'s'}, ${d.y} yds, <b>${d.res}</b>${d.commit==='abdicate'?` <i>(${nm(d.S)} sat out)</i>`:''}</span></li>`);
+ for(const n of notes)if(/adjusts|rests/.test(n))SIMV.ticker.unshift(`<li><span class="dot" style="background:var(--mut)"></span><i>${esc(n)}</i></li>`);
+ SIMV.ticker.length=Math.min(SIMV.ticker.length,40);$('vTicker').innerHTML=SIMV.ticker.join('')}
+function vStep(quick){const b={sc:[...g.score],P:probs(),ff:g.feed.length,dr:g.drives.length,d4:g.down===4,off:g.picks.off};
+ resolve();
+ const P2=probs(),lev=[0,1,2].reduce((a,i)=>a+Math.abs(P2[i]-b.P[i]),0)/2;SIMV.tri.push(P2);if(SIMV.tri.length>80)SIMV.tri.shift();
+ const notes=g.feed.slice(b.ff),drives=g.drives.slice(b.dr);
+ if(quick)return{notes,drives};
+ const scored=g.score.some((s,i)=>s!==b.sc[i]),f=g.flash,rolls=g.rolls.slice(),turn=/Intercepted|Stripped|Strip-sack|Fumble!|muffs/.test(f),crit=rolls.some(r=>r.ch||r.cm),sp=SIMV.speed;
+ const key=sp==='score'?(scored||turn):(scored||turn||crit||b.off==='fg'||(b.d4&&b.off!=='punt')||notes.some(n=>/re-targets/.test(n))||lev>.07);
+ const close=(g.ot||(g.period===3&&g.clock<150))&&lead(SIM.you)>-7;
+ const mode=key?'key':(sp==='every'||(sp==='key'&&close))?'every':'fast';
+ const ms=mode==='key'?(sp==='score'?1900:2200+rolls.length*420):mode==='every'?900:(sp==='score'?40:160);
+ return{notes,drives,scored,f,rolls,key,mode,ms}}
+function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv?` (${r.adv})`:''}. Needs ${Math.max(2,r.dc-r.bonus)}+ · ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${r.ok?'ok':'no'} ${pend?'pend':''}">${r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail'}</span></li>`}
+function vShow(ev){vBoard();updField();vTri();vTicker(ev.drives,ev.notes);
+ const F=$('vFlash');F.textContent=ev.f;F.className='flash'+(ev.scored?' score':'')+(ev.mode==='fast'?' fast':'');
+ const R=$('vRolls');
+ if(ev.mode==='fast'){R.innerHTML='';return}
+ if(ev.mode==='every'){R.innerHTML=ev.rolls.map(r=>rollLi(r,false)).join('');return}
+ R.innerHTML=ev.rolls.map(r=>rollLi(r,true)).join('');
+ [...R.children].forEach((li,i)=>{const die=li.querySelector('.die');setTimeout(()=>{let n=0;const iv=setInterval(()=>{die.textContent=1+Math.floor(Math.random()*20);if(++n>6){clearInterval(iv);die.textContent=ev.rolls[i].d;li.querySelectorAll('.pend').forEach(x=>x.classList.remove('pend'))}},50)},i*420)})}
+function vLoop(){clearTimeout(SIMV.timer);if(SIM.view!=='viewer')return;
+ if(g.phase==='over'){vBoard();vTri();$('vPrompt').innerHTML=`<div class="card"><h2>Final</h2><button class="go" data-s="post">See the game report</button></div>`;SIMV.timer=setTimeout(()=>{if(SIM.view==='viewer')simShow('post')},SIMV.speed==='instant'?0:2500);return}
+ if(g.phase==='prompt')return showPrompt();
+ if(g.phase==='adjust')return showAdjust();
+ if(g.phase!=='snap'){console.warn('unexpected phase',g.phase);return}
+ if(SIMV.speed==='instant'){let guard=0,dr=[],nt=[];while(g.phase==='snap'&&guard++<6000){const e=vStep(true);dr.push(...e.drives);nt.push(...e.notes)}vBoard();updField();vTri();vTicker(dr,nt);$('vFlash').textContent=g.flash;$('vRolls').innerHTML='';return vLoop()}
+ const ev=vStep(false);vShow(ev);SIMV.timer=setTimeout(vLoop,ev.ms)}
+const PTITLE={target:'Your call: who do you attack?',hub:"The ball's in the Hub",fourth:'4th down',spo:"You're the Spoiler, and they're in the red zone"};
+function showPrompt(){vBoard();updField();const Q=g.prompt,secs=12;
+ $('vPrompt').innerHTML=`<div class="card prompt" style="--tc:${tc(SIM.you)}"><h2>${PTITLE[Q.kind]}</h2><p class="mini">${Q.kind==='spo'?`${nm(g.O)} is ${50-g.p} yards from ${nm(g.T)}'s end zone. Your call holds for the rest of this drive.`:''}If you don't choose, your plan's call goes in.</p><div class="timer"><i style="animation-duration:${secs}s"></i></div><div class="opts">${Q.opts.map(o=>`<button class="opt" data-s="ans" data-v="${o.v}"><b>${esc(o.label)}${String(o.v)===String(Q.def)?' (plan)':''}</b><span>${esc(o.desc)}</span></button>`).join('')}</div></div>`;
+ clearTimeout(SIMV.ptimer);SIMV.ptimer=setTimeout(()=>answer(Q.def),secs*1000)}
+function answer(v){clearTimeout(SIMV.ptimer);if(g.phase!=='prompt')return;const Q=g.prompt;g.prompt=null;g.phase='';$('vPrompt').innerHTML='';Q.fn(Q.opts.some(o=>typeof o.v==='number')?+v:v);vLoop()}
+function showAdjust(){vBoard();vTri();const Y=SIM.you,s=g.stats[Y],yp=z=>z.n?(z.y/z.n).toFixed(1):'–';
+ $('vPrompt').innerHTML=`<div class="card prompt" style="--tc:${tc(Y)}"><h2>End of period ${g.period}</h2>
+ <table class="mini wide"><thead><tr><th>Your offense</th><th>Plays</th><th>Yds/play</th></tr></thead><tbody>${['run','short','deep'].map(k=>`<tr><td>${OPT.off[k][0]}</td><td>${s.off[k].n}</td><td>${yp(s.off[k])}</td></tr>`).join('')}</tbody></table>
+ <table class="mini wide" style="margin-top:8px"><thead><tr><th>Your defense</th><th>Plays</th><th>Yds/play allowed</th></tr></thead><tbody>${['stop','zone','blitz'].map(k=>`<tr><td>${OPT.def[k][0]}</td><td>${s.def[k].n}</td><td>${yp(s.def[k])}</td></tr>`).join('')}</tbody></table>
+ <p class="mini">Starters' stamina: ${g.teams[Y].ros.filter(p=>p.st<60).map(p=>`${esc(p.n)} (${p.pos}) ${Math.round(p.st)}%`).join(', ')||'everyone above 60%'}. Opponents may adjust too; watch the Drives list.</p>
+ <details><summary><b>Adjust your plan</b></summary>${planForm(g.plans[Y],opps(),true)}</details>
+ <button class="go" data-s="resume" style="margin-top:10px">Start period ${g.period+1}</button></div>`}
+
+/* ===== Post-game ===== */
+function renderPost(){const Y=SIM.you,s=g.stats[Y],O=opps(),order=[0,1,2].sort((a,b)=>g.score[b]-g.score[a]),place=order.indexOf(Y)+1,yp=z=>z.n?(z.y/z.n).toFixed(1):'–';
+ const best=(obj,lo)=>Object.entries(obj).filter(([,z])=>z.n>=3).sort((a,b)=>lo?(a[1].y/a[1].n)-(b[1].y/b[1].n):(b[1].y/b[1].n)-(a[1].y/a[1].n))[0];
+ const bo=best(s.off,false),bd=best(s.def,true);
+ const myDr=g.drives.filter(d=>d.S===Y),abd=myDr.filter(d=>d.commit==='abdicate');
+ const ledger=[];for(const d of g.drives)if(d.commit==='abdicate'&&d.pts>0)ledger.push(d);
+ const costMe=ledger.filter(d=>d.T===Y).reduce((a,d)=>a+d.pts,0),myCost=ledger.filter(d=>d.S===Y);
+ const actual=t=>tend(g.stats[t]);
+ const chk=(t,k)=>{const a=actual(t)[k],[lo,hi]=rangeOf(t,k),n=k==='abd'?g.stats[t].commit.help+g.stats[t].commit.abdicate:1;if(!n)return'<td colspan="2" class="mini">no data</td>';const ok=a>=lo-.0001&&a<=hi+.0001;return`<td>${pc(lo)}–${pc(hi)}</td><td>${pc(a)} <b class="${ok?'ok':'no'}">${ok?'in range':'missed'}</b></td>`};
+ const grade=q=>{const r=(q.ok+q.ch*.5)/q.n;return r>=.8?'A':r>=.65?'B':r>=.5?'C':r>=.35?'D':'F'};
+ const pls=g.teams[Y].ros.map(p=>({p,q:g.stats.pl[p.id]})).filter(x=>x.q&&x.q.n>=2).sort((a,b)=>b.q.n-a.q.n).slice(0,9);
+ $('simPost').innerHTML=`<div class="card" style="border:3px solid ${tc(Y)}"><h2 style="color:${tc(Y)}">${place===1?`${nm(Y)} wins`:`${nm(Y)} finishes ${ord(place)}`}: +${[3,1,0][place-1]} standings points</h2>
+ <p class="pts">${order.map(t=>`${nm(t)} ${Math.floor(g.score[t])}`).join(' · ')}</p></div>
+ <div class="g2" style="margin-top:16px">
+ <div class="card"><h3>Plan scorecard: offense</h3><table class="wide"><thead><tr><th>Call</th><th>Plays</th><th>Yds/play</th></tr></thead><tbody>${['run','short','deep'].map(k=>`<tr><td>${OPT.off[k][0]}</td><td>${s.off[k].n}</td><td>${yp(s.off[k])}</td></tr>`).join('')}</tbody></table>
+ <p class="mini">${bo?`Your best call was ${OPT.off[bo[0]][0].toLowerCase()} at ${yp(bo[1])} yds/play.`:'Not enough plays to judge.'}</p>
+ <table class="wide"><thead><tr><th>Attacked</th><th>Drives</th><th>Points scored</th></tr></thead><tbody>${O.map(t=>`<tr><td>${nm(t)}</td><td>${s.vs[t]}</td><td>${s.ptsVs[t]}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>Plan scorecard: defense and Spoiler</h3><table class="wide"><thead><tr><th>Call</th><th>Plays</th><th>Yds/play allowed</th></tr></thead><tbody>${['stop','zone','blitz'].map(k=>`<tr><td>${OPT.def[k][0]}</td><td>${s.def[k].n}</td><td>${yp(s.def[k])}</td></tr>`).join('')}</tbody></table>
+ <p class="mini">${bd?`${OPT.def[bd[0]][0]} held them to ${yp(bd[1])} yds/play.`:''} Points allowed: ${O.map(t=>`${nm(t)} ${g.stats[t].ptsVs[Y]}`).join(', ')}.</p>
+ <p class="mini">As Spoiler: ${myDr.length} drives, sat out ${abd.length}, ${s.spoTO} takeaway${s.spoTO===1?'':'s'}.${g.installs&&g.installs.length?` Installs: ${g.installs.map(I=>`${INST[I.k][0]} vs ${nm(I.t)} used on ${I.used} of ${INST_LEFT} chances`).join('; ')}.`:''}</p></div>
+ <div class="card"><h3>Intel check</h3><table class="wide"><thead><tr><th>Tendency</th><th>Scouted</th><th>This game</th></tr></thead><tbody>${O.map(t=>['pass','blitz','abd'].map(k=>`<tr><td>${nm(t)}: ${TENDN[k].toLowerCase()}</td>${chk(t,k)}</tr>`).join('')).join('')}</tbody></table><p class="mini">One game is a small sample, so some misses are noise. Wide ranges and repeated misses mean more scouting would have helped.</p></div>
+ <div class="card"><h3>Spoiler ledger</h3><ul class="mini plain">${ledger.length?ledger.map(d=>`<li><span class="dot" style="background:${tc(d.S)};display:inline-block"></span> ${nm(d.S)} sat out, and ${nm(d.O)} scored ${d.pts} on ${nm(d.T)} (period ${d.period}).</li>`).join(''):'<li>No team sat out a drive that led to points.</li>'}</ul>
+ <p class="mini">${costMe?`Spoilers sitting out cost you ${costMe} points.`:'Nobody cost you points by sitting out.'} ${myCost.length?`Your own sit-outs let rivals score ${myCost.reduce((a,d)=>a+d.pts,0)}.`:''}</p></div>
+ <div class="card"><h3>Player grades</h3><table class="wide"><thead><tr><th>Player</th><th>Rolls</th><th>Success</th><th>Crits</th><th>Grade</th></tr></thead><tbody>${pls.map(({p,q})=>`<tr><td>${esc(p.n)} <span class="mini">${p.pos}</span></td><td>${q.n}</td><td>${pc(q.ok/q.n)}</td><td>${q.ch}${q.cm?` / ${q.cm} miss`:''}</td><td class="grade">${grade(q)}</td></tr>`).join('')}</tbody></table><p class="mini">Only players who rolled are graded. Defenders raise DCs instead of rolling.</p></div></div>
+ <div class="row" style="margin-top:16px"><button class="go" data-s="again">Next week, same opponents</button><button class="go dark" data-s="newopp">New opponents</button><button class="go dark" data-s="menu">Menu</button></div>`}
+
+/* ===== Sim mode: events ===== */
+function findP(id){return SIM.teams[SIM.you].ros.find(p=>p.id===+id)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const a=b.dataset.s,v=b.dataset.v,t=b.dataset.t!=null?+b.dataset.t:null;
+ if(a==='menu')return simShow('menu');
+ if(a==='pbp')return simShow('pbp');
+ if(a==='sim'){if(!SIM)newSim();return simShow(SIM.live&&g.plans&&g.phase!=='over'?'viewer':'setup')}
+ if(a==='ans')return answer(v);
+ if(a==='resume'){g.phase='';$('vPrompt').innerHTML='';const go=g.resume;g.resume=null;go();return vLoop()}
+ if(a==='post')return simShow('post');
+ if(a==='speed'){SIMV.speed=v;SIM.speed=v==='instant'?SIM.speed:v;vControls();if(v==='instant'){if(g.phase==='prompt')return answer(g.prompt.def);if(g.phase==='adjust'){g.phase='';const go=g.resume;g.resume=null;go()}$('vPrompt').innerHTML=''}if(g.phase==='snap')vLoop();return}
+ if(a==='involve'){SIM.involve=v;SIM.view==='viewer'?vControls():renderSetup();return}
+ if(a==='again'){SIM.week++;SIM.live=false;SIM.step=1;restAll();return simShow('setup')}
+ if(a==='newopp'){newSim();return simShow('setup')}
+ if(a==='kick')return kickoffSim();
+ const P=curPlan();
+ if(a==='step')SIM.step=+v;
+ else if(a==='you'){SIM.you=+v;resetPrep();SIM.mine=newPlan()}
+ else if(a==='staff')staffPrep();
+ else if(a==='scout'){const n=SIM.prep.scout[t]+(+v);if(n>=0&&n<=5&&(+v<0||prepUsed()<PREP))SIM.prep.scout[t]=n;if(SIM.prep.scout[t]<2)SIM.prep.inst=SIM.prep.inst.filter(x=>x.t!==t)}
+ else if(a==='inst'){const i=SIM.prep.inst.findIndex(x=>x.k===v&&x.t===t);if(i>=0)SIM.prep.inst.splice(i,1);else if(prepUsed()+3<=PREP)SIM.prep.inst.push({k:v,t})}
+ else if(a==='d6'||a==='spo'){const T=SIM.teams[SIM.you],arr=a==='d6'?T.def6:T.spo,p=findP(v),i=arr.indexOf(p);if(i>=0)arr.splice(i,1);else if(arr.length<(a==='d6'?6:3))arr.push(p)}
+ else if(a==='order'){const i=P.orders.indexOf(v);if(i>=0)P.orders.splice(i,1);else if(P.orders.length<3)P.orders.push(v)}
+ else if(a==='risk')P.risk=v;
+ else if(a==='posture')P.post[t]=v;
+ else if(a==='speed0')SIM.speed=v;
+ else return;
+ if(SIM.view==='viewer'){if(g.phase==='adjust')showAdjust()}else renderSetup()});
+function onDial(e){const el=e.target.closest('[data-k]');if(!el||!SIM)return;const k=el.dataset.k,P=curPlan(),v=el.value;
+ if(k==='pass'||k==='deep'){P[k]=+v/100;const o=$('o-'+k);if(o)o.textContent=k==='pass'?pc(P.pass)+' pass':pc(P.deep)+' of passes deep';return}
+ if(e.type==='input')return;
+ if(k==='tgt'||k==='hub')P[k]=v;else if(k==='rest')SIM.mine.rest=+v;else if(k.startsWith('def.'))P.def[+k.slice(4)]=v;
+ if(SIM.view!=='viewer')renderSetup()}
+document.addEventListener('input',onDial);document.addEventListener('change',onDial);
+
+drawField();newGame();simShow('menu');
 }
 </script>
 </body>
