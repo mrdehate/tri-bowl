@@ -138,6 +138,9 @@ table.dep td.key{background:var(--soft);font-weight:800}
 .ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:grabbing}
 .pchip.lifted{opacity:.35}
 tr.over td{background:color-mix(in srgb,#ffd23f 30%,var(--card))}
+table.dep tr.divider th{padding:18px 6px 8px;border-bottom:2px solid var(--ink);font-family:"Saira Condensed",Impact,sans-serif;font-size:20px;text-align:left}
+table.dep tr.divider .mini{font-family:Barlow,system-ui,sans-serif;font-weight:400;margin-left:8px}
+table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--ink)}
 
 @media(prefers-reduced-motion:reduce){.timer i{animation:none}}
 </style>
@@ -874,13 +877,14 @@ function depthChart(u){const T=SIM.teams[SIM.you],U=UNITUI[u],L=UK[u].sl,dep=T[U
  const inUnit=(v,p)=>UK[v].sl.some(x=>T[UK[v].dk][x].s===p.id);
  const also=p=>Object.keys(UK).filter(v=>v!==u&&inUnit(v,p)).map(v=>`<span class="also">${UNITUI[v].tab}</span>`).join('');
  const sel=p=>SIM.selChip&&SIM.selChip.u===u&&SIM.selChip.id===p.id;
- const chip=(p,sl)=>`<div class="pchip${sel(p)?' sel':''}" data-pid="${p.id}" data-u="${u}" tabindex="0" role="button" aria-label="${p.pos} ${esc(p.n)}, drag to a slot"><span class="grip" aria-hidden="true">⋮⋮</span><b>${p.pos}</b> ${esc(p.n)}${sl&&!U.fits(p,sl)?' <span class="warn">out of position</span>':''}${sl?'':` <span class="mini">${u==='spo'?'Spo '+sgn(spoGrade(p)):p.rat}</span>`}${also(p)}</div>`;
+ const chip=(p,sl)=>`<div class="pchip${sel(p)?' sel':''}" data-pid="${p.id}" data-u="${u}" tabindex="0" role="button" aria-label="${p.pos} ${esc(p.n)}, drag to a slot"><span class="grip" aria-hidden="true">⋮⋮</span><b>${p.pos}</b> ${esc(p.n)}${sl&&!U.fits(p,sl)?' <span class="warn">out of position</span>':''}${also(p)}</div>`;
  const optsB=sl=>`<option value="">None</option>`+T.ros.filter(p=>!starters.has(p.id)).sort(U.sort).map(p=>`<option value="${p.id}"${p.id===dep[sl].b?' selected':''}>${p.pos} ${esc(p.n)}${u==='spo'?' · Spo '+sgn(spoGrade(p)):U.fits(p,sl)?' · '+p.rat:' · out of position'}</option>`).join('');
  const pool=T.ros.filter(p=>!starters.has(p.id)).sort(U.sort);
  return`<h3>${U.title}</h3><p class="mini">${U.help} Drag a player onto a slot to start him, drag between slots to swap, or click one player and then another.</p>
- <div class="scroll"><table class="wide lt dep"><thead><tr><th>Slot</th><th>Player</th><th>${U.rh}</th>${U.cols.map(c=>`<th>${c}</th>`).join('')}<th>Backup when tired</th></tr></thead><tbody>${L.map(sl=>{const p=by(dep[sl].s),k=U.keys(sl);return`<tr data-slot="${u}:${sl}"><td><b>${sl}</b></td><td>${chip(p,sl)}</td><td class="num" style="font-size:18px">${U.rtg(p,U.fits(p,sl))}</td>${U.cols.map(c=>`<td class="${k.includes(c)?'key':''}">${p.ab[c]}</td>`).join('')}<td><select data-k="dep.${u}.${sl}.b" aria-label="${sl} backup">${optsB(sl)}</select></td></tr>`}).join('')}</tbody></table></div>
- <p class="mini">Highlighted scores are the ones that slot leans on. Tags show players who also start in another unit.</p>
- <h3 style="margin-top:12px">Rest of the roster</h3><div class="pool">${pool.map(p=>chip(p,null)).join('')}</div>`}
+ <div class="scroll"><table class="wide lt dep"><thead><tr><th>Slot</th><th>Player</th><th>${U.rh}</th>${U.cols.map(c=>`<th>${c}</th>`).join('')}<th>Backup when tired</th></tr></thead><tbody>${L.map(sl=>{const p=by(dep[sl].s),k=U.keys(sl);return`<tr data-slot="${u}:${sl}"><td><b>${sl}</b></td><td>${chip(p,sl)}</td><td class="num" style="font-size:18px">${U.rtg(p,U.fits(p,sl))}</td>${U.cols.map(c=>`<td class="${k.includes(c)?'key':''}">${p.ab[c]}</td>`).join('')}<td><select data-k="dep.${u}.${sl}.b" aria-label="${sl} backup">${optsB(sl)}</select></td></tr>`}).join('')}
+ <tr class="divider"><th colspan="${4+U.cols.length}">Bench <span class="mini">${pool.length} players. Drag one onto a starter, or a starter onto one, to swap them.</span></th></tr>
+ ${pool.map(p=>{const bk=L.filter(x=>dep[x].b===p.id);return`<tr class="bench" data-bench="${u}:${p.id}"><td class="mini">–</td><td>${chip(p,null)}</td><td class="num" style="font-size:18px">${u==='spo'?U.rtg(p):`${p.rat} <span class="mini">${sgn(pmod(p))}</span>`}</td>${U.cols.map(c=>`<td>${p.ab[c]}</td>`).join('')}<td class="mini">${bk.length?'Backup at '+bk.join(', '):''}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="mini">Highlighted scores are the ones that slot leans on. Tags show players who also start in another unit.</p>`}
 function lineupHTML(){const u=SIM.ltab||'off',T=SIM.teams[SIM.you],by=id=>T.ros.find(p=>p.id===id);
  const feat={spread:'Spread it around'};['WR1','WR2','TE'].forEach(sl=>feat[sl]=`${sl}: ${by(T.dep[sl].s).n}`);
  const extra=u==='off'?`<div class="field" style="margin-top:12px"><span>Featured target</span>${segBtns('feat',T.feat,feat)}<span class="mini">Your QB looks to the featured receiver more often.</span></div>`:'';
@@ -1045,7 +1049,7 @@ function slotOf(u,id){const T=SIM.teams[SIM.you];return UK[u].sl.find(x=>T[UK[u]
 function chipClick(u,id){const a=SIM.selChip;if(!a||a.u!==u||a.id===id){SIM.selChip=a&&a.u===u&&a.id===id?null:{u,id};renderSetup();return refocus(u,id)}
  const sa=slotOf(u,a.id),sb=slotOf(u,id);if(sb)return depDrop(u,a.id,sb);if(sa)return depDrop(u,id,sa);SIM.selChip={u,id};renderSetup();refocus(u,id)}
 let DRAG=null;
-const rowAt=(x,y,u)=>{const t=document.elementFromPoint(x,y),r=t&&t.closest('tr[data-slot]');return r&&r.dataset.slot.startsWith(u+':')?r:null};
+const rowAt=(x,y,u)=>{const t=document.elementFromPoint(x,y),r=t&&t.closest('tr[data-slot],tr[data-bench]');return r&&(r.dataset.slot||r.dataset.bench).startsWith(u+':')?r:null};
 const clearOver=keep=>document.querySelectorAll('tr.over').forEach(x=>x!==keep&&x.classList.remove('over'));
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('.pchip');if(!c||e.button>0)return;e.preventDefault();DRAG={id:+c.dataset.pid,u:c.dataset.u,el:c,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!DRAG)return;const d=DRAG;
@@ -1053,7 +1057,7 @@ document.addEventListener('pointermove',e=>{if(!DRAG)return;const d=DRAG;
  d.g.style.left=e.clientX-d.dx+'px';d.g.style.top=e.clientY-d.dy+'px';const row=rowAt(e.clientX,e.clientY,d.u);clearOver(row);if(row)row.classList.add('over')});
 document.addEventListener('pointerup',e=>{if(!DRAG)return;const d=DRAG;DRAG=null;
  if(!d.on)return chipClick(d.u,d.id);
- d.g.remove();d.el.classList.remove('lifted');clearOver(null);const row=rowAt(e.clientX,e.clientY,d.u);if(row)depDrop(d.u,d.id,row.dataset.slot.split(':')[1])});
+ d.g.remove();d.el.classList.remove('lifted');clearOver(null);const row=rowAt(e.clientX,e.clientY,d.u);if(!row)return;if(row.dataset.slot)return depDrop(d.u,d.id,row.dataset.slot.split(':')[1]);const b=+row.dataset.bench.split(':')[1],sa=slotOf(d.u,d.id);if(sa&&b!==d.id)depDrop(d.u,b,sa)});
 document.addEventListener('pointercancel',()=>{if(!DRAG)return;if(DRAG.g)DRAG.g.remove();DRAG.el.classList.remove('lifted');clearOver(null);DRAG=null});
 document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pchip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chipClick(c.dataset.u,+c.dataset.pid)}});
 document.addEventListener('input',onDial);document.addEventListener('change',onDial);
