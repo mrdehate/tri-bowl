@@ -129,6 +129,15 @@ table.sel tr:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
 tr[aria-selected=true] .ck{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .warn{color:var(--bad);font-size:14px;font-weight:600}
 .go:disabled{opacity:.45;cursor:not-allowed}
+table.dep td.key{background:var(--soft);font-weight:800}
+.pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:grab;touch-action:none;user-select:none;font-size:15px;white-space:nowrap}
+.pchip:hover{border-color:var(--ink)}.pchip.sel{border-color:var(--ink);box-shadow:0 0 0 3px #ffd23f}.pchip:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.grip{color:var(--mut);letter-spacing:-2px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:12px;min-height:60px}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:grabbing}
+.pchip.lifted{opacity:.35}
+tr.over td{background:color-mix(in srgb,#ffd23f 30%,var(--card))}
+
 @media(prefers-reduced-motion:reduce){.timer i{animation:none}}
 </style>
 </head>
@@ -851,8 +860,13 @@ function lineupHTML(){const Y=SIM.you,T=SIM.teams[Y],by=id=>T.ros.find(p=>p.id==
  const rec=SLOTS.filter(sl=>['WR1','WR2','TE'].includes(sl)),feat={spread:'Spread it around'};rec.forEach(sl=>feat[sl]=`${sl}: ${by(T.dep[sl].s).n}`);
  const check=on=>`<span class="ck" aria-hidden="true">${on?'✓':''}</span>`;
  const gs=g;g={teams:SIM.teams,score:[0,0,0]};const deck=T.ros.map(card).join('');g=gs;
- return`<div class="card"><h3>Offense depth chart</h3><p class="mini">All 9 play every offensive snap. A backup steps in when the starter drops under your rest rule, and anyone playing out of position rolls with disadvantage.</p>
- <div class="scroll"><table class="wide lt"><thead><tr><th>Slot</th><th>Starter</th><th>At this slot</th><th>Key scores</th><th>Backup when tired</th></tr></thead><tbody>${SLOTS.map(sl=>{const p=by(T.dep[sl].s),[a,b]=key(sl);return`<tr><td><b>${sl}</b></td><td><select data-k="dep.${sl}.s" aria-label="${sl} starter">${optsS(sl)}</select></td><td>${atSlot(p,sl)}</td><td>${a} ${p.ab[a]} · ${b} ${p.ab[b]}</td><td><select data-k="dep.${sl}.b" aria-label="${sl} backup">${optsB(sl)}</select></td></tr>`}).join('')}</tbody></table></div>
+ const KEYS={QB:['INT','STR'],RB:['STR','DEX'],WR:['DEX'],TE:['DEX','STR'],OL:['STR','CON']},COLS=['STR','DEX','CON','INT'];
+ const chip=(p,sl)=>`<div class="pchip${SIM.selChip===p.id?' sel':''}" data-pid="${p.id}" tabindex="0" role="button" aria-label="${p.pos} ${esc(p.n)}, drag to a slot"><span class="grip" aria-hidden="true">⋮⋮</span><b>${p.pos}</b> ${esc(p.n)}${sl&&!ok(p,sl)?' <span class="warn">out of position</span>':''}${sl?'':` <span class="mini">${p.rat}</span>`}</div>`;
+ const pool=T.ros.filter(p=>!starters.has(p.id));
+ return`<div class="card"><h3>Offense depth chart</h3><p class="mini">Drag a player onto a slot to start him. Drag between slots to swap, or drag in from the rest of the roster below. You can also click one player, then another, to swap them. Anyone out of position gets no position modifier and rolls with disadvantage.</p>
+ <div class="scroll"><table class="wide lt dep"><thead><tr><th>Slot</th><th>Player</th><th>Rtg</th>${COLS.map(c=>`<th>${c}</th>`).join('')}<th>Backup when tired</th></tr></thead><tbody>${SLOTS.map(sl=>{const p=by(T.dep[sl].s),k=KEYS[slotPos(sl)];return`<tr data-slot="${sl}"><td><b>${sl}</b></td><td>${chip(p,sl)}</td><td class="num" style="font-size:18px">${ok(p,sl)?`${p.rat} <span class="mini">${sgn(pmod(p))}</span>`:'<span class="warn">–</span>'}</td>${COLS.map(c=>`<td class="${k.includes(c)?'key':''}">${p.ab[c]}</td>`).join('')}<td><select data-k="dep.${sl}.b" aria-label="${sl} backup">${optsB(sl)}</select></td></tr>`}).join('')}</tbody></table></div>
+ <p class="mini">Highlighted scores are the ones that slot rolls with.</p>
+ <h3 style="margin-top:12px">Rest of the roster</h3><div class="pool" data-pool="1">${pool.map(p=>chip(p,null)).join('')}</div>
  <div class="field" style="margin-top:12px"><span>Featured target</span>${segBtns('feat',T.feat,feat)}<span class="mini">Your QB looks to the featured receiver more often. Spread it around keeps the usual mix.</span></div></div>
  <div class="g2" style="margin-top:16px"><div class="card"><h3>Defending six: ${T.def6.length} of 6</h3><p class="mini">When you're the target, these 6 play and the other 3 sit. The Spoiler's 3 fill in. Click a row to add or remove it.</p>
  <div class="scroll"><table class="wide lt sel"><thead><tr><th></th><th>Pos</th><th>Player</th><th>Rtg</th><th>STR</th><th>DEX</th><th>CON</th><th>Tags</th></tr></thead><tbody>${D.map(p=>{const on=T.def6.includes(p);return`<tr data-s="d6" data-v="${p.id}" tabindex="0" aria-selected="${on}">${'<td>'+check(on)+'</td>'}<td>${p.pos}</td><td>${esc(p.n)}</td><td>${p.rat}</td><td>${p.ab.STR}</td><td>${p.ab.DEX}</td><td>${p.ab.CON}</td><td>${tags(p)}</td></tr>`}).join('')}</tbody></table></div></div>
@@ -986,7 +1000,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b
  if(a==='kick')return kickoffSim();
  const P=curPlan();
  if(a==='step')SIM.step=+v;
- else if(a==='you'){SIM.you=+v;resetPrep();SIM.mine=newPlan()}
+ else if(a==='you'){SIM.you=+v;SIM.selChip=null;resetPrep();SIM.mine=newPlan()}
  else if(a==='staff')staffPlan();
  else if(a==='feat')SIM.teams[SIM.you].feat=v;
  else if(a==='scout'){const n=SIM.prep.scout[t]+(+v);if(n>=0&&n<=5&&(+v<0||prepUsed()<PREP))SIM.prep.scout[t]=n;if(SIM.prep.scout[t]<2)SIM.prep.inst=SIM.prep.inst.filter(x=>x.t!==t)}
@@ -1005,6 +1019,25 @@ function onDial(e){const el=e.target.closest('[data-k]');if(!el||!SIM)return;con
  if(k==='tgt'||k==='hub')P[k]=v;else if(k==='rest')SIM.mine.rest=+v;else if(k.startsWith('def.'))P.def[+k.slice(4)]=v;
  if(SIM.view!=='viewer')renderSetup()}
 document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr[data-s]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
+
+/* depth chart drag and drop (pointer events: mouse, pen and touch) */
+const refocus=id=>{const c=document.querySelector(`.pchip[data-pid="${id}"]`);if(c)c.focus({preventScroll:true})};
+function depDrop(id,sl){if(!sl)return;setDepth(`dep.${sl}.s`,String(id));SIM.selChip=null;renderSetup();refocus(id)}
+function slotOf(id){const T=SIM.teams[SIM.you];return SLOTS.find(sl=>T.dep[sl].s===id)}
+function chipClick(id){const a=SIM.selChip;if(a==null||a===id){SIM.selChip=a===id?null:id;renderSetup();return refocus(id)}
+ const sa=slotOf(a),sb=slotOf(id);if(sb)return depDrop(a,sb);if(sa)return depDrop(id,sa);SIM.selChip=id;renderSetup()}
+let DRAG=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.pchip');if(!c||e.button>0)return;e.preventDefault();DRAG={id:+c.dataset.pid,el:c,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!DRAG)return;const d=DRAG;
+ if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.on=true;const r=d.el.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;d.g=d.el.cloneNode(true);d.g.classList.add('ghost');d.g.style.width=r.width+'px';document.body.append(d.g);d.el.classList.add('lifted')}
+ d.g.style.left=e.clientX-d.dx+'px';d.g.style.top=e.clientY-d.dy+'px';
+ const t=document.elementFromPoint(e.clientX,e.clientY),row=t&&t.closest('tr[data-slot]');document.querySelectorAll('tr.over').forEach(x=>x!==row&&x.classList.remove('over'));if(row)row.classList.add('over')});
+document.addEventListener('pointerup',e=>{if(!DRAG)return;const d=DRAG;DRAG=null;
+ if(!d.on)return chipClick(d.id);
+ d.g.remove();d.el.classList.remove('lifted');document.querySelectorAll('tr.over').forEach(x=>x.classList.remove('over'));
+ const t=document.elementFromPoint(e.clientX,e.clientY),row=t&&t.closest('tr[data-slot]');if(row)depDrop(d.id,row.dataset.slot)});
+document.addEventListener('pointercancel',()=>{if(!DRAG)return;if(DRAG.g)DRAG.g.remove();DRAG.el.classList.remove('lifted');document.querySelectorAll('tr.over').forEach(x=>x.classList.remove('over'));DRAG=null});
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pchip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chipClick(+c.dataset.pid)}});
 document.addEventListener('input',onDial);document.addEventListener('change',onDial);
 
 drawField();newGame();simShow('menu');
