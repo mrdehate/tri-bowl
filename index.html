@@ -129,6 +129,21 @@ table.sel tr:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
 tr[aria-selected=true] .ck{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .warn{color:var(--bad);font-size:14px;font-weight:600}
 .go:disabled{opacity:.45;cursor:not-allowed}
+.stepper{list-style:none;display:flex;margin:14px 0 18px;padding:0;gap:0}
+.stepper li{flex:1;position:relative;display:flex}
+.stepper li+li::before{content:"";position:absolute;left:-50%;right:50%;top:16px;height:4px;background:var(--line);z-index:0}
+.stepper li.done+li::before,.stepper li.cur::before{background:var(--tc)}
+.stepper button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:var(--mut)}
+.stepper .n{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bg);border:3px solid var(--line);font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;font-size:18px}
+.stepper .l{display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:16px;line-height:1.15}.stepper .l small{font-weight:400;font-size:13px}
+.stepper li.done .n{background:var(--tc);border-color:var(--tc);color:#fff}.stepper li.done button{color:var(--ink)}
+.stepper li.cur .n{border-color:var(--tc);color:var(--tc);box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 22%,transparent)}.stepper li.cur button{color:var(--ink)}
+.stepper button:hover .l{text-decoration:underline}.stepper button:focus-visible{outline:3px solid #ffd23f;outline-offset:4px;border-radius:8px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.08);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}
+.footin{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.factions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+#sim.hasfoot{padding-bottom:110px}
+@media(max-width:600px){.stepper .l small{display:none}.finfo{width:100%}.factions .go{flex:1 1 auto}}
+
 table.dep td.key{background:var(--soft);font-weight:800}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:grab;touch-action:none;user-select:none;font-size:15px;white-space:nowrap}
 .pchip:hover{border-color:var(--ink)}.pchip.sel{border-color:var(--ink);box-shadow:0 0 0 3px #ffd23f}.pchip:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
@@ -159,7 +174,7 @@ table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--
   <section id="simSetup"></section>
   <section id="simView" hidden></section>
   <section id="simPost" hidden></section>
-</div></div>
+</div><div id="simFoot" class="foot" hidden></div></div>
 <div id="pbp" hidden>
 <div class="band"><div class="wrap">
   <div class="simhead"><h1>Tri-Bowl v2</h1><button class="go dark" data-s="menu">Menu</button></div>
@@ -828,6 +843,7 @@ function simShow(v){
  const stad=$('stadium');
  $('menu').hidden=v!=='menu';$('pbp').hidden=v!=='pbp';$('sim').hidden=!['setup','viewer','post'].includes(v);
  if(v!=='viewer'){clearTimeout(SIMV.timer);clearTimeout(SIMV.ptimer)}
+ if(!['setup','post'].includes(v)){$('simFoot').hidden=true;$('sim').classList.remove('hasfoot')}
  if(v==='pbp'){if(SIM)SIM.live=false;$('pbpGame').prepend(stad);newGame();return}
  if(v==='menu')return;
  SIM.view=v;
@@ -843,10 +859,21 @@ function sel(k,cur,opts){return`<select data-k="${k}">${Object.entries(opts).map
 function renderSetup(){
  const Y=SIM.you,steps=['Lineup','Game plan','Kickoff'];
  let h=`<div class="row" style="margin-bottom:6px"><b>You coach</b>${TEAMS.map((t,i)=>`<button class="tab" data-s="you" data-v="${i}" aria-selected="${i===Y}" style="${i===Y?`background:${t.c};border-color:${t.c};color:#fff`:''}">${t.n}</button>`).join('')}<span class="mini">Week ${SIM.week}. Opponents: ${opps().map(nm).join(' and ')}.</span></div>
- <div class="steps">${steps.map((s,i)=>`<button class="tab" data-s="step" data-v="${i+1}" aria-selected="${SIM.step===i+1}">${i+1}. ${s}</button>`).join('')}</div>`;
+ <nav aria-label="Setup progress"><ol class="stepper" style="--tc:${tc(Y)}">${steps.map((x,i)=>{const n=i+1,st=n<SIM.step?'done':n===SIM.step?'cur':'todo';return`<li class="${st}"><button data-s="step" data-v="${n}"${st==='cur'?' aria-current="step"':''}><span class="n">${st==='done'?'✓':n}</span><span class="l"><small>Step ${n} of 3</small>${x}</span></button></li>`}).join('')}</ol></nav>`;
  h+=[null,lineupHTML,planHTML,kickHTML][SIM.step]();
- const nx=SIM.step<3?`<button class="go" data-s="step" data-v="${SIM.step+1}">Next: ${steps[SIM.step]}</button>`:'';
- $('simSetup').innerHTML=h+`<div class="row" style="margin-top:16px">${SIM.step>1?`<button class="go dark" data-s="step" data-v="${SIM.step-1}">Back</button>`:''}${nx}</div>`}
+ $('simSetup').innerHTML=h;renderFoot()}
+function lineupOk(){const T=SIM.teams[SIM.you];return T.def6.length===6&&T.spo.length===3}
+function renderFoot(){const F=$('simFoot'),v=SIM.view,st=SIM.step,T=SIM.teams[SIM.you],Y=SIM.you;let info='',act='';
+ if(v==='setup'){const oop=SLOTS.filter(sl=>T.ros.find(p=>p.id===T.dep[sl].s).pos!==slotPos(sl)).length;
+  if(st===1){info=`${nm(Y)} lineup${oop?` · <span class="warn">${oop} out of position on offense</span>`:' · everyone in position on offense'}`;act=`<button class="go dark" data-s="suggest">Reset to suggested lineup</button><button class="go" data-s="step" data-v="2">Next: Game plan</button>`}
+  if(st===2){info='Game plan';act=`<button class="go dark" data-s="step" data-v="1">Back</button><button class="go dark" data-s="staff">Use my staff's plan</button><button class="go" data-s="step" data-v="3">Next: Kickoff</button>`}
+  if(st===3){const ok=lineupOk();info=ok?`Ready: ${nm(Y)} vs ${opps().map(nm).join(' and ')}`:'<span class="warn">Finish your lineup first</span>';act=`<button class="go dark" data-s="step" data-v="2">Back</button><button class="go" data-s="kick" ${ok?'':'disabled'}>Kick off</button>`}}
+ else if(v==='post'){info=`Week ${SIM.week} final`;act=`<button class="go dark" data-s="menu">Menu</button><button class="go dark" data-s="newopp">New opponents</button><button class="go" data-s="again">Next week, same opponents</button>`}
+ F.hidden=!act;$('sim').classList.toggle('hasfoot',!!act);
+ F.innerHTML=`<div class="wrap footin"><span class="mini finfo">${info}</span><div class="factions">${act}</div></div>`}
+function suggestLineup(T){const top=(ps,k)=>T.ros.filter(p=>ps.includes(p.pos)).sort((a,b)=>b.rat-a.rat).slice(0,k);
+ T.dep=defaultDepth(T.ros);const d6=[...top(['DL'],2),...top(['LB'],2),...top(['CB','S'],2)],sp=[...T.ros].sort((a,b)=>T.grade(b)-T.grade(a)).slice(0,3);
+ T.ddep=mkDep(DSL,d6);T.sdep=mkDep(SSL,sp);T.def6=d6;T.spo=sp;T.feat='spread';autoBackups(T)}
 function scoutHTML(){const left=PREP-prepUsed();
  let h=`<div class="card row" style="margin-bottom:16px;justify-content:space-between"><div><span class="pts">${left} of ${PREP}</span> prep points left<div class="mini">Scouting costs 1 point a level and narrows the ranges. An install costs 3 points and needs scouting level 2 on that team.</div></div><button class="go dark" data-s="staff">Let my staff handle it</button></div><div class="g2">`;
  for(const t of opps()){const I=SIM.intel[t],lv=SIM.prep.scout[t],T=SIM.teams[t],st=SIM.cpu[t].style;
@@ -893,7 +920,7 @@ function lineupHTML(){const u=SIM.ltab||'off',T=SIM.teams[SIM.you],by=id=>T.ros.
  <div class="card">${depthChart(u)}${extra}</div>
  <div class="card" style="margin-top:16px"><div class="field" style="margin:0"><span>Rest rule</span>${sel('rest',SIM.mine.rest,{0:'Off',40:'Sub players under 40% stamina',55:'Sub players under 55% stamina'})}<span class="mini">At each drive, a tired starter in any unit swaps with his backup. A Spoiler starter with no backup can still sit out under the Rest tired Spoilers order.</span></div></div>
  <details style="margin-top:12px"><summary><b>Show player cards</b></summary><div class="deck">${deck}</div></details>`}
-function planHTML(){const P=SIM.mine,O=opps();return`<div class="card row" style="margin-bottom:16px;justify-content:space-between"><span class="mini">Set each dial yourself, or start from your staff's plan.</span><button class="go dark" data-s="staff">Use my staff's plan</button></div>`+planForm(P,O,false)}
+function planHTML(){const P=SIM.mine,O=opps();return planForm(P,O,false)}
 function planForm(P,O,compact){
  const tg={...TGTN};O.forEach(t=>tg['f'+t]='Focus '+nm(t));
  let h=`<div class="g2"><div class="card"><h3>Offense</h3>
@@ -910,7 +937,7 @@ function kickHTML(){const T=SIM.teams[SIM.you],P=SIM.mine,ok=T.def6.length===6&&
  return`<div class="g2"><div class="card"><h3>How involved do you want to be?</h3>${segBtns('involve',SIM.involve,{off:'Hands-off',key:'Key decisions',coord:'Coordinator'})}<p class="mini">Hands-off pauses for nothing. Key decisions asks about 4 to 8 big calls a game and pauses between periods. Coordinator asks every target choice and every 4th down.</p>
  <h3 style="margin-top:14px">Starting speed</h3>${segBtns('speed0',SIM.speed,{every:'Every play',key:'Key plays',score:'Scoring only',instant:'Instant'})}<p class="mini">You can change speed during the game.</p></div>
  <div class="card"><h3>Your plan</h3><ul class="mini plain"><li><b>Targeting:</b> ${P.tgt[0]==='f'?'Focus '+nm(+P.tgt[1]):TGTN[P.tgt]}. <b>Hub:</b> ${HUBN[P.hub]}.</li><li><b>Offense:</b> ${pc(P.pass)} pass, ${pc(P.deep)} of passes deep, ${RISKN[P.risk].toLowerCase()} on 4th down.</li>${O.map(t=>`<li><b>vs ${nm(t)}:</b> ${DEFN[P.def[t]]} on defense; ${POSN[P.post[t]]} when they defend.</li>`).join('')}<li><b>Standing orders:</b> ${P.orders.map(k=>ORDERS[k][0]).join(', ')||'none'}.</li><li><b>Spoiler package:</b> ${T.spo.map(p=>esc(p.n)+' ('+p.pos+')').join(', ')}.</li></ul>
- ${ok?'':'<p class="mini" style="color:var(--bad)">Pick exactly 6 defenders and 3 Spoilers on the Lineup step first.</p>'}<button class="go" data-s="kick" ${ok?'':'disabled'}>Kick off</button></div></div>`}
+ </div></div>`}
 
 /* ===== Viewer ===== */
 function kickoffSim(){restAll();SIM.live=true;SIMV.speed=SIM.speed;SIMV.tri=[];SIMV.ticker=[];cfg={...SIMCFG};
@@ -997,7 +1024,7 @@ function renderPost(){const Y=SIM.you,s=g.stats[Y],O=opps(),order=[0,1,2].sort((
  <div class="card"><h3>Spoiler ledger</h3><ul class="mini plain">${ledger.length?ledger.map(d=>`<li><span class="dot" style="background:${tc(d.S)};display:inline-block"></span> ${nm(d.S)} sat out, and ${nm(d.O)} scored ${d.pts} on ${nm(d.T)} (period ${d.period}).</li>`).join(''):'<li>No team sat out a drive that led to points.</li>'}</ul>
  <p class="mini">${costMe?`Spoilers sitting out cost you ${costMe} points.`:'Nobody cost you points by sitting out.'} ${myCost.length?`Your own sit-outs let rivals score ${myCost.reduce((a,d)=>a+d.pts,0)}.`:''}</p></div>
  <div class="card"><h3>Player grades</h3><table class="wide"><thead><tr><th>Player</th><th>Rolls</th><th>Success</th><th>Crits</th><th>Grade</th></tr></thead><tbody>${pls.map(({p,q})=>`<tr><td>${esc(p.n)} <span class="mini">${p.pos}</span></td><td>${q.n}</td><td>${pc(q.ok/q.n)}</td><td>${q.ch}${q.cm?` / ${q.cm} miss`:''}</td><td class="grade">${grade(q)}</td></tr>`).join('')}</tbody></table><p class="mini">Only players who rolled are graded. Defenders raise DCs instead of rolling.</p></div></div>
- <div class="row" style="margin-top:16px"><button class="go" data-s="again">Next week, same opponents</button><button class="go dark" data-s="newopp">New opponents</button><button class="go dark" data-s="menu">Menu</button></div>`}
+ `;renderFoot()}
 
 /* ===== Sim mode: events ===== */
 function setUnitDepth(u,sl,w,id){const T=SIM.teams[SIM.you],L=UK[u].sl,dep=T[UK[u].dk],by=x=>T.ros.find(p=>p.id===x);
@@ -1023,6 +1050,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b
  if(a==='step')SIM.step=+v;
  else if(a==='you'){SIM.you=+v;SIM.selChip=null;resetPrep();SIM.mine=newPlan()}
  else if(a==='staff')staffPlan();
+ else if(a==='suggest'){suggestLineup(SIM.teams[SIM.you]);SIM.selChip=null}
  else if(a==='feat')SIM.teams[SIM.you].feat=v;
  else if(a==='ltab'){SIM.ltab=v;SIM.selChip=null}
  else if(a==='scout'){const n=SIM.prep.scout[t]+(+v);if(n>=0&&n<=5&&(+v<0||prepUsed()<PREP))SIM.prep.scout[t]=n;if(SIM.prep.scout[t]<2)SIM.prep.inst=SIM.prep.inst.filter(x=>x.t!==t)}
