@@ -266,7 +266,7 @@ table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--
     <div class="card rules">
       <p><b>Targets.</b> Each drive, the offense picks one opponent's end zone. That team defends with 6 players. The third team is the Spoiler and adds 3 of its own.</p>
       <p><b>The Spoiler call.</b> Support plays straight defense. Jump routes hunts interceptions, Go for the strip hunts fumbles; guessing wrong gives the offense bonus yards (+5, less with high WIS). Lay off barely helps and rests its players. Spoiler takeaways start from the Hub.</p>
-      <p><b>Rolls.</b> The key player rolls d20 + position modifier + ability modifier against a DC set by the call and the defense. Pass plays chain block, throw and catch rolls.</p>
+      <p><b>Rolls.</b> The key player rolls d20 + position modifier + ability modifier against a DC set by the call and the defense. Pass plays chain block, throw and catch rolls, and missing one ends the play. On a run, a lineman's block roll makes the runner's roll up to 3 points easier or harder (4 easier on a crit), but the runner always gets his roll.</p>
       <p><b>Crits and Luck.</b> Natural 1 is a critical miss. Luck widens the crit-hit range: 14–17 crits on 19–20, 18+ on 18–20. Luck 7 or less must confirm a crit with 11+.</p>
       <p><b>Advantage.</b> Tags like Sure Hands, Bruiser and Ball Hawk give advantage; conditions like In a Funk give disadvantage. The host team gets +1 in period 3 from its crowd.</p>
       <p><b>Spoilers get paid (option).</b> At the start of each drive the Spoiler chooses Help or Abdicate. Helping spoilers make a call every play and earn +1 if the drive ends without the offense scoring. Abdicating rests your 3 but earns nothing.</p><p><b>Target bonus (option).</b> Moving bounty: each team's bounty grows +1 for every 3 drives it isn't scored on (max +3) and resets when it is. Leader tax: +2 against the sole leader. Revenge: +1 against the team that last scored on you.</p><p><b>Scoring.</b> TD 6 plus any target bonus. FG 3. Safety 2. Spoiler pick-six 9. Returns can score too. The team scored on receives the kickoff.</p>
@@ -296,7 +296,7 @@ const SIT={short:['Short yardage (3 or less)',()=>g.togo<=3],long:['Long yardage
 const TAG={
  'Bruiser':{d:'Advantage on every run.',base:3.5,on:l=>l==='Run'},
  'Sure Hands':{d:'Advantage on every catch.',base:3.5,on:l=>l==='Catch'},
- 'Anchor':{d:'Advantage on every block.',base:3.5,on:l=>l==='Block'},
+ 'Anchor':{d:'Advantage on every block.',base:3.5,on:l=>l==='Block'||l==='Run block'},
  'Field General':{d:'Advantage on short throws.',base:2.2,on:l=>l==='Throw'},
  'Route Technician':{d:'Advantage on short catches.',base:2.2,on:l=>l==='Catch'&&g.picks.off==='short'},
  'Gunslinger':{d:'Advantage on deep throws.',base:1,use:'long',w:1.5,sit:1,on:l=>l==='Deep throw'},
@@ -311,7 +311,7 @@ const TAG={
  'Red Zone Target':{use:'red',w:3.5,d:'Advantage on catches inside the 20.',sit:1,on:l=>l==='Catch'&&SIT.red[1]()},
  'Chain Mover':{use:'third',w:3.5,d:'Advantage on catches on 3rd and 4th down.',sit:1,on:l=>l==='Catch'&&SIT.third[1]()},
  'Road Grader':{use:'short',w:3,d:'Runs are 1 point easier with 3 or less to go.',sit:1,on:()=>false},
- 'Blitz Pickup':{plus:2,d:'Advantage and +2 on his blocks against a blitz.',sit:1,on:l=>l==='Block'&&g.picks.def==='blitz'},
+ 'Blitz Pickup':{plus:2,d:'Advantage and +2 on his blocks against a blitz.',sit:1,on:l=>(l==='Block'||l==='Run block')&&g.picks.def==='blitz'},
  'Kingmaker':{d:'Advantage on offense when attacking the leader.'},
  'Run Stuffer':{d:'+1 against the run.'},'Edge Rusher':{d:'+1 on the pass rush.'},'Lockdown':{d:'+1 in coverage.'},
  'Ball Hawk':{d:'Advantage when he jumps a route or goes for a strip as a Spoiler.'},
@@ -402,7 +402,7 @@ function setOop(T){T.oop=new Set(SLOTS.filter(sl=>!offFits(T.cur[sl],sl)).map(sl
 const tagOn=(p,l)=>p.team===g.O&&p.tags.find(t=>TAG[t].on&&TAG[t].on(l))||'';
 const pl=(t,pos,k=0)=>{const T=g.teams[t];if(T.cur){const sl=pos==='WR'||pos==='OL'?pos+(k+1):pos;if(T.cur[sl])return T.cur[sl]}return T.ros.filter(p=>p.pos===pos)[k]};
 const offense=t=>{const T=g.teams[t];return T.cur?SLOTS.map(sl=>T.cur[sl]):T.ros.filter(p=>['QB','RB','WR','TE','OL'].includes(p.pos))};
-const OFFL=['Run','Block','Throw','Deep throw','Catch'];
+const OFFL=['Run','Block','Run block','Throw','Deep throw','Catch'];
 function tgtW(t){const f=g.teams[t].feat;return f==='WR1'?{0:6,1:2.5,2:2}:f==='WR2'?{0:2.5,1:6,2:2}:f==='TE'?{0:2.5,1:2.5,2:5.5}:{0:4,1:3.5,2:2.5}}
 
 /* dice */
@@ -424,9 +424,15 @@ function roll(p,label,abm,dc,o={}){
   const tot=d+bonus,ok=ch||(!cm&&tot>=dc);
   if(ST){ST.rolls++;if(ch)ST.ch++;if(cm)ST.cm++}
   g.rolls.push({label,who:p.n,team:p.team,d,adv:adv?'adv':dis?'dis':'',bonus,tot,dc,ok,ch,cm,tr});
-  if(g.stats){const q=g.stats.pl[p.id]||(g.stats.pl[p.id]={n:0,ok:0,ch:0,cm:0});q.n++;if(ok)q.ok++;if(ch)q.ch++;if(cm)q.cm++;if(tr){q.tr=(q.tr||0)+1;if(ok)q.trok=(q.trok||0)+1}}
+  if(g.stats&&label!=='Run block'){const q=g.stats.pl[p.id]||(g.stats.pl[p.id]={n:0,ok:0,ch:0,cm:0});q.n++;if(ok)q.ok++;if(ch)q.ch++;if(cm)q.cm++;if(tr){q.tr=(q.tr||0)+1;if(ok)q.trok=(q.trok||0)+1}}
   return{ok,m:tot-dc,ch,cm,d};
 }
+
+/* a run block never ends the play: it shifts the runner's DC by up to 3 (4 on a crit). The DC of 15 keeps runs as good on average as before blocks counted */
+const RBLK={dc:15,per:3,max:3};
+function runBlock(O,dv){const p=pl(O,'OL',Math.floor(rnd()*4)),r=roll(p,'Run block',mod(p.ab.STR),RBLK.dc+Math.round(dv.run)),s=clamp(Math.round(r.m/RBLK.per),-RBLK.max,RBLK.max)+(r.ch?1:0);
+  g.rolls[g.rolls.length-1].fx=s;return{p,s}}
+const resTxt=r=>r.fx!=null?(r.fx?`${sgn(r.fx)} to the run`:'no effect'):r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail',resOk=r=>r.fx!=null?r.fx>0:r.ok;
 
 /* field */
 const rOf=d=>d<5?d*(R/5):d<=50?R+(d-5)*(FL/45):R+FL+(d-50)*(EZ/10);
@@ -551,13 +557,14 @@ const side=spo=>{const w={support:1,jump:.5,strip:.5,layoff:0}[spo];return g.crn
 function creditPlay(off,def,spo,y,to,K){
   if(!g.stats)return;const O=g.O,td=!to&&g.p+y>=50,fd=!to&&y>=g.togo,stop4=!to&&!td&&!fd&&g.down===4,gainV=(y>=15?2:y>=8||fd?1:0);
   const stop=(k,why)=>cred(who(k,side(spo),true),stop4?2:1,stop4?'4th-down stop':why),beat=(k,why)=>cred(who(k,side(spo),false),td?-2:-1,why);
-  if(off==='run'){const rb=K.rb;
+  if(off==='run'){const{rb,bl}=K;
     if(to){const own=to.by===O,stl=to.by===g.S;
       if(to.how==='strip'){cred(rb,own?-1:-2,'Stripped');cred(K.sp,stl?3:own?1:2,stl?'Strip and steal':'Forced a fumble',stl?'STL':'FF');to.p=stl?K.sp:own?null:who('run',g.T,true);if(to.p&&!stl)cred(to.p,1,'Fumble recovery','FR')}
       else{cred(rb,own?-1:-3,own?'Fumble, recovered':'Lost a fumble');if(!own){to.p=who('run',to.by,true);cred(to.p,3,stl?'Spoiler steal':'Fumble recovery',stl?'STL':'FR')}}
       return}
     cred(rb,(y>=10?2:y>=4||fd?1:y<=0?-1:0)+(td?3:0),td?'Touchdown run':y>=10?'Big run':y<=0?'Stuffed':'Solid run',td?'TD':'');
-    if(g.togo<=3&&fd)for(const p of offense(O))if(has(p,'Road Grader'))cred(p,1,'Opened the lane');
+    if(g.togo<=3&&fd)for(const p of offense(O))if(has(p,'Road Grader')&&p!==bl.p)cred(p,1,'Short-yardage push');
+    if(bl.s>0&&(y>=10||td))cred(bl.p,2,'Key block on a big run','KB');else if(bl.s>0&&(y>=4||fd))cred(bl.p,1,'Opened the lane');else if(bl.s<0&&y<=2)cred(bl.p,-1,'Lost his block on the run');
     if(y<=2||stop4)stop('run','Run stop');else if(y>=10||td)beat('run','Beaten on the run');
     return}
   const{qb,olp,pr,th,rc,c}=K;
@@ -596,8 +603,8 @@ function resolve(){
   const wrong=(spo==='jump'&&off==='run')||(spo==='strip'&&off!=='run');
   let y=0,t=0,txt='',to=null,gain=false,whiff=false;const K={};
   if(off==='run'){
-    const rb=pl(O,'RB'),r=roll(rb,'Run',Math.max(mod(rb.ab.STR),mod(rb.ab.DEX)),{stop:13,zone:9,blitz:11}[def]+Math.round(dv.run)-(g.togo<=3?offense(O).filter(p=>has(p,'Road Grader')).length:0),{adv:has(rb,'Bruiser'),dis:has(rb,'Nagging Hamstring')});
-    t=38;K.rb=rb;
+    const rb=pl(O,'RB'),bl=runBlock(O,dv),r=roll(rb,'Run',Math.max(mod(rb.ab.STR),mod(rb.ab.DEX)),{stop:13,zone:9,blitz:11}[def]-bl.s+Math.round(dv.run)-(g.togo<=3?offense(O).filter(p=>has(p,'Road Grader')).length:0),{adv:has(rb,'Bruiser'),dis:has(rb,'Nagging Hamstring')});
+    t=38;K.rb=rb;K.bl=bl;
     if(sloppy(r,rb)){if(rnd()<.4)to={by:spo==='strip'&&rnd()<.6?S:rnd()<.55?T:O,how:'fumble',spot:-1,why:gassed(r,rb)};else{y=-3;txt=`${rb.n} is stuffed`}}
     else{
       y=Math.round(gauss(3.4+.55*r.m,2.2));if(def==='blitz'&&r.m>=5)y+=10;if(r.ch)y+=Math.round(Math.max(12,gauss(25,10)));y=Math.max(-5,y);gain=true;txt=r.ch?`${rb.n} breaks free`:`${rb.n} runs`;
@@ -781,7 +788,7 @@ function render(){
   $('sit').innerHTML=live?`<div class="sit">${nm(g.O)} ball · ${ord(g.down)} &amp; ${g.p+g.togo>=50?'Goal':g.togo}<small>${50-g.p} yards to ${nm(g.T)}'s end zone, ${where()}. ${nm(g.S)} is the Spoiler.</small></div>`
     :g.phase==='over'?`<div class="sit">Game over<small>${g.score.map((s,i)=>nm(i)+' '+Math.floor(s)).join(' · ')}</small></div>`:`<div class="sit">${nm(g.O)} has the ball<small>Choosing a target.</small></div>`;
   $('flash').textContent=g.flash;$('flash').classList.toggle('score',g.flashScore);
-  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${r.ok?'ok':'no'}">${r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail'}</span></li>`).join('');
+  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'}">${resTxt(r)}</span></li>`).join('');
   $('log').innerHTML=g.log.slice(0,14).map(l=>`<li>${esc(l)}</li>`).join('');
   const act=$('act');let h='',tc=TEAMS[g.O]?.c;
   if(g.phase==='over')h=`<h2>${L!=null?nm(L)+' wins':'Final'}</h2><button class="go" data-act="new">Play again</button>`;
@@ -1180,7 +1187,7 @@ function vStep(quick){const unit=unitNow(),c0=g.crLog.length,b={sc:[...g.score],
  const mode=key?'key':(sp==='every'||(sp==='key'&&close))?'every':'fast';
  const ms=mode==='key'?(sp==='score'?1900:2200+rolls.length*420):mode==='every'?900:(sp==='score'?40:160);
  return{notes,drives,scored,f,rolls,key,mode,ms,unit,cr:g.crLog.slice(c0)}}
-function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''}. Needs ${Math.max(2,r.dc-r.bonus)}+ · ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${r.ok?'ok':'no'} ${pend?'pend':''}">${r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail'}</span></li>`}
+function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''}${r.fx!=null?'.':`. Needs ${Math.max(2,r.dc-r.bonus)}+ ·`} ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'} ${pend?'pend':''}">${resTxt(r)}</span></li>`}
 function vShow(ev){vBoard();updField();vTri();vTicker(ev.drives,ev.notes);vTrack(ev.unit,ev.cr);
  if(ev.mode!=='fast')SIMV.utimer=setTimeout(()=>{if(SIM.view==='viewer'&&unitNow()!==ev.unit)vTrack()},ev.ms*.7);
  const F=$('vFlash');F.textContent=ev.f;F.className='flash'+(ev.scored?' score':'')+(ev.mode==='fast'?' fast':'');
@@ -1235,7 +1242,7 @@ function renderPost(){const Y=SIM.you,s=g.stats[Y],O=opps(),order=[0,1,2].sort((
  <p class="mini">As Spoiler: ${myDr.length} drives, sat out ${abd.length}, ${s.spoTO} takeaway${s.spoTO===1?'':'s'}.${g.installs&&g.installs.length?` Installs: ${g.installs.map(I=>`${INST[I.k][0]} vs ${nm(I.t)} used on ${I.used} of ${INST_LEFT} chances`).join('; ')}.`:''}</p></div>
  <div class="card"><h3>Spoiler ledger</h3><ul class="mini plain">${ledger.length?ledger.map(d=>`<li><span class="dot" style="background:${tc(d.S)};display:inline-block"></span> ${nm(d.S)} sat out, and ${nm(d.O)} scored ${d.pts} on ${nm(d.T)} (period ${d.period}).</li>`).join(''):'<li>No team sat out a drive that led to points.</li>'}</ul>
  <p class="mini">${costMe?`Spoilers sitting out cost you ${costMe} points.`:'Nobody cost you points by sitting out.'} ${myCost.length?`Your own sit-outs let rivals score ${myCost.reduce((a,d)=>a+d.pts,0)}.`:''}</p></div>
- <div class="card"><h3>Player grades</h3><table class="wide"><thead><tr><th>Player</th><th>Rolls</th><th>Success</th><th>Crits</th><th>Grade</th></tr></thead><tbody>${pls.map(({p,q})=>`<tr><td>${esc(p.n)} <span class="mini">${p.pos}</span></td><td>${q.n}</td><td>${pc(q.ok/q.n)}</td><td>${q.ch}${q.cm?` / ${q.cm} miss`:''}</td><td class="grade">${grade(q)}</td></tr>`).join('')}</tbody></table><p class="mini">Only players who rolled are graded. Defenders raise DCs instead of rolling.</p></div>${impCard()}${bkCard()}</div>
+ <div class="card"><h3>Player grades</h3><table class="wide"><thead><tr><th>Player</th><th>Rolls</th><th>Success</th><th>Crits</th><th>Grade</th></tr></thead><tbody>${pls.map(({p,q})=>`<tr><td>${esc(p.n)} <span class="mini">${p.pos}</span></td><td>${q.n}</td><td>${pc(q.ok/q.n)}</td><td>${q.ch}${q.cm?` / ${q.cm} miss`:''}</td><td class="grade">${grade(q)}</td></tr>`).join('')}</tbody></table><p class="mini">Only players who rolled are graded. Defenders raise DCs instead of rolling, and run blocks count in Player impact instead.</p></div>${impCard()}${bkCard()}</div>
  `;renderFoot()}
 
 /* ===== Sim mode: events ===== */
