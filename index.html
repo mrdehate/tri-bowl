@@ -235,7 +235,7 @@ table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--
       <p><b>Crits and Luck.</b> Natural 1 is a critical miss. Luck widens the crit-hit range: 14–17 crits on 19–20, 18+ on 18–20. Luck 7 or less must confirm a crit with 11+.</p>
       <p><b>Advantage.</b> Tags like Sure Hands, Bruiser and Ball Hawk give advantage; conditions like In a Funk give disadvantage. The host team gets +1 in period 3 from its crowd.</p>
       <p><b>Spoilers get paid (option).</b> At the start of each drive the Spoiler chooses Help or Abdicate. Helping spoilers make a call every play and earn +1 if the drive ends without the offense scoring. Abdicating rests your 3 but earns nothing.</p><p><b>Target bonus (option).</b> Moving bounty: each team's bounty grows +1 for every 3 drives it isn't scored on (max +3) and resets when it is. Leader tax: +2 against the sole leader. Revenge: +1 against the team that last scored on you.</p><p><b>Scoring.</b> TD 6 plus any target bonus. FG 3. Safety 2. Spoiler pick-six 9. Returns can score too. The team scored on receives the kickoff.</p>
-      <p><b>Fatigue.</b> Every snap on the field costs stamina, less with high CON. Tired players take −1 on their rolls below 70% stamina, −2 below 45% and −3 below 20%. Lay off and the sidelines recover it, and everyone gets some back between periods.</p>
+      <p><b>Fatigue.</b> Every snap on the field costs stamina, less with high CON. Tired players take −1 on their rolls below 70% stamina, −2 below 45% and −3 below 20%. Tired ball handlers also get sloppy: a fresh runner, passer or receiver risks a turnover on a natural 1, and each −1 adds one more number (a 1 or 2 at −1, up to a 1 to 4 at −3). Lay off and the sidelines recover it, and everyone gets some back between periods.</p>
       <p><b>Position modifier.</b> (rating − 50) ÷ 5, so 85 is +7 and 68 is +3. The design doc's ÷ 10 made ratings matter too little in testing.</p><p><b>Not yet in this prototype:</b> depth chart editing, choosing your Spoiler package by hand (it picks your 3 best by WIS and DEX), seasons.</p>
     </div>
   </section>
@@ -275,6 +275,9 @@ const has=(p,t)=>p.tags.includes(t)||p.cond.includes(t);
 /* stamina tuning: snap cost is cost - con*CON mod, at least 1 */
 const STAM={cost:4.5,con:.75,rest:1.5,brk:15};
 const fat=p=>p.st<20?-3:p.st<45?-2:p.st<70?-1:0;
+/* a tired ball handler gets sloppy: each fatigue point widens the natural-1 mishap range by one */
+const sloppy=(r,p)=>r.cm||(!r.ch&&r.d<=1-fat(p));
+const gassed=(r,p)=>r.cm||!fat(p)?'':` ${p.n} is gassed and gets sloppy.`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cfg={ctrl:['human','cpu','cpu'],len:480,lock:true,pay:true,bonus:'bounty',revenge:false,tired:true},g,ST=null,viewTeam=0,pid=0;
 
@@ -329,7 +332,7 @@ function roll(p,label,abm,dc,o={}){
   if(ST){ST.rolls++;if(ch)ST.ch++;if(cm)ST.cm++}
   g.rolls.push({label,who:p.n,team:p.team,d,adv:adv?'adv':dis?'dis':'',bonus,tot,dc,ok,ch,cm});
   if(g.stats){const q=g.stats.pl[p.id]||(g.stats.pl[p.id]={n:0,ok:0,ch:0,cm:0});q.n++;if(ok)q.ok++;if(ch)q.ch++;if(cm)q.cm++}
-  return{ok,m:tot-dc,ch,cm};
+  return{ok,m:tot-dc,ch,cm,d};
 }
 
 /* field */
@@ -457,10 +460,10 @@ function resolve(){
   if(off==='run'){
     const rb=pl(O,'RB'),r=roll(rb,'Run',Math.max(mod(rb.ab.STR),mod(rb.ab.DEX)),{stop:13,zone:9,blitz:11}[def]+Math.round(dv.run),{adv:has(rb,'Bruiser'),dis:has(rb,'Nagging Hamstring')});
     t=38;
-    if(r.cm){if(rnd()<.4)to={by:spo==='strip'&&rnd()<.6?S:rnd()<.55?T:O,how:'fumble',spot:-1};else{y=-3;txt=`${rb.n} is stuffed`}}
+    if(sloppy(r,rb)){if(rnd()<.4)to={by:spo==='strip'&&rnd()<.6?S:rnd()<.55?T:O,how:'fumble',spot:-1,why:gassed(r,rb)};else{y=-3;txt=`${rb.n} is stuffed`}}
     else{
       y=Math.round(gauss(3.4+.55*r.m,2.2));if(def==='blitz'&&r.m>=5)y+=10;if(r.ch)y+=Math.round(Math.max(12,gauss(25,10)));y=Math.max(-5,y);gain=true;txt=r.ch?`${rb.n} breaks free`:`${rb.n} runs`;
-      if(spo==='strip'){const sp=bestBy(S,p=>mod(p.ab.STR)+mod(p.ab.WIS)),s=roll(sp,'Strip',mod(sp.ab.STR)+mod(sp.ab.WIS),21+mod(rb.ab.STR),{noPos:true,adv:has(sp,'Ball Hawk')});if(s.ok)to={by:rnd()<.7?S:rnd()<.67?T:O,how:'strip',spot:Math.min(y,4)}}
+      if(spo==='strip'){const sp=bestBy(S,p=>mod(p.ab.STR)+mod(p.ab.WIS)),s=roll(sp,'Strip',mod(sp.ab.STR)+mod(sp.ab.WIS),21+mod(rb.ab.STR)+fat(rb),{noPos:true,adv:has(sp,'Ball Hawk')});if(s.ok)to={by:rnd()<.7?S:rnd()<.67?T:O,how:'strip',spot:Math.min(y,4)}}
     }
   }else{
     const deep=off==='deep',qb=pl(O,'QB'),olp=pl(O,'OL',Math.floor(rnd()*4));
@@ -468,13 +471,13 @@ function resolve(){
     if(!pr.ok){y=-Math.max(2,Math.round(gauss(6,2)));t=35;txt=`${qb.n} is sacked`;if(ST)ST.sacks++;if(pr.cm&&rnd()<.4)to={by:spo==='strip'&&rnd()<.5?S:T,how:'strip-sack',spot:y}}
     else{
       const th=roll(qb,deep?'Deep throw':'Throw',deep?mod(qb.ab.STR):mod(qb.ab.INT),(deep?{zone:15,blitz:9,stop:10}:{zone:10,blitz:6,stop:6})[def]+Math.round(dv.cov),{adv:pr.ch||(deep&&has(qb,'Gunslinger'))||(!deep&&has(qb,'Field General')),dis:has(qb,'Rattled')});
-      if(spo==='jump'&&(!th.ok||th.m<2)){const sp=bestBy(S,p=>mod(p.ab.WIS)+mod(p.ab.DEX)),s=roll(sp,'Jump route',mod(sp.ab.WIS)+mod(sp.ab.DEX),19+mod(qb.ab.INT),{noPos:true,adv:has(sp,'Ball Hawk')});if(s.ok)to={by:S,how:'interception',pick6:s.ch&&rnd()<.5,spot:Math.round(deep?gauss(20,6):gauss(6,3))};else if(s.cm)whiff=true}
+      if(spo==='jump'&&(!th.ok||th.m<2)){const sp=bestBy(S,p=>mod(p.ab.WIS)+mod(p.ab.DEX)),s=roll(sp,'Jump route',mod(sp.ab.WIS)+mod(sp.ab.DEX),19+mod(qb.ab.INT)+fat(qb),{noPos:true,adv:has(sp,'Ball Hawk')});if(s.ok)to={by:S,how:'interception',pick6:s.ch&&rnd()<.5,spot:Math.round(deep?gauss(20,6):gauss(6,3))};else if(s.cm)whiff=true}
       if(!to){
-        if(!th.ok){t=6;if((th.cm&&rnd()<.5)||(deep&&th.m<=-8&&rnd()<.2))to={by:T,how:'interception',spot:Math.round(deep?gauss(20,6):gauss(6,3))};else txt=`${qb.n} misfires, incomplete`}
+        if(!th.ok){t=6;const sl=sloppy(th,qb)&&rnd()<.5;if(sl||(deep&&th.m<=-8&&rnd()<.2))to={by:T,how:'interception',spot:Math.round(deep?gauss(20,6):gauss(6,3)),why:sl?gassed(th,qb):''};else txt=`${qb.n} misfires, incomplete`}
         else{
           const tg=pickW(tgtW(O)),rc=tg==='2'?pl(O,'TE'):pl(O,'WR',+tg);
           const c=roll(rc,'Catch',mod(rc.ab.DEX),(deep?6:4)+Math.round(dv.cov/2),{adv:th.ch||has(rc,'Sure Hands')||(deep&&has(rc,'High Leaper'))||(!deep&&has(rc,'Route Technician')),dis:has(rc,'Nagging Hamstring')});
-          if(!c.ok){t=6;if(c.cm&&rnd()<.3)to={by:T,how:'interception',spot:Math.round(deep?gauss(20,6):6)};else txt=`${rc.n} can't hang on, incomplete`}
+          if(!c.ok){t=6;if(sloppy(c,rc)&&rnd()<.3)to={by:T,how:'interception',spot:Math.round(deep?gauss(20,6):6),why:gassed(c,rc)};else txt=`${rc.n} can't hang on, incomplete`}
           else{gain=true;t=32;y=deep?gauss(22,7):gauss(5.5,2.5)+(def==='blitz'?3:def==='stop'?2:0);y=Math.round(y+c.m*.3+(th.ch?5:0)+(c.ch?12:0));txt=`${qb.n} hits ${rc.n}${c.ch?' and he turns it up field':''}`}
         }
       }
@@ -495,11 +498,11 @@ function resolve(){
 }
 function turnover(to,spot){
   const X=to.by,O=g.O,isS=X===g.S;if(ST){ST.tos++;if(isS)ST.spoTO++}
-  const lbl=to.how==='interception'?'Intercepted':to.how==='strip'?'Stripped':to.how==='strip-sack'?'Strip-sack':'Fumble';
-  if(X===O){flash(`${lbl}! But ${nm(O)} falls on it.`);const old=g.p;g.p=clamp(spot,-49,49);g.togo-=g.p-old;if(g.togo<=0){g.down=1;g.togo=Math.min(10,50-g.p)}else if(++g.down>4){return after({O:g.T,abs:toAbs(g.p),fresh:false})}return after(null)}
-  if(to.pick6||rnd()<(to.how==='interception'?.1:.06)){score(X,isS?9:tdv(X,O),`${lbl}! ${nm(X)} takes it all the way back. ${isS?'SPOILER PICK-SIX!':'Defensive touchdown!'}`,O);return after({kick:O,by:X})}
+  const lbl=to.how==='interception'?'Intercepted':to.how==='strip'?'Stripped':to.how==='strip-sack'?'Strip-sack':'Fumble',why=to.why||'';
+  if(X===O){flash(`${lbl}!${why} But ${nm(O)} falls on it.`);const old=g.p;g.p=clamp(spot,-49,49);g.togo-=g.p-old;if(g.togo<=0){g.down=1;g.togo=Math.min(10,50-g.p)}else if(++g.down>4){return after({O:g.T,abs:toAbs(g.p),fresh:false})}return after(null)}
+  if(to.pick6||rnd()<(to.how==='interception'?.1:.06)){score(X,isS?9:tdv(X,O),`${lbl}!${why} ${nm(X)} takes it all the way back. ${isS?'SPOILER PICK-SIX!':'Defensive touchdown!'}`,O);return after({kick:O,by:X})}
   spot=clamp(spot,-49,49);
-  flash(`${lbl}! ${nm(X)} ${isS?'(the Spoiler) steals it and starts from the Hub':'takes over'}.`);
+  flash(`${lbl}!${why} ${nm(X)} ${isS?'(the Spoiler) steals it and starts from the Hub':'takes over'}.`);
   after({O:X,abs:isS?{arm:null,d:0}:toAbs(spot),fresh:false});
 }
 function punt(){
@@ -920,7 +923,7 @@ function lineupHTML(){const u=SIM.ltab||'off',T=SIM.teams[SIM.you],by=id=>T.ros.
  const gs=g;g={teams:SIM.teams,score:[0,0,0]};const deck=T.ros.map(card).join('');g=gs;
  return`<div class="tabs" role="tablist">${Object.entries(UNITUI).map(([k,U])=>`<button class="tab" role="tab" data-s="ltab" data-v="${k}" aria-selected="${k===u}">${U.tab}</button>`).join('')}</div>
  <div class="card">${depthChart(u)}${extra}</div>
- <div class="card" style="margin-top:16px"><div class="field" style="margin:0"><span>Rest rule</span>${sel('rest',SIM.mine.rest,{0:'Off',40:'Sub players under 40% stamina',55:'Sub players under 55% stamina',70:'Sub players under 70% stamina'})}<span class="mini">Tired players take −1 on their rolls below 70%, −2 below 45% and −3 below 20%. At each drive, a tired starter in any unit swaps with his backup. A Spoiler starter with no backup can still sit out under the Rest tired Spoilers order.</span></div></div>
+ <div class="card" style="margin-top:16px"><div class="field" style="margin:0"><span>Rest rule</span>${sel('rest',SIM.mine.rest,{0:'Off',40:'Sub players under 40% stamina',55:'Sub players under 55% stamina',70:'Sub players under 70% stamina'})}<span class="mini">Tired players take −1 on their rolls below 70%, −2 below 45% and −3 below 20%, and tired ball handlers turn it over more. At each drive, a tired starter in any unit swaps with his backup. A Spoiler starter with no backup can still sit out under the Rest tired Spoilers order.</span></div></div>
  <details style="margin-top:12px"><summary><b>Show player cards</b></summary><div class="deck">${deck}</div></details>`}
 function planHTML(){const P=SIM.mine,O=opps();return planForm(P,O,false)}
 function planForm(P,O,compact){
