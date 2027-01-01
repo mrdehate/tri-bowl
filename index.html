@@ -155,6 +155,7 @@ table.dep td.key{background:var(--soft);font-weight:800}
 tr.over td{background:color-mix(in srgb,#ffd23f 30%,var(--card))}
 table.dep tr.divider th{padding:18px 6px 8px;border-bottom:2px solid var(--ink);font-family:"Saira Condensed",Impact,sans-serif;font-size:20px;text-align:left}
 table.dep tr.divider .mini{font-family:Barlow,system-ui,sans-serif;font-weight:400;margin-left:8px}
+.chip.spec{background:#ffd23f;color:#14241a}
 table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--ink)}
 
 @media(prefers-reduced-motion:reduce){.timer i{animation:none}}
@@ -178,7 +179,7 @@ table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--
 <div id="pbp" hidden>
 <div class="band"><div class="wrap">
   <div class="simhead"><h1>Tri-Bowl v2</h1><button class="go dark" data-s="menu">Menu</button></div>
-  <p class="sub">Generated 23-man rosters, d20 rolls with crits, and the Spoiler as an uneasy ally. Prototype for testing the design doc's rules.</p>
+  <p class="sub">Generated 29-man rosters, d20 rolls with crits, and the Spoiler as an uneasy ally. Prototype for testing the design doc's rules.</p>
   <div class="board" id="board"></div>
   <div class="game" id="pbpGame">
     <div class="stadium" id="stadium"><svg id="field" viewBox="0 40 600 500" role="img" aria-label="Y-shaped field with three end zones"></svg></div>
@@ -236,7 +237,8 @@ table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--
       <p><b>Advantage.</b> Tags like Sure Hands, Bruiser and Ball Hawk give advantage; conditions like In a Funk give disadvantage. The host team gets +1 in period 3 from its crowd.</p>
       <p><b>Spoilers get paid (option).</b> At the start of each drive the Spoiler chooses Help or Abdicate. Helping spoilers make a call every play and earn +1 if the drive ends without the offense scoring. Abdicating rests your 3 but earns nothing.</p><p><b>Target bonus (option).</b> Moving bounty: each team's bounty grows +1 for every 3 drives it isn't scored on (max +3) and resets when it is. Leader tax: +2 against the sole leader. Revenge: +1 against the team that last scored on you.</p><p><b>Scoring.</b> TD 6 plus any target bonus. FG 3. Safety 2. Spoiler pick-six 9. Returns can score too. The team scored on receives the kickoff.</p>
       <p><b>Fatigue.</b> Every snap on the field costs stamina, less with high CON. Tired players take −1 on their rolls below 70% stamina, −2 below 45% and −3 below 20%. Tired ball handlers also get sloppy: a fresh runner, passer or receiver risks a turnover on a natural 1, and each −1 adds one more number (a 1 or 2 at −1, up to a 1 to 4 at −3). Lay off and the sidelines recover it, and everyone gets some back between periods.</p>
-      <p><b>Backups.</b> Each team carries three backups on offense: a QB, an RB who can also play WR, and an OL who can also play TE. At the start of each drive, a starter under 55% stamina sits and his backup fills in until the starter is back to 75%. The defending six and the Spoiler package rest the same way. A backup can only fill one spot at a time.</p>
+      <p><b>Backups.</b> Every offensive spot has its own backup. He rates about 8 points lower than a typical starter but has a specialist trait that pays off in one situation, such as Short-Yardage Back or Blitz Beater. Your staff sends him in when that situation comes up, and you can overrule them under Personnel when you call an offensive play; your swaps last for the drive.</p>
+      <p><b>Resting.</b> At the start of each drive, a starter under 55% stamina sits and his backup fills in until the starter is back to 75%. The defending six and the Spoiler package rest the same way.</p>
       <p><b>Position modifier.</b> (rating − 50) ÷ 5, so 85 is +7 and 68 is +3. The design doc's ÷ 10 made ratings matter too little in testing.</p><p><b>Not yet in this prototype:</b> depth chart editing, choosing your Spoiler package by hand (it picks your 3 best by WIS and DEX), seasons.</p>
     </div>
   </section>
@@ -248,8 +250,25 @@ const TEAMS=[{n:'Red',c:'#d93a3a'},{n:'Blue',c:'#2e6bd6'},{n:'Gold',c:'#d99a00'}
 const ANG=[90,210,330],C={x:300,y:235},R=46,FL=190,EZ=38,HW=40;
 const AB=['STR','DEX','CON','INT','WIS','CHA','LCK'];
 const ROSTER=['QB','RB','WR','WR','TE','OL','OL','OL','OL','DL','DL','DL','LB','LB','LB','CB','CB','S','K','KR'];
-/* offensive backups: gap is how far they rate below starters, alt a second position, altGap the drop when playing it */
-const BACKUPS=[{pos:'QB'},{pos:'RB',alt:'WR'},{pos:'OL',alt:'TE'}],BK={gap:8,altGap:4},PBPREST=55;
+/* offensive backups: one per offensive slot, gap points below starters, each with a specialist trait.
+   use is the situation that suits the trait (none for matchup traits), on() says when it gives advantage */
+const BACKUPS=['QB','RB','WR','WR','TE','OL','OL','OL','OL'],BK={gap:8},PBPREST=55;
+const isPass=l=>l==='Throw'||l==='Deep throw';
+const SIT={short:['Short yardage (3 or less)',()=>g.togo<=3],long:['Long yardage (8 or more)',()=>g.togo>=8],red:['Red zone (inside the 20)',()=>g.p>=30],third:['3rd and 4th down',()=>g.down>=3],
+ trail:['Trailing in period 3',()=>g.period===3&&g.score[g.O]<Math.max(...g.score)],lead:['Leading in period 3',()=>g.period===3&&leader()===g.O]};
+const SPEC={
+ 'Blitz Beater':{pos:['QB'],plus:2,d:'Advantage and +2 on throws against a blitz.',on:l=>isPass(l)&&g.picks.def==='blitz'},
+ 'Red Zone Passer':{pos:['QB'],use:'red',d:'Advantage on throws inside the 20.',on:l=>isPass(l)&&SIT.red[1]()},
+ 'Comeback Artist':{pos:['QB'],use:'trail',d:'Advantage on throws when trailing in period 3.',on:l=>isPass(l)&&SIT.trail[1]()},
+ 'Short-Yardage Back':{pos:['RB'],use:'short',d:'Advantage on runs with 3 or less to go.',on:l=>l==='Run'&&SIT.short[1]()},
+ 'Ball Security':{pos:['RB'],use:'lead',d:"Never fumbles a run on his own, even tired, and is 4 points harder to strip.",on:()=>false},
+ 'Red Zone Target':{pos:['WR','TE'],use:'red',d:'Advantage on catches inside the 20.',on:l=>l==='Catch'&&SIT.red[1]()},
+ 'Chain Mover':{pos:['WR','TE'],use:'third',d:'Advantage on catches on 3rd and 4th down.',on:l=>l==='Catch'&&SIT.third[1]()},
+ 'Deep Threat':{pos:['WR'],use:'long',d:'Advantage on deep catches.',on:l=>l==='Catch'&&g.picks.off==='deep'},
+ 'Road Grader':{pos:['OL'],use:'short',d:'Runs are 1 point easier with 3 or less to go.',on:()=>false},
+ 'Blitz Pickup':{pos:['OL'],plus:2,d:'Advantage and +2 on his blocks against a blitz.',on:l=>l==='Block'&&g.picks.def==='blitz'}
+};
+
 const PROF={QB:{STR:11,DEX:12,CON:11,INT:14,WIS:12,CHA:13},RB:{STR:13,DEX:14,CON:13},WR:{DEX:15,INT:11,WIS:12},TE:{STR:13,DEX:12,CON:12},OL:{STR:15,DEX:9,CON:13},DL:{STR:15,DEX:11,CON:12},LB:{STR:13,DEX:12,WIS:13,INT:11},CB:{DEX:15,WIS:12},S:{DEX:13,WIS:14,INT:12},K:{STR:13,DEX:13},KR:{DEX:15,CON:11}};
 const TAGS={QB:['Gunslinger','Field General','Clutch'],RB:['Bruiser','Hub Specialist','Clutch'],WR:['Sure Hands','High Leaper','Route Technician'],TE:['Sure Hands','Route Technician','Bruiser'],OL:['Anchor'],DL:['Run Stuffer','Edge Rusher'],LB:['Run Stuffer','Edge Rusher','Ball Hawk'],CB:['Ball Hawk','Lockdown'],S:['Ball Hawk','Lockdown'],K:['Big Leg','Clutch'],KR:['Return Ace','Hub Specialist']};
 const FIRST=['Marcus','Dante','Jalen','Tyler','Cole','Andre','Malik','Brody','Isaiah','Trey','Devon','Caleb','Xavier','Rashad','Logan','Nico','Terrell','Owen','Darius','Quinn','Mason','Keon','Bryce','Elijah','Grant','Javon','Reggie','Theo','Lamar','Wyatt','Corey','Silas','Desmond','Kade','Rocco','Emmett','Tavon','Hayden','Omar','Beau'];
@@ -279,7 +298,7 @@ const has=(p,t)=>p.tags.includes(t)||p.cond.includes(t);
 const STAM={cost:4.5,con:.75,rest:1.5,brk:15};
 const fat=p=>p.st<20?-3:p.st<45?-2:p.st<70?-1:0;
 /* a tired ball handler gets sloppy: each fatigue point widens the natural-1 mishap range by one */
-const sloppy=(r,p)=>r.cm||(!r.ch&&r.d<=1-fat(p));
+const sloppy=(r,p)=>p.spec!=='Ball Security'&&(r.cm||(!r.ch&&r.d<=1-fat(p)));
 const gassed=(r,p)=>r.cm||!fat(p)?'':` ${p.n} is gassed and gets sloppy.`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cfg={ctrl:['human','cpu','cpu'],len:480,lock:true,pay:true,bonus:'bounty',revenge:false,tired:true},g,ST=null,viewTeam=0,pid=0;
@@ -292,9 +311,10 @@ function genPlayer(pos,team,boost){
   const cond=[];if(rnd()<.08)cond.push(pos==='QB'&&rnd()<.5?'Rattled':pickA(['In a Funk','Nagging Hamstring']));
   return{id:++pid,n:pickA(FIRST)+' '+pickA(LAST),pos,team,ab,rat:clamp(Math.round(gauss(68+boost,8)),35,97),tags,cond,st:100};
 }
-function genBackup(b,team,boost){const p=genPlayer(b.pos,team,boost-BK.gap);p.bk=true;if(b.alt)p.alt={[b.alt]:clamp(p.rat-BK.altGap,35,97)};return p}
+/* backups at the same position get different traits before any repeats */
+function genBackup(pos,team,boost,taken){const p=genPlayer(pos,team,boost-BK.gap);p.bk=true;const ks=Object.keys(SPEC).filter(k=>SPEC[k].pos.includes(pos)),n=k=>taken.filter(x=>x===pos+k).length,lo=Math.min(...ks.map(n));p.spec=pickA(ks.filter(k=>n(k)===lo));taken.push(pos+p.spec);return p}
 function genTeam(i,boost){
-  const ros=[...ROSTER.map(p=>genPlayer(p,i,boost)),...BACKUPS.map(b=>genBackup(b,i,boost))];
+  const taken=[],ros=[...ROSTER.map(p=>genPlayer(p,i,boost)),...BACKUPS.map(b=>genBackup(b,i,boost,taken))];
   const grade=p=>mod(p.ab.WIS)*2+mod(p.ab.DEX)+(p.tags.includes('Ball Hawk')?2:0);
   const spo=[...ros].sort((a,b)=>grade(b)-grade(a)).slice(0,3);
   const top=(ps,k)=>ros.filter(p=>ps.includes(p.pos)).sort((a,b)=>b.rat-a.rat).slice(0,k);
@@ -302,19 +322,32 @@ function genTeam(i,boost){
   const T={ros,spo,def6,grade,dep:defaultDepth(ros),ddep:mkDep(DSL,def6),sdep:mkDep(SSL,spo),feat:'spread'};autoBackups(T);return T;
 }
 const SLOTS=['QB','RB','WR1','WR2','TE','OL1','OL2','OL3','OL4'],slotPos=sl=>sl.replace(/\d/,'');
-/* a player's rating at an offensive slot: his main or second position, or null if he can't play it */
-const ratAt=(p,sl)=>{const q=slotPos(sl);return p.pos===q?p.rat:p.alt&&p.alt[q]||null},offFits=(p,sl)=>ratAt(p,sl)!=null,posLbl=p=>[p.pos,...Object.keys(p.alt||{})].join('/');
+/* how well a player does an offensive job: rating and key ability, with always-on tags worth about 3.5 */
+const offFits=(p,sl)=>p.pos===slotPos(sl);
+const ALWAYS=p=>({RB:'Bruiser',OL:'Anchor'})[p.pos]||'Sure Hands';
+const offVal=p=>pmod(p)+({QB:mod(p.ab.INT),RB:Math.max(mod(p.ab.STR),mod(p.ab.DEX)),OL:mod(p.ab.STR)}[p.pos]??mod(p.ab.DEX))+(has(p,ALWAYS(p))?3.5:0)-(has(p,'In a Funk')||has(p,'Rattled')||has(p,'Nagging Hamstring')?3.5:0);
+/* the staff's call on when to use a slot's backup: his trait's situation, if the trait makes up for the gap */
+function staffUse(T,sl){const by=id=>T.ros.find(p=>p.id===id),d=T.dep[sl],st=by(d.s),bk=d.b!=null&&by(d.b),S=bk&&SPEC[bk.spec];d.use='';
+ if(!S||!S.use||!offFits(bk,sl))return;const adv=['Ball Security','Road Grader'].includes(bk.spec)?3:has(bk,ALWAYS(bk))?0:3.5;
+ if(!offFits(st,sl)||offVal(bk)+adv>offVal(st))d.use=S.use}
+/* who is in for the next snap: the rest rule's lineup, then situational swaps, then the coach's own swaps for this drive */
+const useHit=u=>!!u&&(u[0]==='v'?g.T===+u[1]:SIT[u][1]());
+function personnel(t){const T=g.teams[t],by=id=>T.ros.find(p=>p.id===id);T.cur={...T.base};
+ if(t===g.O&&g.T!=null)for(const sl of SLOTS){const d=T.dep[sl],m=T.man&&T.man[sl];if(d.b==null)continue;
+  const bk=by(d.b),st=by(d.s);let want=T.base[sl];if(m!=null)want=m?bk:st;else if(want===st&&bk.st>=PBPREST&&useHit(d.use))want=bk;
+  if(want!==T.cur[sl]&&!SLOTS.some(x=>T.cur[x]===want))T.cur[sl]=want}
+ setOop(T)}
 function defaultDepth(ros){const used=new Set(),d={};for(const sl of SLOTS){const p=ros.find(x=>x.pos===slotPos(sl)&&!used.has(x.id));used.add(p.id);d[sl]={s:p.id,b:null}}return d}
 const DSL=['DL1','DL2','LB1','LB2','DB1','DB2'],SSL=['SP1','SP2','SP3'];
 const UK={off:{dk:'dep',sl:SLOTS},def:{dk:'ddep',sl:DSL},spo:{dk:'sdep',sl:SSL}};
 const dslotFits=(p,sl)=>sl.startsWith('DB')?['CB','S'].includes(p.pos):p.pos===slotPos(sl);
 const mkDep=(L,ps)=>Object.fromEntries(L.map((x,i)=>[x,{s:ps[i].id,b:null}]));
-const unitCur=(T,u)=>u==='off'?T.cur:T.curU[u];
-function setCur(T){const by=id=>T.ros.find(p=>p.id===id);T.cur={};T.curU={def:{},spo:{}};
+const unitCur=(T,u)=>u==='off'?T.base:T.curU[u];
+function setCur(T){const by=id=>T.ros.find(p=>p.id===id);T.base={};T.man={};T.curU={def:{},spo:{}};
  for(const u in UK)for(const sl of UK[u].sl)unitCur(T,u)[sl]=by(T[UK[u].dk][sl].s);syncUnits(T)}
-function syncUnits(T){T.def6=DSL.map(x=>T.curU.def[x]);T.spo=SSL.map(x=>T.curU.spo[x]);setOop(T)}
-function setOop(T){T.oop=new Set(SLOTS.filter(sl=>!offFits(T.cur[sl],sl)).map(sl=>T.cur[sl].id));T.slotRat={};for(const sl of SLOTS)T.slotRat[T.cur[sl].id]=ratAt(T.cur[sl],sl)}
-const offMod=p=>{const q=g.teams[p.team].slotRat;return pmod({rat:q&&q[p.id]||p.rat})};
+function syncUnits(T){T.def6=DSL.map(x=>T.curU.def[x]);T.spo=SSL.map(x=>T.curU.spo[x]);T.cur={...T.base};setOop(T)}
+function setOop(T){T.oop=new Set(SLOTS.filter(sl=>!offFits(T.cur[sl],sl)).map(sl=>T.cur[sl].id))}
+const specOn=(p,l)=>!!p.spec&&p.team===g.O&&SPEC[p.spec].on(l);
 const pl=(t,pos,k=0)=>{const T=g.teams[t];if(T.cur){const sl=pos==='WR'||pos==='OL'?pos+(k+1):pos;if(T.cur[sl])return T.cur[sl]}return T.ros.filter(p=>p.pos===pos)[k]};
 const offense=t=>{const T=g.teams[t];return T.cur?SLOTS.map(sl=>T.cur[sl]):T.ros.filter(p=>['QB','RB','WR','TE','OL'].includes(p.pos))};
 const OFFL=['Run','Block','Throw','Deep throw','Catch'];
@@ -330,15 +363,16 @@ function roll(p,label,abm,dc,o={}){
   if(has(p,'Hub Specialist')&&Math.abs(g.p)<5)adv=true;
   if(g.teams[p.team].oop&&g.teams[p.team].oop.has(p.id)&&p.team===g.O&&OFFL.includes(label)){dis=true;o.noPos=true}
   if(g.installs){const e=installFx(p,label);if(e==='adv')adv=true;else if(e==='dis')dis=true}
+  const tr=OFFL.includes(label)&&specOn(p,label);if(tr)adv=true;
   if(adv&&dis)adv=dis=false;
   const a=1+Math.floor(rnd()*20),b=1+Math.floor(rnd()*20),d=adv?Math.max(a,b):dis?Math.min(a,b):a;
   const crowd=(g.host===p.team&&g.period===3)?1:0;
-  const bonus=(o.noPos?0:OFFL.includes(label)?offMod(p):pmod(p))+abm+fat(p)+crowd;
+  const bonus=(o.noPos?0:pmod(p))+abm+fat(p)+crowd+(tr&&SPEC[p.spec].plus||0);
   const ch=d>=critAt(p)&&(p.ab.LCK>7||1+Math.floor(rnd()*20)>=11),cm=d===1;
   const tot=d+bonus,ok=ch||(!cm&&tot>=dc);
   if(ST){ST.rolls++;if(ch)ST.ch++;if(cm)ST.cm++}
-  g.rolls.push({label,who:p.n,team:p.team,d,adv:adv?'adv':dis?'dis':'',bonus,tot,dc,ok,ch,cm});
-  if(g.stats){const q=g.stats.pl[p.id]||(g.stats.pl[p.id]={n:0,ok:0,ch:0,cm:0});q.n++;if(ok)q.ok++;if(ch)q.ch++;if(cm)q.cm++}
+  g.rolls.push({label,who:p.n,team:p.team,d,adv:adv?'adv':dis?'dis':'',bonus,tot,dc,ok,ch,cm,tr:tr?p.spec:''});
+  if(g.stats){const q=g.stats.pl[p.id]||(g.stats.pl[p.id]={n:0,ok:0,ch:0,cm:0});q.n++;if(ok)q.ok++;if(ch)q.ch++;if(cm)q.cm++;if(tr){q.tr=(q.tr||0)+1;if(ok)q.trok=(q.trok||0)+1}}
   return{ok,m:tot-dc,ch,cm,d};
 }
 
@@ -400,7 +434,7 @@ function targetOpts(){const all=[0,1,2].filter(t=>t!==g.O);return cfg.lock&&g.fr
 function beginDrive(O,abs,fresh){
   g.O=O;g.abs=abs;g.fresh=fresh;g.retg=false;g.T=null;
   const o=targetOpts();
-  restRule();
+  for(const T of g.teams)T.man={};restRule();
   if(cfg.ctrl[O]==='cpu'){if(o.length>1&&wantPrompt('target',O)){const d=cpuTarget(o);return ask('target',O,d,o.map(t=>({v:t,label:'Attack '+nm(t),desc:targetDesc(O,t)})),v=>setTarget(+v))}setTarget(cpuTarget(o))}
   else if(o.length===1){note(`Rotation lock: ${nm(O)} must attack ${nm(o[0])}.`);setTarget(o[0])}
   else{g.phase='target';g.cover=humans()>1}
@@ -422,7 +456,7 @@ function doRetarget(){
   flash(`${nm(g.O)} re-targets through the Hub and now attacks ${nm(nt)}. 1st and 10.`);
   if(cfg.pay){g.commit=null;if(!g.queue.includes('commit'))g.queue.splice(1,0,'commit')}
 }
-function startPlay(){g.picks={};g.queue=cfg.pay&&g.commit==null?['off','commit','def','spo']:['off','def','spo'];advance()}
+function startPlay(){g.picks={};personnel(g.O);g.queue=cfg.pay&&g.commit==null?['off','commit','def','spo']:['off','def','spo'];advance()}
 function teamOf(r){return r==='off'?g.O:r==='def'?g.T:g.S}
 function setPick(r,v){if(r==='commit'){g.commit=v;if(g.stats)g.stats[g.S].commit[v]++;if(ST){ST.commits++;if(v==='abdicate')ST.abd++}if(v==='abdicate')note(`${nm(g.S)} abdicates the Spoiler role this drive.`)}else g.picks[r]=v}
 function advance(){
@@ -458,6 +492,7 @@ function stamina(spo){
 function resolve(){
   const{off,def,spo}=g.picks,O=g.O,T=g.T,S=g.S;g.rolls=[];
   if(ST)ST.plays++;
+  personnel(O);
   if(off==='punt')return punt();
   if(off==='fg')return fieldGoal();
   const w={support:1,jump:.5,strip:.5,layoff:.1}[spo],dv=defVals(T,S,w);
@@ -465,12 +500,12 @@ function resolve(){
   const wrong=(spo==='jump'&&off==='run')||(spo==='strip'&&off!=='run');
   let y=0,t=0,txt='',to=null,gain=false,whiff=false;
   if(off==='run'){
-    const rb=pl(O,'RB'),r=roll(rb,'Run',Math.max(mod(rb.ab.STR),mod(rb.ab.DEX)),{stop:13,zone:9,blitz:11}[def]+Math.round(dv.run),{adv:has(rb,'Bruiser'),dis:has(rb,'Nagging Hamstring')});
+    const rb=pl(O,'RB'),r=roll(rb,'Run',Math.max(mod(rb.ab.STR),mod(rb.ab.DEX)),{stop:13,zone:9,blitz:11}[def]+Math.round(dv.run)-(g.togo<=3?offense(O).filter(p=>p.spec==='Road Grader').length:0),{adv:has(rb,'Bruiser'),dis:has(rb,'Nagging Hamstring')});
     t=38;
     if(sloppy(r,rb)){if(rnd()<.4)to={by:spo==='strip'&&rnd()<.6?S:rnd()<.55?T:O,how:'fumble',spot:-1,why:gassed(r,rb)};else{y=-3;txt=`${rb.n} is stuffed`}}
     else{
       y=Math.round(gauss(3.4+.55*r.m,2.2));if(def==='blitz'&&r.m>=5)y+=10;if(r.ch)y+=Math.round(Math.max(12,gauss(25,10)));y=Math.max(-5,y);gain=true;txt=r.ch?`${rb.n} breaks free`:`${rb.n} runs`;
-      if(spo==='strip'){const sp=bestBy(S,p=>mod(p.ab.STR)+mod(p.ab.WIS)),s=roll(sp,'Strip',mod(sp.ab.STR)+mod(sp.ab.WIS),21+mod(rb.ab.STR)+fat(rb),{noPos:true,adv:has(sp,'Ball Hawk')});if(s.ok)to={by:rnd()<.7?S:rnd()<.67?T:O,how:'strip',spot:Math.min(y,4)}}
+      if(spo==='strip'){const sp=bestBy(S,p=>mod(p.ab.STR)+mod(p.ab.WIS)),s=roll(sp,'Strip',mod(sp.ab.STR)+mod(sp.ab.WIS),21+mod(rb.ab.STR)+fat(rb)+(rb.spec==='Ball Security'?4:0),{noPos:true,adv:has(sp,'Ball Hawk')});if(s.ok)to={by:rnd()<.7?S:rnd()<.67?T:O,how:'strip',spot:Math.min(y,4)}}
     }
   }else{
     const deep=off==='deep',qb=pl(O,'QB'),olp=pl(O,'OL',Math.floor(rnd()*4));
@@ -627,7 +662,7 @@ const resting=p=>{const T=g.teams[p.team];return!!T.cur&&Object.keys(UK).some(u=
 function card(p){
   const tier=p.rat>=85?'#e0a800':p.rat>=75?'#9aa7b0':p.rat>=65?'#b87333':'var(--line)';
   const sp=g.teams[p.team].spo.includes(p);
-  return`<div class="pc" style="--tier:${tier};--team:${TEAMS[p.team].c}"><div class="hd"><span class="rt">${p.rat}</span><span class="ps">${posLbl(p)}<br>mod ${sgn(pmod(p))}${Object.entries(p.alt||{}).map(([q,v])=>`<br>${q} ${v}`).join('')}</span></div><div class="nm">${esc(p.n)}</div><div class="ab">${AB.map(k=>`<div>${k==='LCK'?'Luck':k}<b>${p.ab[k]}</b></div>`).join('')}<div>Spo<b>${g.teams[p.team].grade(p)}</b></div></div><div class="chips">${p.bk?'<span class="chip">Backup</span>':''}${resting(p)?'<span class="chip bad">Resting</span>':''}${sp?'<span class="chip spo">Spoiler</span>':''}${p.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${p.cond.map(t=>`<span class="chip bad">${esc(t)}</span>`).join('')}</div><div class="stam" title="Stamina ${Math.round(p.st)}"><i style="width:${p.st}%"></i></div></div>`;
+  return`<div class="pc" style="--tier:${tier};--team:${TEAMS[p.team].c}"><div class="hd"><span class="rt">${p.rat}</span><span class="ps">${p.pos}<br>mod ${sgn(pmod(p))}</span></div><div class="nm">${esc(p.n)}</div><div class="ab">${AB.map(k=>`<div>${k==='LCK'?'Luck':k}<b>${p.ab[k]}</b></div>`).join('')}<div>Spo<b>${g.teams[p.team].grade(p)}</b></div></div><div class="chips">${p.bk?'<span class="chip">Backup</span>':''}${p.spec?`<span class="chip spec" title="${SPEC[p.spec].d}">${p.spec}</span>`:''}${resting(p)?'<span class="chip bad">Resting</span>':''}${sp?'<span class="chip spo">Spoiler</span>':''}${p.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${p.cond.map(t=>`<span class="chip bad">${esc(t)}</span>`).join('')}</div><div class="stam" title="Stamina ${Math.round(p.st)}"><i style="width:${p.st}%"></i></div></div>`;
 }
 function renderRoster(){
   $('teampick').innerHTML=TEAMS.map((t,i)=>`<button class="tab" data-team="${i}" aria-selected="${i===viewTeam}" style="${i===viewTeam?`background:${t.c};border-color:${t.c};color:#fff`:''}">${t.n}</button>`).join('');
@@ -635,6 +670,10 @@ function renderRoster(){
   $('pkg').textContent=`Spoiler package: ${T.spo.map(p=>p.n+' ('+p.pos+')').join(', ')}. Defending six: ${T.def6.map(p=>p.pos).join(', ')}. Bar under each card is stamina.`;
   $('deck').innerHTML=T.ros.map(card).join('');
 }
+let PERS=false;
+function persHTML(t){const T=g.teams[t],by=id=>T.ros.find(p=>p.id===id),sl9=SLOTS.filter(sl=>T.dep[sl].b!=null),inn=sl9.filter(sl=>T.cur[sl].id===T.dep[sl].b);
+ return`<details id="pers" style="margin-top:10px"${PERS?' open':''}><summary><b>Personnel:</b> ${inn.length?'backups in at '+inn.join(', '):'all starters in'}</summary><p class="mini">Tap a spot to switch between starter and backup for the rest of this drive.</p><div class="picks">${sl9.map(sl=>{const d=T.dep[sl],p=T.cur[sl],o=by(p.id===d.b?d.s:d.b),ds=q=>`${esc(q.n)} ${q.rat}, ${Math.round(q.st)}%`,bk=by(d.b);return`<button class="pick" style="width:100%" data-act="swap" data-v="${sl}" aria-pressed="${p===bk}"><b>${sl}: ${ds(p)}</b><span class="mini">Bench: ${ds(o)}.${bk.spec?`<br>Backup ${esc(bk.n)}, ${bk.spec}: ${SPEC[bk.spec].d}`:''}</span></button>`}).join('')}</div></details>`}
+document.addEventListener('toggle',e=>{if(e.target.id==='pers')PERS=e.target.open},true);
 function render(){
   const L=leader(),live=g.T!=null&&g.phase!=='target'&&g.phase!=='over';
   $('board').innerHTML=TEAMS.map((t,i)=>{const role=!live?(g.phase==='target'&&i===g.O?'Offense':''):i===g.O?'Offense':i===g.T?'Defense':'Spoiler';
@@ -643,7 +682,7 @@ function render(){
   $('sit').innerHTML=live?`<div class="sit">${nm(g.O)} ball · ${ord(g.down)} &amp; ${g.p+g.togo>=50?'Goal':g.togo}<small>${50-g.p} yards to ${nm(g.T)}'s end zone, ${where()}. ${nm(g.S)} is the Spoiler.</small></div>`
     :g.phase==='over'?`<div class="sit">Game over<small>${g.score.map((s,i)=>nm(i)+' '+Math.floor(s)).join(' · ')}</small></div>`:`<div class="sit">${nm(g.O)} has the ball<small>Choosing a target.</small></div>`;
   $('flash').textContent=g.flash;$('flash').classList.toggle('score',g.flashScore);
-  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv?` (${r.adv})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${r.ok?'ok':'no'}">${r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail'}</span></li>`).join('');
+  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${r.ok?'ok':'no'}">${r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail'}</span></li>`).join('');
   $('log').innerHTML=g.log.slice(0,14).map(l=>`<li>${esc(l)}</li>`).join('');
   const act=$('act');let h='',tc=TEAMS[g.O]?.c;
   if(g.phase==='over')h=`<h2>${L!=null?nm(L)+' wins':'Final'}</h2><button class="go" data-act="new">Play again</button>`;
@@ -658,7 +697,7 @@ function render(){
       if(r==='spo'&&cfg.pay)keys=keys.filter(k=>k!=='layoff');
       h=`<h2>${nm(t)}: ${r==='commit'?'Spoiler, help or abdicate?':ROLE[r]+' call'}</h2><div class="opts">`+keys.map(k=>`<button class="opt" data-act="pick" data-v="${k}"><b>${OPT[r][k][0]}${k==='fg'?` (${50-g.p+17} yds)`:''}</b><span>${OPT[r][k][1]}</span></button>`).join('');
       if(r==='off'&&Math.abs(g.p)<5&&!g.retg){const nt=other(g.O,g.T);h+=`<button class="opt alt" data-act="retarget"><b>Re-target to ${nm(nt)}</b><span>You're in the Hub. Switch end zones, reset to 1st and 10 (once per drive).</span></button>`}
-      h+='</div>';
+      h+='</div>';if(r==='off')h+=persHTML(t);
     }
   }
   act.innerHTML=h;act.style.setProperty('--tc',tc||'#14241a');
@@ -673,7 +712,8 @@ document.addEventListener('click',e=>{
   if(a==='new')newGame();
   else if(a==='uncover')g.cover=false;
   else if(a==='target')setTarget(+v);
-  else if(a==='retarget')doRetarget();
+  else if(a==='retarget'){doRetarget();personnel(g.O)}
+  else if(a==='swap'){const T=g.teams[g.O];T.man[v]=T.cur[v].id!==T.dep[v].b;personnel(g.O)}
   else if(a==='pick'){setPick(g.picker,v);g.queue.shift();advance()}
   else if(a==='snap')resolve();
   render();
@@ -770,7 +810,8 @@ function installFx(p,label){const Y=SIM?SIM.you:null;if(Y==null)return'';const d
  return''}
 function trackTarget(T){const O=g.O,L=leader(),s=g.stats[O].tgt;s.n++;if(L!=null&&L!==O){s.ln++;if(T===L)s.l++}g.att[O][T]++;g.stats[O].vs[T]++;
  g.drive={O,T,S:g.S,plays:0,y:0,pts:0,period:g.period,spo:{support:0,jump:0,strip:0,layoff:0}};g.hubAsked=false;g.spoAsked=false;g.spoLock=null;g.fourthAsked=false}
-function trackPlay(off,def,spo,y,to){const S=g.stats,yy=to?0:y;S[g.O].off[off].n++;S[g.O].off[off].y+=yy;S[g.T].def[def].n++;S[g.T].def[def].y+=yy;S[g.S].spo[spo]++;if(to&&to.by===g.S)S[g.S].spoTO++;
+function trackPlay(off,def,spo,y,to){const T=g.teams[g.O],B=g.stats.bk||(g.stats.bk={});for(const sl of SLOTS){const p=T.cur[sl];if(p.id!==T.dep[sl].s){const q=B[p.id]||(B[p.id]={rest:0,sit:0});T.base[sl]===p?q.rest++:q.sit++}}
+ const S=g.stats,yy=to?0:y;S[g.O].off[off].n++;S[g.O].off[off].y+=yy;S[g.T].def[def].n++;S[g.T].def[def].y+=yy;S[g.S].spo[spo]++;if(to&&to.by===g.S)S[g.S].spoTO++;
  if(g.drive){g.drive.plays++;g.drive.y+=yy;g.drive.spo[spo]++}}
 function resultOf(f){return /Intercepted|Stripped|Strip-sack|Fumble|muffs/.test(f)?'Turnover':/TOUCHDOWN|all the way back|takes the (kickoff|punt)/.test(f)?'TD':/field goal is GOOD/.test(f)?'FG':/SAFETY/.test(f)?'Safety':/downs/.test(f)?'Downs':/no good|BLOCKED/.test(f)?'Missed FG':/punt|Touchback|shanks/i.test(f)?'Punt':'Drive over'}
 function adaptCPU(){for(let t=0;t<3;t++){const P=g.plans[t];if(!P||(SIM&&t===SIM.you))continue;const s=g.stats[t],r=s.off.run,ps={n:s.off.short.n+s.off.deep.n,y:s.off.short.y+s.off.deep.y};
@@ -824,7 +865,7 @@ function newSim(){const you=SIM?SIM.you:0,speed=SIM?SIM.speed:'key',involve=SIM?
  SIM.ltab='off';
  SIM.mine=newPlan();resetPrep()}
 function autoBackups(T){const os=new Set(SLOTS.map(x=>T.dep[x].s));
- for(const x of SLOTS){const b=T.ros.filter(p=>!os.has(p.id)&&offFits(p,x)).sort((a,c)=>ratAt(c,x)-ratAt(a,x))[0];T.dep[x].b=b?b.id:null}
+ for(const x of SLOTS){const b=T.ros.find(p=>!os.has(p.id)&&offFits(p,x));if(b)os.add(b.id);T.dep[x].b=b?b.id:null;staffUse(T,x)}
  const ds=new Set(DSL.map(x=>T.ddep[x].s)),bench=T.ros.filter(p=>['DL','LB','CB','S'].includes(p.pos)&&!ds.has(p.id));
  for(const x of DSL){const b=bench.find(p=>dslotFits(p,x));T.ddep[x].b=b?b.id:null}
  const ss=new Set(SSL.map(x=>T.sdep[x].s)),cand=T.ros.filter(p=>!ss.has(p.id)).sort((a,b)=>spoGrade(b)-spoGrade(a));SSL.forEach((x,i)=>T.sdep[x].b=cand[i].id)}
@@ -835,7 +876,7 @@ function rangeOf(t,k){const I=SIM.intel[t],W=WID[SIM.prep.scout[t]],c=clamp(I.tr
 const pc=x=>Math.round(100*x)+'%';
 const avg=(ps,f)=>ps.reduce((a,p)=>a+f(p),0)/(ps.length||1);
 const spoGrade=p=>mod(p.ab.WIS)*2+mod(p.ab.DEX)+(p.tags.includes('Ball Hawk')?2:0);
-function edges(Y,t){const A=SIM.teams[Y].ros,B=SIM.teams[t].ros,by=(R,ps)=>R.filter(p=>ps.includes(p.pos)),off=(t,qs)=>{const T=SIM.teams[t];return SLOTS.filter(x=>qs.includes(slotPos(x))).map(x=>{const p=T.ros.find(q=>q.id===T.dep[x].s);return{...p,rat:ratAt(p,x)||50}})},blk=p=>pmod(p)+mod(p.ab.STR),hands=p=>pmod(p)+mod(p.ab.DEX);
+function edges(Y,t){const A=SIM.teams[Y].ros,B=SIM.teams[t].ros,by=(R,ps)=>R.filter(p=>ps.includes(p.pos)),off=(t,qs)=>{const T=SIM.teams[t];return SLOTS.filter(x=>qs.includes(slotPos(x))).map(x=>{const p=T.ros.find(q=>q.id===T.dep[x].s);return offFits(p,x)?p:{...p,rat:50}})},blk=p=>pmod(p)+mod(p.ab.STR),hands=p=>pmod(p)+mod(p.ab.DEX);
  return[['Your blockers vs their pass rush',avg(off(Y,['OL']),blk)-avg(by(B,['DL']),blk)],
   ['Your receivers vs their coverage',avg(off(Y,['WR','TE']),hands)-avg(by(B,['CB','S']),hands)],
   ['Your run game vs their front',avg(off(Y,['RB']),p=>pmod(p)+Math.max(mod(p.ab.STR),mod(p.ab.DEX)))-avg(by(B,['DL','LB']),p=>mod(p.ab.STR)+pmod(p)/2)],
@@ -911,25 +952,27 @@ function scoutHTML(){const left=PREP-prepUsed();
 /* Shared depth chart component: one renderer for offense, defense and Spoiler */
 const rtgCell=(p,f)=>f?`${p.rat} <span class="mini">${sgn(pmod(p))}</span>`:'<span class="warn">–</span>';
 const UNITUI={
- off:{tab:'Offense',title:'Offense depth chart',help:'All 9 play every offensive snap until the rest rule sits a tired starter. Backups can cover more than one slot, but only fill one at a time. Anyone out of position gets no position modifier and rolls with disadvantage.',fits:offFits,cols:['STR','DEX','CON','INT'],keys:sl=>({QB:['INT','STR'],RB:['STR','DEX'],WR:['DEX'],TE:['DEX','STR'],OL:['STR','CON']})[slotPos(sl)],rh:'Rtg',rtg:(p,f,sl)=>rtgCell(f?{rat:ratAt(p,sl)}:p,f),sort:(a,b)=>!!b.bk-!!a.bk||b.rat-a.rat},
+ off:{tab:'Offense',title:'Offense depth chart',help:'Every spot has its own backup with a specialist trait. He plays when the starter needs rest, and in the situation you choose, unless he is under 55% stamina himself. Anyone out of position gets no position modifier and rolls with disadvantage.',fits:offFits,cols:['STR','DEX','CON','INT'],keys:sl=>({QB:['INT','STR'],RB:['STR','DEX'],WR:['DEX'],TE:['DEX','STR'],OL:['STR','CON']})[slotPos(sl)],rh:'Rtg',rtg:rtgCell,sort:(a,b)=>!!b.bk-!!a.bk||b.rat-a.rat},
  def:{tab:'Defense',title:'Defending six',help:"When you're the target, these 6 play and the Spoiler's 3 fill in. Anyone out of position gets no position modifier.",fits:dslotFits,cols:['STR','DEX','CON','WIS'],keys:sl=>sl.startsWith('DB')?['DEX']:['STR'],rh:'Rtg',rtg:rtgCell,sort:(a,b)=>(['DL','LB','CB','S'].includes(b.pos)-['DL','LB','CB','S'].includes(a.pos))||b.rat-a.rat},
  spo:{tab:'Spoiler',title:'Spoiler package',help:'Any 3 players. WIS reads the play, DEX jumps routes, STR rips the ball loose. Spoiler snaps cost stamina, so starters you send get tired faster.',fits:()=>true,cols:['WIS','DEX','STR','CON'],keys:()=>['WIS','DEX','STR'],rh:'Spo',rtg:p=>`<b>${sgn(spoGrade(p))}</b>`,sort:(a,b)=>spoGrade(b)-spoGrade(a)}
 };
+function useCell(T,sl){const d=T.dep[sl],bk=T.ros.find(p=>p.id===d.b),o={'':'Only when the starter needs rest'};for(const k in SIT)o[k]=SIT[k][0];for(const t of opps())o['v'+t]='Every play attacking '+nm(t);
+ return`<select style="margin-top:4px" data-k="dep.off.${sl}.use" aria-label="When to use the ${sl} backup">${Object.entries(o).map(([v,l])=>`<option value="${v}"${(d.use||'')===v?' selected':''}>${l}</option>`).join('')}</select>${bk.spec?`<div class="mini"><b>${bk.spec}:</b> ${SPEC[bk.spec].d}</div>`:''}`}
 function depthChart(u){const T=SIM.teams[SIM.you],U=UNITUI[u],L=UK[u].sl,dep=T[UK[u].dk],by=id=>T.ros.find(p=>p.id===id),starters=new Set(L.map(x=>dep[x].s));
  const inUnit=(v,p)=>UK[v].sl.some(x=>T[UK[v].dk][x].s===p.id);
  const also=p=>Object.keys(UK).filter(v=>v!==u&&inUnit(v,p)).map(v=>`<span class="also">${UNITUI[v].tab}</span>`).join('');
  const sel=p=>SIM.selChip&&SIM.selChip.u===u&&SIM.selChip.id===p.id;
- const chip=(p,sl)=>`<div class="pchip${sel(p)?' sel':''}" data-pid="${p.id}" data-u="${u}" tabindex="0" role="button" aria-label="${p.pos} ${esc(p.n)}, drag to a slot"><span class="grip" aria-hidden="true">⋮⋮</span><b>${posLbl(p)}</b> ${esc(p.n)}${sl&&!U.fits(p,sl)?' <span class="warn">out of position</span>':''}${also(p)}</div>`;
- const optsB=sl=>`<option value="">None</option>`+T.ros.filter(p=>!starters.has(p.id)).sort(U.sort).map(p=>`<option value="${p.id}"${p.id===dep[sl].b?' selected':''}>${posLbl(p)} ${esc(p.n)}${u==='spo'?' · Spo '+sgn(spoGrade(p)):U.fits(p,sl)?' · '+(u==='off'?ratAt(p,sl):p.rat):' · out of position'}</option>`).join('');
+ const chip=(p,sl)=>`<div class="pchip${sel(p)?' sel':''}" data-pid="${p.id}" data-u="${u}" tabindex="0" role="button" aria-label="${p.pos} ${esc(p.n)}, drag to a slot"><span class="grip" aria-hidden="true">⋮⋮</span><b>${p.pos}</b> ${esc(p.n)}${sl&&!U.fits(p,sl)?' <span class="warn">out of position</span>':''}${also(p)}</div>`;
+ const optsB=sl=>`<option value="">None</option>`+T.ros.filter(p=>!starters.has(p.id)).sort(U.sort).map(p=>`<option value="${p.id}"${p.id===dep[sl].b?' selected':''}>${p.pos} ${esc(p.n)}${u==='spo'?' · Spo '+sgn(spoGrade(p)):U.fits(p,sl)?' · '+p.rat+(u==='off'&&p.spec?', '+p.spec:''):' · out of position'}</option>`).join('');
  const pool=T.ros.filter(p=>!starters.has(p.id)).sort(U.sort);
  return`<h3>${U.title}</h3><p class="mini">${U.help} Drag a player onto a slot to start him, drag between slots to swap, or click one player and then another.</p>
- <div class="scroll"><table class="wide lt dep"><thead><tr><th>Slot</th><th>Player</th><th>${U.rh}</th>${U.cols.map(c=>`<th>${c}</th>`).join('')}<th>Backup when tired</th></tr></thead><tbody>${L.map(sl=>{const p=by(dep[sl].s),k=U.keys(sl);return`<tr data-slot="${u}:${sl}"><td><b>${sl}</b></td><td>${chip(p,sl)}</td><td class="num" style="font-size:18px">${U.rtg(p,U.fits(p,sl),sl)}</td>${U.cols.map(c=>`<td class="${k.includes(c)?'key':''}">${p.ab[c]}</td>`).join('')}<td><select data-k="dep.${u}.${sl}.b" aria-label="${sl} backup">${optsB(sl)}</select></td></tr>`}).join('')}
+ <div class="scroll"><table class="wide lt dep"><thead><tr><th>Slot</th><th>Player</th><th>${U.rh}</th>${U.cols.map(c=>`<th>${c}</th>`).join('')}<th>${u==='off'?'Backup, and when to use him besides rest':'Backup when tired'}</th></tr></thead><tbody>${L.map(sl=>{const p=by(dep[sl].s),k=U.keys(sl);return`<tr data-slot="${u}:${sl}"><td><b>${sl}</b></td><td>${chip(p,sl)}</td><td class="num" style="font-size:18px">${U.rtg(p,U.fits(p,sl))}</td>${U.cols.map(c=>`<td class="${k.includes(c)?'key':''}">${p.ab[c]}</td>`).join('')}<td><select data-k="dep.${u}.${sl}.b" aria-label="${sl} backup">${optsB(sl)}</select>${u==='off'&&dep[sl].b!=null?useCell(T,sl):''}</td></tr>`}).join('')}
  <tr class="divider"><th colspan="${4+U.cols.length}">Bench <span class="mini">${pool.length} players. Drag one onto a starter, or a starter onto one, to swap them.</span></th></tr>
- ${pool.map(p=>{const bk=L.filter(x=>dep[x].b===p.id);return`<tr class="bench" data-bench="${u}:${p.id}"><td class="mini">–</td><td>${chip(p,null)}</td><td class="num" style="font-size:18px">${u==='spo'?U.rtg(p):`${p.rat} <span class="mini">${sgn(pmod(p))}${Object.entries(p.alt||{}).map(([q,v])=>` · ${q} ${v}`).join('')}</span>`}</td>${U.cols.map(c=>`<td>${p.ab[c]}</td>`).join('')}<td class="mini">${bk.length?'Backup at '+bk.join(', '):''}</td></tr>`}).join('')}</tbody></table></div>
+ ${pool.map(p=>{const bk=L.filter(x=>dep[x].b===p.id);return`<tr class="bench" data-bench="${u}:${p.id}"><td class="mini">–</td><td>${chip(p,null)}</td><td class="num" style="font-size:18px">${u==='spo'?U.rtg(p):`${p.rat} <span class="mini">${sgn(pmod(p))}</span>`}</td>${U.cols.map(c=>`<td>${p.ab[c]}</td>`).join('')}<td class="mini">${[bk.length?'Backup at '+bk.join(', '):'',u==='off'&&p.spec?`<b>${p.spec}:</b> ${SPEC[p.spec].d}`:''].filter(Boolean).join('. ')}</td></tr>`}).join('')}</tbody></table></div>
  <p class="mini">Highlighted scores are the ones that slot leans on. Tags show players who also start in another unit.</p>`}
 function lineupHTML(){const u=SIM.ltab||'off',T=SIM.teams[SIM.you],by=id=>T.ros.find(p=>p.id===id);
  const feat={spread:'Spread it around'};['WR1','WR2','TE'].forEach(sl=>feat[sl]=`${sl}: ${by(T.dep[sl].s).n}`);
- const extra=u==='off'?`<div class="field" style="margin-top:12px"><span>Featured target</span>${segBtns('feat',T.feat,feat)}<span class="mini">Your QB looks to the featured receiver more often.</span></div>`:'';
+ const extra=u==='off'?`<p class="mini"><b>Opposing defenses:</b> ${opps().map(t=>`${nm(t)}, ${DEFN[SIM.cpu[t].def[SIM.you]].toLowerCase()}`).join('; ')}. A Blitz Beater or Blitz Pickup is most useful against a blitz-heavy team.</p><div class="field" style="margin-top:12px"><span>Featured target</span>${segBtns('feat',T.feat,feat)}<span class="mini">Your QB looks to the featured receiver more often.</span></div>`:'';
  const gs=g;g={teams:SIM.teams,score:[0,0,0]};const deck=T.ros.map(card).join('');g=gs;
  return`<div class="tabs" role="tablist">${Object.entries(UNITUI).map(([k,U])=>`<button class="tab" role="tab" data-s="ltab" data-v="${k}" aria-selected="${k===u}">${U.tab}</button>`).join('')}</div>
  <div class="card">${depthChart(u)}${extra}</div>
@@ -988,7 +1031,7 @@ function vStep(quick){const b={sc:[...g.score],P:probs(),ff:g.feed.length,dr:g.d
  const mode=key?'key':(sp==='every'||(sp==='key'&&close))?'every':'fast';
  const ms=mode==='key'?(sp==='score'?1900:2200+rolls.length*420):mode==='every'?900:(sp==='score'?40:160);
  return{notes,drives,scored,f,rolls,key,mode,ms}}
-function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv?` (${r.adv})`:''}. Needs ${Math.max(2,r.dc-r.bonus)}+ · ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${r.ok?'ok':'no'} ${pend?'pend':''}">${r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail'}</span></li>`}
+function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''}. Needs ${Math.max(2,r.dc-r.bonus)}+ · ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${r.ok?'ok':'no'} ${pend?'pend':''}">${r.ch?'CRIT':r.cm?'crit miss':r.ok?'success':'fail'}</span></li>`}
 function vShow(ev){vBoard();updField();vTri();vTicker(ev.drives,ev.notes);
  const F=$('vFlash');F.textContent=ev.f;F.className='flash'+(ev.scored?' score':'')+(ev.mode==='fast'?' fast':'');
  const R=$('vRolls');
@@ -1017,6 +1060,8 @@ function showAdjust(){vBoard();vTri();const Y=SIM.you,s=g.stats[Y],yp=z=>z.n?(z.
  <button class="go" data-s="resume" style="margin-top:10px">Start period ${g.period+1}</button></div>`}
 
 /* ===== Post-game ===== */
+function bkCard(){const B=g.stats.bk||{},ps=g.teams[SIM.you].ros.filter(p=>B[p.id]).sort((a,b)=>B[b.id].rest+B[b.id].sit-B[a.id].rest-B[a.id].sit);
+ return`<div class="card"><h3>Offensive backups</h3>${ps.length?`<div class="scroll"><table class="wide"><thead><tr><th>Player</th><th>Snaps resting a starter</th><th>Snaps in his situation</th><th>Trait rolls won</th></tr></thead><tbody>${ps.map(p=>{const b=B[p.id],q=g.stats.pl[p.id]||{};return`<tr><td>${esc(p.n)} <span class="mini">${p.pos}${p.spec?', '+p.spec:''}</span></td><td>${b.rest}</td><td>${b.sit}</td><td>${q.tr?`${q.trok||0} of ${q.tr}`:'–'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mini">None of your backups played on offense.</p>'}</div>`}
 function renderPost(){const Y=SIM.you,s=g.stats[Y],O=opps(),order=[0,1,2].sort((a,b)=>g.score[b]-g.score[a]),place=order.indexOf(Y)+1,yp=z=>z.n?(z.y/z.n).toFixed(1):'–';
  const best=(obj,lo)=>Object.entries(obj).filter(([,z])=>z.n>=3).sort((a,b)=>lo?(a[1].y/a[1].n)-(b[1].y/b[1].n):(b[1].y/b[1].n)-(a[1].y/a[1].n))[0];
  const bo=best(s.off,false),bd=best(s.def,true);
@@ -1038,14 +1083,15 @@ function renderPost(){const Y=SIM.you,s=g.stats[Y],O=opps(),order=[0,1,2].sort((
  <p class="mini">As Spoiler: ${myDr.length} drives, sat out ${abd.length}, ${s.spoTO} takeaway${s.spoTO===1?'':'s'}.${g.installs&&g.installs.length?` Installs: ${g.installs.map(I=>`${INST[I.k][0]} vs ${nm(I.t)} used on ${I.used} of ${INST_LEFT} chances`).join('; ')}.`:''}</p></div>
  <div class="card"><h3>Spoiler ledger</h3><ul class="mini plain">${ledger.length?ledger.map(d=>`<li><span class="dot" style="background:${tc(d.S)};display:inline-block"></span> ${nm(d.S)} sat out, and ${nm(d.O)} scored ${d.pts} on ${nm(d.T)} (period ${d.period}).</li>`).join(''):'<li>No team sat out a drive that led to points.</li>'}</ul>
  <p class="mini">${costMe?`Spoilers sitting out cost you ${costMe} points.`:'Nobody cost you points by sitting out.'} ${myCost.length?`Your own sit-outs let rivals score ${myCost.reduce((a,d)=>a+d.pts,0)}.`:''}</p></div>
- <div class="card"><h3>Player grades</h3><table class="wide"><thead><tr><th>Player</th><th>Rolls</th><th>Success</th><th>Crits</th><th>Grade</th></tr></thead><tbody>${pls.map(({p,q})=>`<tr><td>${esc(p.n)} <span class="mini">${p.pos}</span></td><td>${q.n}</td><td>${pc(q.ok/q.n)}</td><td>${q.ch}${q.cm?` / ${q.cm} miss`:''}</td><td class="grade">${grade(q)}</td></tr>`).join('')}</tbody></table><p class="mini">Only players who rolled are graded. Defenders raise DCs instead of rolling.</p></div></div>
+ <div class="card"><h3>Player grades</h3><table class="wide"><thead><tr><th>Player</th><th>Rolls</th><th>Success</th><th>Crits</th><th>Grade</th></tr></thead><tbody>${pls.map(({p,q})=>`<tr><td>${esc(p.n)} <span class="mini">${p.pos}</span></td><td>${q.n}</td><td>${pc(q.ok/q.n)}</td><td>${q.ch}${q.cm?` / ${q.cm} miss`:''}</td><td class="grade">${grade(q)}</td></tr>`).join('')}</tbody></table><p class="mini">Only players who rolled are graded. Defenders raise DCs instead of rolling.</p></div>${bkCard()}</div>
  `;renderFoot()}
 
 /* ===== Sim mode: events ===== */
 function setUnitDepth(u,sl,w,id){const T=SIM.teams[SIM.you],L=UK[u].sl,dep=T[UK[u].dk],by=x=>T.ros.find(p=>p.id===x);
- if(w==='b'){dep[sl].b=id;return}
+ if(w==='use'){dep[sl].use=id;return}if(w==='b'){dep[sl].b=id;if(u==='off')staffUse(T,sl);return}
  const old=dep[sl].s,o=L.find(x=>x!==sl&&dep[x].s===id);if(o)dep[o].s=old;dep[sl].s=id;
  for(const x of L)if(dep[x].b===id)dep[x].b=u==='off'&&!o&&offFits(by(old),x)?old:null;
+ if(u==='off')for(const x of L)if(x===sl||x===o||dep[x].b===old||dep[x].b==null)staffUse(T,x);
  if(u==='off'&&T.feat===sl&&!offFits(by(id),sl))T.feat='spread';
  T.def6=DSL.map(x=>by(T.ddep[x].s));T.spo=SSL.map(x=>by(T.sdep[x].s))}
 function findP(id){return SIM.teams[SIM.you].ros.find(p=>p.id===+id)}
@@ -1080,7 +1126,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b
 function onDial(e){const el=e.target.closest('[data-k]');if(!el||!SIM)return;const k=el.dataset.k,P=curPlan(),v=el.value;
  if(k==='pass'||k==='deep'){P[k]=+v/100;const o=$('o-'+k);if(o)o.textContent=k==='pass'?pc(P.pass)+' pass':pc(P.deep)+' of passes deep';return}
  if(e.type==='input')return;
- if(k.startsWith('dep.')){const[,u,sl,w]=k.split('.');setUnitDepth(u,sl,w,v===''?null:+v);return renderSetup()}
+ if(k.startsWith('dep.')){const[,u,sl,w]=k.split('.');setUnitDepth(u,sl,w,w==='use'?v:v===''?null:+v);return renderSetup()}
  if(k==='tgt'||k==='hub')P[k]=v;else if(k==='rest')SIM.mine.rest=+v;else if(k.startsWith('def.'))P.def[+k.slice(4)]=v;
  if(SIM.view!=='viewer')renderSetup()}
 document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr[data-s]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
