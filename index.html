@@ -235,7 +235,7 @@ table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--
       <p><b>Crits and Luck.</b> Natural 1 is a critical miss. Luck widens the crit-hit range: 14–17 crits on 19–20, 18+ on 18–20. Luck 7 or less must confirm a crit with 11+.</p>
       <p><b>Advantage.</b> Tags like Sure Hands, Bruiser and Ball Hawk give advantage; conditions like In a Funk give disadvantage. The host team gets +1 in period 3 from its crowd.</p>
       <p><b>Spoilers get paid (option).</b> At the start of each drive the Spoiler chooses Help or Abdicate. Helping spoilers make a call every play and earn +1 if the drive ends without the offense scoring. Abdicating rests your 3 but earns nothing.</p><p><b>Target bonus (option).</b> Moving bounty: each team's bounty grows +1 for every 3 drives it isn't scored on (max +3) and resets when it is. Leader tax: +2 against the sole leader. Revenge: +1 against the team that last scored on you.</p><p><b>Scoring.</b> TD 6 plus any target bonus. FG 3. Safety 2. Spoiler pick-six 9. Returns can score too. The team scored on receives the kickoff.</p>
-      <p><b>Fatigue.</b> Every snap on the field costs stamina, less with high CON. Tired players take −1 or −2. Lay off and the sidelines recover it.</p>
+      <p><b>Fatigue.</b> Every snap on the field costs stamina, less with high CON. Tired players take −1 on their rolls below 70% stamina, −2 below 45% and −3 below 20%. Lay off and the sidelines recover it, and everyone gets some back between periods.</p>
       <p><b>Position modifier.</b> (rating − 50) ÷ 5, so 85 is +7 and 68 is +3. The design doc's ÷ 10 made ratings matter too little in testing.</p><p><b>Not yet in this prototype:</b> depth chart editing, choosing your Spoiler package by hand (it picks your 3 best by WIS and DEX), seasons.</p>
     </div>
   </section>
@@ -272,7 +272,9 @@ const sgn=n=>(n>=0?'+':'−')+Math.abs(n);
 const mod=s=>Math.floor((s-10)/2);
 let PDIV=5;const pmod=p=>Math.floor((p.rat-50)/PDIV);
 const has=(p,t)=>p.tags.includes(t)||p.cond.includes(t);
-const fat=p=>p.st<30?-2:p.st<55?-1:0;
+/* stamina tuning: snap cost is cost - con*CON mod, at least 1 */
+const STAM={cost:4.5,con:.75,rest:1.5,brk:15};
+const fat=p=>p.st<20?-3:p.st<45?-2:p.st<70?-1:0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cfg={ctrl:['human','cpu','cpu'],len:480,lock:true,pay:true,bonus:'bounty',revenge:false,tired:true},g,ST=null,viewTeam=0,pid=0;
 
@@ -441,7 +443,7 @@ function defVals(T,S,w){
 }
 function stamina(spo){
   const on=new Set([...offense(g.O),...g.teams[g.T].def6,...(spo==='layoff'?[]:g.teams[g.S].spo)]);
-  for(const t of g.teams)for(const p of t.ros)p.st=on.has(p)?Math.max(0,p.st-Math.max(1,3-mod(p.ab.CON)*.5)):Math.min(100,p.st+2);
+  for(const t of g.teams)for(const p of t.ros)p.st=on.has(p)?Math.max(0,p.st-Math.max(1,STAM.cost-mod(p.ab.CON)*STAM.con)):Math.min(100,p.st+STAM.rest);
 }
 function resolve(){
   const{off,def,spo}=g.picks,O=g.O,T=g.T,S=g.S;g.rolls=[];
@@ -527,7 +529,7 @@ function after(next){
 }
 function endPeriod(){
   note(`End of period ${g.period}.`);
-  for(const t of g.teams)for(const p of t.ros)p.st=Math.min(100,p.st+25);
+  for(const t of g.teams)for(const p of t.ros)p.st=Math.min(100,p.st+STAM.brk);
   if(g.period<3){const go=()=>{g.period++;g.clock=cfg.len;const rc=g.order[g.period-1];flash(`Period ${g.period}: ${nm(rc)} receives the opening kickoff.`);return kickoff(rc,g.order[(g.period)%3])};if(g.stats)adaptCPU();if(wantPrompt('adjust')){g.phase='adjust';g.resume=go;return}return go()}
   const L=leader();if(L!=null)return finish(L,'');
   const m=Math.max(...g.score);g.ot=true;g.otRounds=0;g.otOrder=[0,1,2].filter(i=>g.score[i]===m);g.otIdx=0;
@@ -696,8 +698,8 @@ const STYLES=[
 ];
 const TENDN={pass:'Pass rate',deep:'Deep shots, of passes',stop:'Run stop calls',zone:'Zone calls',blitz:'Blitz calls',abd:'Sits out as Spoiler',hunt:'Hunts takeaways as Spoiler',leader:'Attacks the leader'};
 const WID=[.22,.15,.1,.06,.035,.015],INST_LEFT=10,PREP=10;
-function newPlan(o={}){const P=Object.assign({tgt:'smart',hub:'stalled',pass:.5,deep:.3,risk:'norm',orders:[],rest:0},o);P.def=Object.assign({0:'bal',1:'bal',2:'bal'},o.def);P.post=Object.assign({0:'opp',1:'opp',2:'opp'},o.post);P.adj={stop:1,zone:1,blitz:1};return P}
-function stylePlan(s){const j=()=>(rnd()-.5)*.1;return newPlan({style:s.name,tgt:s.tgt,hub:pickA(['stalled','aggr']),pass:clamp(s.pass+j(),.2,.8),deep:clamp(s.deep+j(),.1,.6),risk:s.risk||'norm',def:{0:s.def,1:s.def,2:s.def},post:{0:s.post,1:s.post,2:s.post},orders:[...(s.orders||[])],rest:pickA([0,40,55])})}
+function newPlan(o={}){const P=Object.assign({tgt:'smart',hub:'stalled',pass:.5,deep:.3,risk:'norm',orders:[],rest:55},o);P.def=Object.assign({0:'bal',1:'bal',2:'bal'},o.def);P.post=Object.assign({0:'opp',1:'opp',2:'opp'},o.post);P.adj={stop:1,zone:1,blitz:1};return P}
+function stylePlan(s){const j=()=>(rnd()-.5)*.1;return newPlan({style:s.name,tgt:s.tgt,hub:pickA(['stalled','aggr']),pass:clamp(s.pass+j(),.2,.8),deep:clamp(s.deep+j(),.1,.6),risk:s.risk||'norm',def:{0:s.def,1:s.def,2:s.def},post:{0:s.post,1:s.post,2:s.post},orders:[...(s.orders||[])],rest:pickA([40,55,70])})}
 const clonePlan=P=>JSON.parse(JSON.stringify(P));
 function newStats(){const z=()=>({n:0,y:0});return{off:{run:z(),short:z(),deep:z()},def:{stop:z(),zone:z(),blitz:z()},spo:{support:0,jump:0,strip:0,layoff:0},commit:{help:0,abdicate:0},spoTO:0,ptsVs:[0,0,0],tgt:{n:0,ln:0,l:0},vs:[0,0,0]}}
 const addZ=(a,b)=>{a.n+=b.n;a.y+=b.y};
@@ -836,7 +838,7 @@ function keysToGame(){const Y=SIM.you,out=[];
   const hurt=T.ros.find(p=>p.cond.length&&p.rat>=70);if(hurt)out.push([.45,`${nm(t)}'s ${hurt.pos} ${hurt.n} is ${hurt.cond[0]==='Nagging Hamstring'?'playing through a Nagging Hamstring':hurt.cond[0]}.`])}
  const ys=avg(SIM.teams[Y].spo,p=>p.st);
  return out.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])}
-function staffPlan(){const P=newPlan({tgt:'smart',hub:'stalled',orders:['protect','chase','restSpo'],rest:40});SIM.mine=P}
+function staffPlan(){const P=newPlan({tgt:'smart',hub:'stalled',orders:['protect','chase','restSpo'],rest:55});SIM.mine=P}
 
 /* ===== Sim mode: UI ===== */
 function simShow(v){
@@ -918,7 +920,7 @@ function lineupHTML(){const u=SIM.ltab||'off',T=SIM.teams[SIM.you],by=id=>T.ros.
  const gs=g;g={teams:SIM.teams,score:[0,0,0]};const deck=T.ros.map(card).join('');g=gs;
  return`<div class="tabs" role="tablist">${Object.entries(UNITUI).map(([k,U])=>`<button class="tab" role="tab" data-s="ltab" data-v="${k}" aria-selected="${k===u}">${U.tab}</button>`).join('')}</div>
  <div class="card">${depthChart(u)}${extra}</div>
- <div class="card" style="margin-top:16px"><div class="field" style="margin:0"><span>Rest rule</span>${sel('rest',SIM.mine.rest,{0:'Off',40:'Sub players under 40% stamina',55:'Sub players under 55% stamina'})}<span class="mini">At each drive, a tired starter in any unit swaps with his backup. A Spoiler starter with no backup can still sit out under the Rest tired Spoilers order.</span></div></div>
+ <div class="card" style="margin-top:16px"><div class="field" style="margin:0"><span>Rest rule</span>${sel('rest',SIM.mine.rest,{0:'Off',40:'Sub players under 40% stamina',55:'Sub players under 55% stamina',70:'Sub players under 70% stamina'})}<span class="mini">Tired players take −1 on their rolls below 70%, −2 below 45% and −3 below 20%. At each drive, a tired starter in any unit swaps with his backup. A Spoiler starter with no backup can still sit out under the Rest tired Spoilers order.</span></div></div>
  <details style="margin-top:12px"><summary><b>Show player cards</b></summary><div class="deck">${deck}</div></details>`}
 function planHTML(){const P=SIM.mine,O=opps();return planForm(P,O,false)}
 function planForm(P,O,compact){
@@ -997,7 +999,7 @@ function showAdjust(){vBoard();vTri();const Y=SIM.you,s=g.stats[Y],yp=z=>z.n?(z.
  $('vPrompt').innerHTML=`<div class="card prompt" style="--tc:${tc(Y)}"><h2>End of period ${g.period}</h2>
  <table class="mini wide"><thead><tr><th>Your offense</th><th>Plays</th><th>Yds/play</th></tr></thead><tbody>${['run','short','deep'].map(k=>`<tr><td>${OPT.off[k][0]}</td><td>${s.off[k].n}</td><td>${yp(s.off[k])}</td></tr>`).join('')}</tbody></table>
  <table class="mini wide" style="margin-top:8px"><thead><tr><th>Your defense</th><th>Plays</th><th>Yds/play allowed</th></tr></thead><tbody>${['stop','zone','blitz'].map(k=>`<tr><td>${OPT.def[k][0]}</td><td>${s.def[k].n}</td><td>${yp(s.def[k])}</td></tr>`).join('')}</tbody></table>
- <p class="mini">Starters' stamina: ${g.teams[Y].ros.filter(p=>p.st<60).map(p=>`${esc(p.n)} (${p.pos}) ${Math.round(p.st)}%`).join(', ')||'everyone above 60%'}. Opponents may adjust too; watch the Drives list.</p>
+ <p class="mini">Starters' stamina: ${g.teams[Y].ros.filter(p=>p.st<70).sort((a,b)=>a.st-b.st).map(p=>`${esc(p.n)} (${p.pos}) ${Math.round(p.st)}%, ${sgn(fat(p))} on rolls`).join('; ')||'everyone at 70% or better'}. Opponents may adjust too; watch the Drives list.</p>
  <details><summary><b>Adjust your plan</b></summary>${planForm(g.plans[Y],opps(),true)}</details>
  <button class="go" data-s="resume" style="margin-top:10px">Start period ${g.period+1}</button></div>`}
 
