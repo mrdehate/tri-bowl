@@ -1359,7 +1359,7 @@ function buildRecap(t){const T=g.teams[t],R={place:rankOf(g.score)[t],u:{},kick:
 /* someone on your bench who looks better than this man right now, by the same measure the staff uses */
 function upgrade(u,id){const T=SIM&&SIM.season&&S?S.teams[S.you]:SIM&&SIM.view==='post'?SIM.teams[SIM.you]:null;if(!T)return null;
  const dep=T[UK[u].dk],sl=UK[u].sl.find(x=>dep[x].s===id);if(!sl)return null;const on=new Set(UK[u].sl.map(x=>dep[x].s)),p=T.ros.find(x=>x.id===id),val=u==='off'?q=>offVal(q):u==='def'?q=>q.rat+condD(q)*5:spoGrade,gap=u==='def'?2:1;
- const b=T.ros.filter(q=>!on.has(q.id)&&(u==='spo'||UNITUI[u].fits(q,sl))).sort((a,b)=>val(b)-val(a))[0];return b&&val(b)>=val(p)+gap?b:null}
+ const b=T.ros.filter(q=>!on.has(q.id)&&(u==='spo'?q.pos!=='QB':UNITUI[u].fits(q,sl))).sort((a,b)=>val(b)-val(a))[0];return b&&val(b)>=val(p)+gap?b:null}
 const unitLine=(u,X)=>{const m=UG[u].d[2],a=X.dr?X.pts/X.dr:0;return!X.dr?u==='spo'&&X.sat?'Sat out every drive.':'Wasn’t on the field.':
  `${u==='off'?`Scored ${X.pts}`:`Allowed ${X.pts}`} on ${plu(X.dr,'drive')}${u==='spo'?' it helped on':''}, ${one(a)} a drive. ${one(m)} is typical.`};
 function unitFacts(u,X){const o=[];if(!X.dr)return X.sat?`Sitting out let rivals score ${X.satp} on ${plu(X.sat,'drive')}.`:'';
