@@ -179,6 +179,7 @@ table.dep tr.divider .mini{font-family:Barlow,system-ui,sans-serif;font-weight:4
 table.dep tr.bench td{color:var(--mut)}table.dep tr.bench td .pchip{color:var(--ink)}
 
 /* season */
+@media(min-width:601px){.wm{grid-template-columns:repeat(3,minmax(0,1fr))}}.wm{display:grid;gap:8px;margin-bottom:16px}.wm .pick{padding:8px 12px}.wm .pick b{font-size:16px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}.tcard{display:flex;flex-direction:column;padding:0;text-align:left;border:3px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .tcard .th{background:var(--c);color:#fff;padding:8px 12px;font-size:17px}.tcard .tb{padding:8px 12px 10px;font-size:15px}.tcard .num{font-size:24px;font-weight:800}.tcard .tb .num+.num{margin-left:8px}.tcard:hover{border-color:var(--c)}.tcard[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px #ffd23f}
 .tlk{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:3px 0;font-weight:600;text-align:left}.tlk:hover{text-decoration:underline}.tlk:focus-visible,.tcard:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
@@ -863,6 +864,7 @@ function render(){
       h+='</div>';if(r==='off')h+=persHTML(t);
     }
   }
+  if(SIM&&SIM.season&&LV&&g.phase!=='over')h+=`<div style="margin-top:10px">${restBtn('morebtn')}</div>`;
   act.innerHTML=h;act.style.setProperty('--tc',tc||'#14241a');
   $('pImp').innerHTML=g.phase==='over'?[0,1,2].filter(t=>!humans()||cfg.ctrl[t]==='human').map(t=>impCard(t)).join(''):'';renderRoster();updField();pTrack();
 }
@@ -882,7 +884,7 @@ document.addEventListener('click',e=>{
   if(a==='new')newGame();
   else if(a==='uncover')g.cover=false;
   else if(a==='snap'){g.touched=true;resolve()}
-  else{const live=SIM&&SIM.season&&LV;if(live){LV.a.push([a,v]);saveLV()}g.touched=true;doAct(a,v);if(live&&g.phase==='over')finishWeek()}
+  else{const live=SIM&&SIM.season&&LV;if(live){ARM='';LV.a.push([a,v]);saveLV()}g.touched=true;doAct(a,v);if(live&&g.phase==='over')finishWeek()}
   render();
 });
 /* ===== Sim mode: plans, CPU coach hooks, intel ===== */
@@ -965,7 +967,7 @@ function unitSubs(t,P){const T=g.teams[t],mine=g.plans[t]?SIM&&t===SIM.you:cfg.c
   if(a===st&&st.st<P.rest&&bk.st>st.st+15&&!L.some(x=>cur[x]===bk)){cur[sl]=bk;ch=true;if(mine)note(`${nm(t)} rests ${st.n} (${sl}); ${bk.n} fills in.`)}
   else if(a===bk&&st.st>=P.rest+20){cur[sl]=st;ch=true;if(mine)note(`${st.n} returns at ${sl} for ${nm(t)}.`)}}}
  if(ch)syncUnits(T)}
-function restRule(){for(let t=0;t<3;t++){const P=g.plans[t]||{rest:PBPREST};if(P.rest)unitSubs(t,P)}}
+function restRule(){for(let t=0;t<3;t++){const P=g.plans[t]||{rest:SIM&&SIM.season&&LV&&LV.rr?LV.plan.rest:PBPREST};if(P.rest)unitSubs(t,P)}}
 function mkInstalls(){return SIM.prep.inst.map(x=>({...x,left:INST_LEFT,used:0}))}
 function installFx(p,label){const Y=SIM?SIM.you:null;if(Y==null)return'';const dc=g.picks&&g.picks.def;
  for(const I of g.installs){if(I.left<=0)continue;let hit='';
@@ -1086,9 +1088,9 @@ const tc=t=>TEAMS[t].c;
 function segBtns(name,cur,opts,extra=''){return`<div class="seg" role="group">${Object.entries(opts).map(([k,l])=>`<button data-s="${name}" data-v="${k}" ${extra} aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`}
 function sel(k,cur,opts){return`<select data-k="${k}">${Object.entries(opts).map(([v,l])=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
 function renderSetup(){
- const Y=SIM.you,steps=['Lineup','Game plan','Kickoff'];
- let h=SIM.season?`<p class="sub">${nm(0)} vs ${nm(1)} and ${nm(2)}${SIM.host==null?', neutral field':`, at ${nm(SIM.host)}`}</p>`:`<div class="row" style="margin-bottom:6px"><b>You coach</b>${teamSel('sm.0',SIM.ids[0],'Your team')}<span>against</span>${teamSel('sm.1',SIM.ids[1],'First opponent')}<span>and</span>${teamSel('sm.2',SIM.ids[2],'Second opponent')}<button class="morebtn" data-s="teams" data-v="sim">Edit teams and players</button></div>`;
- h+=`<nav aria-label="Setup progress"><ol class="stepper" style="--tc:${tc(Y)}">${steps.map((x,i)=>{const n=i+1,st=n<SIM.step?'done':n===SIM.step?'cur':'todo';return`<li class="${st}"><button data-s="step" data-v="${n}"${st==='cur'?' aria-current="step"':''}><span class="n">${st==='done'?'✓':n}</span><span class="l"><small>Step ${n} of 3</small>${x}</span></button></li>`}).join('')}</ol></nav>`;
+ const Y=SIM.you,steps=stepsOf(),at=steps.indexOf(SIM.step);
+ let h=SIM.season?`<p class="sub">${nm(0)} vs ${nm(1)} and ${nm(2)}${SIM.host==null?', neutral field':`, at ${nm(SIM.host)}`}${S.mode?`. <b>${MODEN[S.mode]}</b>`:''}</p>`:`<div class="row" style="margin-bottom:6px"><b>You coach</b>${teamSel('sm.0',SIM.ids[0],'Your team')}<span>against</span>${teamSel('sm.1',SIM.ids[1],'First opponent')}<span>and</span>${teamSel('sm.2',SIM.ids[2],'Second opponent')}<button class="morebtn" data-s="teams" data-v="sim">Edit teams and players</button></div>`;
+ h+=`<nav aria-label="Setup progress"><ol class="stepper" style="--tc:${tc(Y)}">${steps.map((k,i)=>{const n=i+1,x=STEPN[k],st=i<at?'done':i===at?'cur':'todo';return`<li class="${st}"><button data-s="step" data-v="${k}"${st==='cur'?' aria-current="step"':''}><span class="n">${st==='done'?'✓':n}</span><span class="l"><small>Step ${n} of ${steps.length}</small>${x}</span></button></li>`}).join('')}</ol></nav>`;
  h+=[null,lineupHTML,planHTML,kickHTML][SIM.step]();
  $('simSetup').innerHTML=h;renderFoot();if(SIM.season)saveS()}
 function lineupOk(){const T=SIM.teams[SIM.you];return T.def6.length===6&&T.spo.length===3}
@@ -1189,17 +1191,20 @@ function planForm(P,O,compact){
  if(!compact)h+=`<div class="card"><h3>Standing orders: ${P.orders.length} of 3</h3><div class="picks">${Object.entries(ORDERS).map(([k,[n,d]])=>{const on=P.orders.includes(k);return`<button class="pick" data-s="order" data-v="${k}" aria-pressed="${on}" ${on||P.orders.length<3?'':'disabled'}><b>${n}</b><span class="mini">${d}</span></button>`}).join('')}</div></div>`;
  return h+'</div>'}
 function kickHTML(){const T=SIM.teams[SIM.you],P=SIM.mine,ok=T.def6.length===6&&T.spo.length===3,O=opps();
- const ses=SIM.season;return`<div class="g2"><div class="card">${ses?`<h3>How do you want to play it?</h3>${modePick()}`:''}${ses&&S.mode!=='sim'?'':`<h3>How involved do you want to be?</h3>${segBtns('involve',SIM.involve,{off:'Hands-off',key:'Key decisions',coord:'Coordinator'})}<p class="mini">Hands-off pauses for nothing. Key decisions asks about 4 to 8 big calls a game and pauses between periods. Coordinator asks every target choice and every 4th down.</p>
- <h3 style="margin-top:14px">Starting speed</h3>${segBtns('speed0',SIM.speed,{every:'Every play',key:'Key plays',score:'Scoring only',...(ses?{}:{instant:'Instant'})})}<p class="mini">You can change speed during the game.</p>`}</div>
+ const ses=SIM.season,by=id=>T.ros.find(p=>p.id===id),ul=(L,d)=>L.map(x=>{const p=by(d[x].s);return`<li><b>${p.pos}</b> ${esc(p.n)} ${p.rat} ${condPills(p)}</li>`}).join('');
+ if(ses&&S.mode==='pbp')return`<div class="g2"><div class="card"><h3>Offense</h3><ul class="plain">${ul(SLOTS,T.dep)}</ul></div><div class="card"><h3>Defending six</h3><ul class="plain">${ul(DSL,T.ddep)}</ul><h3 style="margin-top:14px">Spoiler package</h3><ul class="plain">${ul(SSL,T.sdep)}</ul></div></div>`;
+ return`<div class="g2">${ses&&S.mode!=='sim'?'':`<div class="card"><h3>How involved do you want to be?</h3>${segBtns('involve',SIM.involve,{off:'Hands-off',key:'Key decisions',coord:'Coordinator'})}<p class="mini">Hands-off pauses for nothing. Key decisions asks about 4 to 8 big calls a game and pauses between periods. Coordinator asks every target choice and every 4th down.</p>
+ <h3 style="margin-top:14px">Starting speed</h3>${segBtns('speed0',SIM.speed,{every:'Every play',key:'Key plays',score:'Scoring only',...(ses?{}:{instant:'Instant'})})}<p class="mini">You can change speed during the game.</p></div>`}
  <div class="card"><h3>Your plan</h3><ul class="mini plain"><li><b>Targeting:</b> ${P.tgt[0]==='f'?'Focus '+nm(+P.tgt[1]):TGTN[P.tgt]}. <b>Hub:</b> ${HUBN[P.hub]}.</li><li><b>Offense:</b> ${pc(P.pass)} pass, ${pc(P.deep)} of passes deep, ${RISKN[P.risk].toLowerCase()} on 4th down.</li>${O.map(t=>`<li><b>vs ${nm(t)}:</b> ${DEFN[P.def[t]]} on defense; ${POSN[P.post[t]]} when they defend.</li>`).join('')}<li><b>Standing orders:</b> ${P.orders.map(k=>ORDERS[k][0]).join(', ')||'none'}.</li><li><b>Spoiler package:</b> ${T.spo.map(p=>esc(p.n)+' ('+p.pos+')').join(', ')}.</li></ul>
  </div></div>`}
 
 /* ===== Viewer ===== */
-function kickoffSim(resume){restAll();SIM.live=true;const ses=SIM.season,quick=ses&&LV.m==='quick';SIMV.speed=quick?'instant':SIM.speed;SIMV.tri=[];SIMV.ticker=[];cfg={...SIMCFG};
+function simGame(){restAll();SIM.live=true;const ses=SIM.season,quick=ses&&LV.m==='quick';SIMV.speed=quick?'instant':SIM.speed;SIMV.tri=[];SIMV.ticker=[];cfg={...SIMCFG};
  seedRng(ses?SIM.seed:SIM.seed+SIM.week*7919);
  const teams=SIM.teams.map(teamCopy),plans=[0,1,2].map(t=>t===SIM.you?clonePlan(ses?LV.plan:SIM.mine):clonePlan(SIM.cpu[t]));
- SIM.view='viewer';newGameCore(0,[],teams,plans,ses?SIM.host:undefined);
- if(quick){let n=0;while(g.phase==='snap'&&n++<6000)resolve();finishWeek();buildWeek();return simShow('hub')}
+ SIM.view='viewer';newGameCore(0,[],teams,plans,ses?SIM.host:undefined)}
+function kickoffSim(resume){simGame();
+ if(SIM.season&&LV.m==='quick'){let n=0;while(g.phase==='snap'&&n++<6000)resolve();finishWeek();buildWeek();return simShow('hub')}
  if(!resume)return simShow('viewer');
  const[dr,nt]=replaySim();SIM.back=()=>vTicker(dr,nt);simShow('viewer')}
 function renderViewer(){
@@ -1441,7 +1446,7 @@ function loadS(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function newSeason(){const seed=Math.floor(Math.random()*1e9);seedRng(seed);const perm=shuf([...Array(12).keys()]),off=Math.floor(rnd()*WEEKS);
  const sched=SCHED.map((_,w)=>[0,3,6,9].map(k=>[...SCHED[(w+off)%WEEKS].slice(k,k+3)].map(x=>perm[parseInt(x,12)])));
- RNG=Math.random;return{v:1,seed,you:null,week:1,mode:'pbp',speed:'key',involve:'key',plan:newPlan({orders:['protect','chase','restSpo']}),planW:1,teams:null,sched,results:[],st:{},pst:{},seeds:null,fin:null}}
+ RNG=Math.random;return{v:1,seed,you:null,week:1,mode:null,speed:'key',involve:'key',plan:newPlan({orders:['protect','chase','restSpo']}),planW:1,teams:null,sched,results:[],st:{},pst:{},seeds:null,fin:null}}
 /* ---- health and form ----
    S.cx holds what the season has done to each player, by id, so the league's own teams never change: inj is his injury and the
    weeks left, form his slump or hot streak, m his last five game grades (1 good, 0 even, -1 bad), run the current streak of them,
@@ -1508,6 +1513,7 @@ function fate(q,R){if(S.seeds)return S.seeds.includes(q.t)?'in':'out';const left
 /* weeks 1-15 are the schedule, 16 is round one, 17 the Tri-Bowl on a neutral field */
 function weekGames(w){if(w<=WEEKS)return S.sched[w-1].map(t=>({t:[...t],h:t[0]}));const s=S.seeds;if(!s)return[];
  if(w===16)return[[s[0],s[3],s[4]],[s[1],s[2],s[5]]].map(t=>({t,h:t[0]}));return S.fin?[{t:S.fin,h:null}]:[]}
+const wkLow=w=>w===17?'the Tri-Bowl':weekName(w).toLowerCase();
 const weekName=w=>w<=WEEKS?'Week '+w:w===16?'Round one':'The Tri-Bowl',myIdx=()=>weekGames(S.week).findIndex(x=>x.t.includes(S.you));
 const gseed=(w,i)=>(S.seed*31+w*7919+i*104729)|0;
 /* read the finished game in g into a result, and its tracker into the season stats */
@@ -1537,12 +1543,19 @@ function buildWeek(){const my=myIdx(),gm=my>=0?weekGames(S.week)[my]:null,ids=gm
   teams:tm,cpu:tm.map(T=>T.cpu)};
  SIM.teams.forEach((T,k)=>T.ros.forEach(p=>{p.team=k;p.st=100}));if(ids)setSeats(SIM.teams)}
 const liveSim=()=>SIM&&SIM.season&&SIM.live&&LV;
-function playWeek(){const resume=!!LV;if(!resume){LV={seed:S.seed,w:S.week,m:S.mode,plan:clonePlan(S.plan),n:0,w01:'',a:[],p:[],tm:S.mode==='quick'?null:SIM.teams.map(packTeam)};saveS();if(S.mode!=='quick')saveLV()}LVI=0;
+function playWeek(){const resume=!!LV;if(!resume){LV={seed:S.seed,w:S.week,m:S.mode,plan:clonePlan(S.plan),n:0,w01:'',a:[],p:[],rr:1,tm:S.mode==='quick'?null:SIM.teams.map(packTeam)};saveS();if(S.mode!=='quick')saveLV()}LVI=0;
  if(LV.m!=='pbp')return kickoffSim(resume);
- SIM.live=false;cfg={...SIMCFG,ctrl:['human','cpu','cpu']};restAll();seedRng(SIM.seed);SIMV.peek=SIMV.tsel=null;
+ pbpGame();simShow('pbp')}
+/* put the saved game in LV back on the field, without showing it */
+function setupGame(){LVI=0;if(LV.m==='pbp')return pbpGame();simGame();SIMV.speed='instant';replaySim()}
+function pbpGame(){SIM.live=false;cfg={...SIMCFG,ctrl:['human','cpu','cpu']};restAll();seedRng(SIM.seed);SIMV.peek=SIMV.tsel=null;
  newGameCore(0,[],SIM.teams.map(teamCopy),[null,clonePlan(SIM.cpu[1]),clonePlan(SIM.cpu[2])],SIM.host);
- if(resume)for(const[a,v]of LV.a){if(g.phase!=='pick'&&g.phase!=='target')break;doAct(a,v)}
- simShow('pbp')}
+ for(const[a,v]of LV.a){if(g.phase!=='pick'&&g.phase!=='target')break;doAct(a,v)}}
+/* stop coaching a game in progress: restore it, hand your team to your game plan, and go to the result */
+function simRest(){clearTimeout(SIMV.timer);clearTimeout(SIMV.ptimer);buildWeek();setupGame();
+ if(LV.m==='pbp'){cfg.ctrl=['cpu','cpu','cpu'];g.plans[0]=clonePlan(LV.plan);if(g.phase==='target')setTarget(cpuTarget(targetOpts()));else if(g.phase==='pick')advance()}
+ let n=0;while(g.phase!=='over'&&n++<6000){if(g.phase==='prompt')ansPrompt(g.prompt.def);else if(g.phase==='adjust')goOn();else if(g.phase==='snap')resolve();else break}
+ finishWeek();buildWeek();simShow('hub')}
 /* bring a saved Sim game back to where it was: same seed, same answers, same number of plays */
 function replaySim(){let i=0,j=0,k=0;const dr=[],nt=[];
  for(;;){if(g.phase==='prompt'&&i<LV.a.length)ansPrompt(LV.a[i++]);
@@ -1563,8 +1576,10 @@ function teamCard(i,act,x=''){const T=LG.teams[i],o=ovr(T),b=[...T.ros].sort((x,
 function pickHTML(){const L=byStrength();
  return`<h2>Pick your team</h2><p class="sub">Strongest first. Offense and Defense are the average ratings of the starters. A stronger team wins more often, and a weaker one is the harder season.</p>
  <div class="tgrid">${L.map(i=>teamCard(i,'steam',`aria-pressed="${NL.you===i}"`)).join('')}</div>`}
-const MODEN={pbp:'Play by play',sim:'Watch the sim',quick:'Instant result'},MODED={pbp:'Call every snap yourself.',sim:'Your game plan runs it. Watch the key plays and make the big calls.',quick:'Your game plan runs it, and you go straight to the result.'};
-const modePick=()=>`${segBtns('smode',S.mode,MODEN)}<p class="mini">${MODED[S.mode]}</p>`;
+const MODEN={pbp:'Play by play',sim:'Watch the sim',quick:'Just the result'},MODED={pbp:'Set your lineup, then call every snap yourself.',sim:'Set your lineup and game plan, then watch and make the big calls.',quick:'Skip the game and see the score. Uses your saved lineup and plan.'};
+/* the steps before kickoff: in Play by play you call the plays, so there is no game plan to set */
+const STEPN={1:'Lineup',2:'Game plan',3:'Kickoff'},stepsOf=()=>SIM.season&&S.mode==='pbp'?[1,3]:[1,2,3];
+const modePick=()=>`<h3>How do you want to play ${wkLow(S.week)}?</h3><div class="wm" role="group" aria-label="How to play this week">${Object.keys(MODEN).map(k=>`<button class="pick" data-s="smode" data-v="${k}" aria-pressed="${S.mode===k}"><b>${MODEN[k]}</b><span class="mini">${MODED[k]}</span></button>`).join('')}</div>`;
 function gameBox(r){return`<div class="gbox${r.t.includes(S.you)?' me':''}">${[0,1,2].sort((a,b)=>r.pl[a]-r.pl[b]).map(i=>`<div class="gr"><span>${tName(r.t[i])}</span><span class="num">${r.s[i]}</span></div>`).join('')}${r.ot?'<div class="mini">Overtime</div>':''}</div>`}
 function nextBox(gm){return`<div class="gbox${gm.t.includes(S.you)?' me':''}">${gm.t.map(t=>`<div class="gr"><span>${tName(t)}</span><span class="mini">${S.seeds?'#'+(S.seeds.indexOf(t)+1)+' seed':gm.h===t?'Host':''}</span></div>`).join('')}</div>`}
 const gamesOf=w=>S.results[w-1]?S.results[w-1].map(gameBox).join(''):weekGames(w).map(nextBox).join('');
@@ -1573,9 +1588,8 @@ function standTable(full){const R=standings();return`<div class="scroll"><table 
 function weekHTML(){const R=standings(),me=R.find(q=>q.t===S.you),w=S.week,my=myIdx();let left;
  if(w>17){const r=S.results[16][0],c=r.t[r.pl.indexOf(1)],T=S.teams[c];left=`<div class="champ" style="background:${T.c}"><span>Tri-Bowl champions</span><b>${esc(T.city)} ${esc(T.nick)}</b><span>${c===S.you?'That’s you. What a season.':`You finished ${ord3(R.indexOf(me)+1)} of 12 in the regular season${S.fin.includes(S.you)?` and ${ord3(r.pl[r.t.indexOf(S.you)])} in the Tri-Bowl`:S.seeds.includes(S.you)?' and went out in round one':''}.`}</span></div>`}
  else if(my<0)left=`<div class="card"><h2>${weekName(w)}</h2><p>${w===16||!S.seeds.includes(S.you)?'You missed the playoffs this time':'Your season ended in round one'}. Sim ahead to see who wins it all.</p></div>`;
- else{const gm=weekGames(w)[my];left=`<div class="card"><h2>${weekName(w)}${w<=WEEKS?` of ${WEEKS}`:''}</h2>${SIM.ids.map(t=>{const T=S.teams[t],q=R.find(x=>x.t===t),o=ovr(T),top=T.ros.filter(p=>S.st[p.id]).sort((a,b)=>S.st[b.id].v-S.st[a.id].v)[0];
-  return`<div class="mrow"><div class="bandhd" style="background:${T.c}"><b>${esc(T.city)} ${esc(T.nick)}</b><span>${t===S.you?'You':''}${gm.h===t?`${t===S.you?', ':''}Host`:''}</span></div><div class="mini">${S.seeds?'#'+(S.seeds.indexOf(t)+1)+' seed. ':''}${q.g?`${ord3(R.indexOf(q)+1)} place, ${recTxt(q)}. `:''}Offense ${o.o}, defense ${o.d}.${top?` Top player: ${esc(top.n)}, ${top.pos}, impact ${vTxt(S.st[top.id].v)}.`:''}</div>${t!==S.you&&T.ros.some(p=>p.cond.length)?`<div class="mini opc">${T.ros.filter(p=>p.cond.length).map(p=>`<span>${p.pos} ${esc(p.n)} ${condPills(p)}</span>`).join('')}</div>`:''}</div>`}).join('')}
-  ${LV?`<p><b>You have a game in progress.</b> It picks up right where you left it. Your lineup and plan are locked until it ends.</p>`:`<h3 style="margin-top:14px">How do you want to play it?</h3>${modePick()}`}</div>`}
+ else{const gm=weekGames(w)[my];left=`<div class="card"><h2>${weekName(w)}${w<=WEEKS?` of ${WEEKS}`:''}</h2>${LV?`<p><b>You have a game in progress</b>, in ${MODEN[LV.m]}. Resume right where you left it, or sim the rest and take the result.</p>`:modePick()}${SIM.ids.map(t=>{const T=S.teams[t],q=R.find(x=>x.t===t),o=ovr(T),top=T.ros.filter(p=>S.st[p.id]).sort((a,b)=>S.st[b.id].v-S.st[a.id].v)[0];
+  return`<div class="mrow"><div class="bandhd" style="background:${T.c}"><b>${esc(T.city)} ${esc(T.nick)}</b><span>${t===S.you?'You':''}${gm.h===t?`${t===S.you?', ':''}Host`:''}</span></div><div class="mini">${S.seeds?'#'+(S.seeds.indexOf(t)+1)+' seed. ':''}${q.g?`${ord3(R.indexOf(q)+1)} place, ${recTxt(q)}. `:''}Offense ${o.o}, defense ${o.d}.${top?` Top player: ${esc(top.n)}, ${top.pos}, impact ${vTxt(S.st[top.id].v)}.`:''}</div>${t!==S.you&&T.ros.some(p=>p.cond.length)?`<div class="mini opc">${T.ros.filter(p=>p.cond.length).map(p=>`<span>${p.pos} ${esc(p.n)} ${condPills(p)}</span>`).join('')}</div>`:''}</div>`}).join('')}</div>`}
  const last=w>1&&w<=16?`<div class="card"><h3>${weekName(w-1)} results</h3><div class="gboxes">${gamesOf(w-1)}</div>${LASTG===w-1?'<button class="morebtn" data-s="report">See your game report</button>':''}</div>`:w===17||w>17?'':'';
  return`<div class="g2"><div class="stack2">${left}${w<=17&&my>=0?healthCard():''}${last}</div><div class="stack2">${S.seeds?bracketHTML():`<div class="card"><h3>Standings</h3>${standTable(false)}<p class="mini">Top six make the playoffs.</p></div>`}</div></div>`}
 const ord3=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
@@ -1609,12 +1623,13 @@ function renderHub(){const Y=S.teams[S.you];
 function seasonFoot(){const v=SIM.view,w=S&&S.week;
  if(v==='pick')return[NL.you==null?'Choose a team to start':`You coach ${esc(LG.teams[NL.you].city)}`,`<button class="go dark" data-s="teams" data-v="season">Edit teams</button><button class="go" data-s="begin" ${NL.you==null?'disabled':''}>Start the season</button>`];
  if(v==='post')return[`${weekName(SIM.week)} is in the books`,`<button class="go" data-s="season">${SIM.week===17?'See the final result':'See the rest of the league'}</button>`];
- const kick=LV?`Resume ${w===17?weekName(w):weekName(w).toLowerCase()}`:S.mode==='quick'?'Sim '+(w===17?weekName(w):weekName(w).toLowerCase()):'Kick off';
- if(v==='setup'){const st=SIM.step,T=SIM.teams[0],oop=SLOTS.filter(sl=>!offFits(T.ros.find(p=>p.id===T.dep[sl].s),sl)).length,bk=`<button class="go dark" data-s="${st===1?'season':'step'}" data-v="${st-1}">Back</button>`;
-  return[st===1?(oop?`<span class="warn">${oop} out of position on offense</span>`:'Everyone in position on offense'):`${weekName(w)}. Changes save as you make them.`,bk+(st===1?`<button class="go dark" data-s="suggest">Reset to suggested lineup</button>`:st===2?`<button class="go dark" data-s="staff">Use my staff's plan</button>`:'')+(st<3?`<button class="go" data-s="step" data-v="${st+1}">Next: ${st===1?'Game plan':'Kickoff'}</button>`:`<button class="go" data-s="play">${kick}</button>`)]}
+ const kick=LV?`Resume ${wkLow(w)}`:S.mode==='quick'?'Sim '+wkLow(w):'Kick off';
+ if(v==='setup'){const st=SIM.step,T=SIM.teams[0],oop=SLOTS.filter(sl=>!offFits(T.ros.find(p=>p.id===T.dep[sl].s),sl)).length,L=stepsOf(),k=L.indexOf(st),bk=`<button class="go dark" data-s="${st===1?'season':'step'}" data-v="${L[k-1]}">Back</button>`;
+  return[st===1?(oop?`<span class="warn">${oop} out of position on offense</span>`:'Everyone in position on offense'):`${weekName(w)}. Changes save as you make them.`,bk+(st===1?`<button class="go dark" data-s="suggest">Reset to suggested lineup</button>`:st===2?`<button class="go dark" data-s="staff">Use my staff's plan</button>`:'')+(st<3?`<button class="go" data-s="step" data-v="${L[k+1]}">Next: ${STEPN[L[k+1]]}</button>`:S.mode?`<button class="go" data-s="play">${kick}</button>`:`<button class="go" data-s="season">Choose how to play</button>`)]}
  if(w>17)return['Season complete',`<button class="go" data-s="anew">Start a new season</button>`];
  if(myIdx()<0)return['You’re watching from here',`<button class="go" data-s="watch">Sim ${w===17?'the Tri-Bowl':'round one'}</button>`];
- return[LV?'Game in progress':weekName(w),(LV?'':(w<=WEEKS?`<button class="go dark" data-s="simto">${ARM==='simto'?`Tap again to sim ${WEEKS-w+1} week${w===WEEKS?'':'s'}`:'Sim to the playoffs'}</button>`:'')+`<button class="go dark" data-s="lineup">Lineup and plan</button>`)+`<button class="go" data-s="play">${kick}</button>`]}
+ return[LV?'Game in progress':weekName(w),(LV?'':(w<=WEEKS?`<button class="go dark" data-s="simto">${ARM==='simto'?`Tap again to sim ${WEEKS-w+1} week${w===WEEKS?'':'s'}`:'Sim to the playoffs'}</button>`:'')+(S.mode==='quick'?`<button class="go dark" data-s="lineup">Lineup and plan</button>`:''))+(LV?restBtn()+`<button class="go" data-s="play">${kick}</button>`:S.mode==='quick'?`<button class="go" data-s="play">${kick}</button>`:`<button class="go" data-s="lineup" ${S.mode?'':'disabled'}>${S.mode?'Set up '+wkLow(w):'Choose how to play'}</button>`)]}
+const restBtn=(c='go dark')=>`<button class="${c}" data-s="rest">${ARM==='rest'?'Tap again to sim the rest':'Sim the rest'}</button>`;
 function postHead(place,pts){const w=SIM.week,n=nm(0);if(w<=WEEKS)return`${n} ${pts%1?'ties for':place===1?'wins, finishing':'finishes'} ${ord(place)}: +${fp(pts)} standings point${pts===1?'':'s'}`;
  if(w===17)return place===1?`${n} wins the Tri-Bowl!`:`${n} finishes ${ord(place)} in the Tri-Bowl`;
  return`${n} finishes ${ord(place)}. ${S.fin.includes(S.you)?'On to the Tri-Bowl!':'Season over.'}`}
@@ -1634,6 +1649,7 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  if(a==='smode'){S.mode=v;saveS();SIM.view==='setup'?renderSetup():renderHub();return true}
  if(a==='lineup'){if(!LV){SIM.step=1;simShow('setup')}return true}
  if(a==='play'){playWeek();return true}
+ if(a==='rest'){if(!LV)return true;if(arm!=='rest'){ARM='rest';$('pbp').hidden?renderHub():render();return true}simRest();return true}
  if(a==='watch'){finishWeek();buildWeek();simShow('hub');return true}
  if(a==='report'){if(LASTG===S.week-1&&g.phase==='over'&&g.stats){const gm=S.results[LASTG-1].find(r=>r.t.includes(S.you));SIM={...SIM,week:LASTG,ids:gm.t,live:true};setSeats(gm.t.map(t=>S.teams[t]));simShow('post')}return true}
  if(a==='simto'){if(arm!=='simto'){ARM='simto';return hub()}simToPlayoffs();buildWeek();simShow('hub');return true}
