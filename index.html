@@ -78,7 +78,7 @@ input[type=checkbox]{width:20px;height:20px}
 .ab b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 8px}
 .chip{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--soft)}
-.chip.bad{background:var(--bad);color:#fff}.chip.spo{background:#14241a;color:#ffd23f}
+.chip.bad{background:var(--bad);color:#fff}.chip.good{background:#1f7a38;color:#fff}.chip.spo{background:#14241a;color:#ffd23f}
 .stam{height:5px;background:var(--soft);margin-top:auto}.stam i{display:block;height:100%;background:#3fa34d}
 .scroll{overflow-x:auto}.lab table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .lab th,.lab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
@@ -163,6 +163,13 @@ table.dep tr.divider .mini{font-family:Barlow,system-ui,sans-serif;font-weight:4
 .dd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%;min-width:230px;min-height:40px;padding:6px 30px 6px 10px;position:relative;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
 .dd:hover,.dd[aria-expanded=true]{border-color:var(--ink)}.ddc{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
 .ddp{position:fixed;z-index:60;overflow:auto;padding:6px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.hbtns{display:flex;gap:8px}[data-tip]{cursor:help}.tt{font-weight:600;text-decoration:underline dotted;text-underline-offset:3px}
+.tip{position:fixed;z-index:70;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--card);font-size:15px;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.tip b,.tip small{display:block}.tip small{opacity:.8;font-size:13px}.tip button{min-height:40px;margin-bottom:-6px;padding:0;border:0;background:none;color:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer}
+.guide{width:min(820px,100%);max-width:100%;height:100%;max-height:100%;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain}.guide::backdrop{background:rgba(0,0,0,.55)}
+.guide .gh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--line)}.guide .gh h2{margin:0;font-size:30px;color:var(--ink)}
+.guide .gb{padding:16px 20px 40px}.guide .card{margin-bottom:16px}.guide h3{margin-top:0;scroll-margin-top:84px}.guide h4{margin:18px 0 0}.guide nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.gl{margin:0}.gl>div{padding:10px 0;border-top:1px solid var(--line)}.gl>div:first-child{border-top:0}.gl dt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gl dd{margin:4px 0 0}.gl .chip{font-size:14px;padding:2px 10px}
 .morebtn{min-height:40px;padding:6px 10px;border:0;background:none;color:var(--mut);font-size:15px;font-weight:600;text-decoration:underline;cursor:pointer}.morebtn:hover{color:var(--ink)}.morebtn:focus-visible{outline:3px solid #ffd23f}
 .ddh{padding:4px 10px;font-size:13px;font-weight:700;color:var(--mut)}
 .ddo,.ddm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
@@ -189,7 +196,8 @@ details.wk{border-top:1px solid var(--line)}details.wk .gboxes{margin-bottom:12p
 .fl{display:grid;align-content:start;gap:4px;margin-bottom:12px;font-weight:700}.fl .mini{font-weight:400}.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0 12px}
 .sws{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.sw{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}input[type=color]{width:56px;height:40px;padding:2px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
 .abs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}.abs label{display:grid;gap:2px;font-weight:600;font-size:15px}
-table.st td .tlk{min-height:36px}table.st .chip{display:inline-block;white-space:nowrap;margin:1px 2px 1px 0}
+table.st td .tlk{min-height:36px}h4{margin:12px 0 4px}.fdots{display:inline-flex;gap:3px;vertical-align:middle}.fdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.fdots i.g{background:#2f9e48}.fdots i.b{background:#e04848;border-radius:2px}
+.opc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}.plain .chip,.opc .chip{display:inline-block}table.st .chip{display:inline-block;white-space:nowrap;margin:1px 2px 1px 0}
 
 /* in-game player tracker */
 #pImp{display:grid;gap:12px}#pImp:empty,#pRolls:has(ul:empty){display:none}
@@ -225,10 +233,11 @@ table.st td .tlk{min-height:36px}table.st .chip{display:inline-block;white-space
     <button class="mode" data-s="sim"><b>Sim a game</b><span>Scout two opponents, set your lineup and game plan, then watch it play out with the key plays and a few big calls.</span></button>
     <button class="mode" data-s="pbp"><b>Play by play</b><span>Call every snap yourself. CPU teams, rule options and the balance lab are here too.</span></button>
     <button class="mode" data-s="teams" data-v="menu"><b>Teams and players</b><span>The same 12 teams play in every mode. Rename them, change their colors, and edit any player.</span></button>
+    <button class="mode" data-guide><b>Player guide</b><span>What every injury, hot streak, slump and tag does, who can have it and how long it lasts.</span></button>
   </div>
 </div></div>
 <div id="sim" class="band" hidden><div class="wrap">
-  <div class="simhead"><h1 id="simT">Tri-Bowl Sim</h1><button class="go dark" data-s="menu" id="simBack">Menu</button></div>
+  <div class="simhead"><h1 id="simT">Tri-Bowl Sim</h1><div class="hbtns"><button class="go dark" data-guide>Guide</button><button class="go dark" data-s="menu" id="simBack">Menu</button></div></div>
   <section id="simHub" hidden></section>
   <section id="simSetup"></section>
   <section id="simView" hidden></section>
@@ -236,7 +245,7 @@ table.st td .tlk{min-height:36px}table.st .chip{display:inline-block;white-space
 </div><div id="simFoot" class="foot" hidden></div></div>
 <div id="pbp" hidden>
 <div class="band"><div class="wrap">
-  <div class="simhead"><h1 id="pbpT">Tri-Bowl v2</h1><button class="go dark" data-s="menu" id="pbpBack">Menu</button></div>
+  <div class="simhead"><h1 id="pbpT">Tri-Bowl v2</h1><div class="hbtns"><button class="go dark" data-guide>Guide</button><button class="go dark" data-s="menu" id="pbpBack">Menu</button></div></div>
   <p class="sub" id="pbpSub">Any three of the league's 12 teams, d20 rolls with crits, and the Spoiler as an uneasy ally. Choose the teams and rules under the field.</p>
   <div class="board" id="board"></div>
   <div class="game sim" id="pbpGame">
@@ -294,11 +303,14 @@ table.st td .tlk{min-height:36px}table.st .chip{display:inline-block;white-space
       <p><b>The Spoiler call.</b> Support plays straight defense. Jump routes hunts interceptions, Go for the strip hunts fumbles; guessing wrong gives the offense bonus yards (+5, less with high WIS). Lay off barely helps and rests its players. Spoiler takeaways start from the Hub.</p>
       <p><b>Rolls.</b> The key player rolls d20 + position modifier + ability modifier against a DC set by the call and the defense. Pass plays chain block, throw and catch rolls, and missing one ends the play. On a run, a lineman's block roll makes the runner's roll up to 3 points easier or harder (4 easier on a crit), but the runner always gets his roll.</p>
       <p><b>Crits and Luck.</b> Natural 1 is a critical miss. Luck widens the crit-hit range: 14–17 crits on 19–20, 18+ on 18–20. Luck 7 or less must confirm a crit with 11+.</p>
-      <p><b>Advantage.</b> Tags like Sure Hands, Bruiser and Ball Hawk give advantage; conditions like In a Funk give disadvantage. The host team gets +1 in period 3 from its crowd.</p>
+      <p><b>Advantage.</b> Tags like Sure Hands, Bruiser and Ball Hawk give advantage; conditions like In a Funk give disadvantage, and make a defender 2 worse. The host team gets +1 in period 3 from its crowd.</p>
       <p><b>Spoilers get paid (option).</b> At the start of each drive the Spoiler chooses Help or Abdicate. Helping spoilers make a call every play and earn +1 if the drive ends without the offense scoring. Abdicating rests your 3 but earns nothing.</p><p><b>Target bonus (option).</b> Moving bounty: each team's bounty grows +1 for every 3 drives it isn't scored on (max +3) and resets when it is. Leader tax: +2 against the sole leader. Revenge: +1 against the team that last scored on you.</p><p><b>Scoring.</b> TD 6 plus any target bonus. FG 3. Safety 2. Spoiler pick-six 9. Returns can score too. The team scored on receives the kickoff.</p>
       <p><b>Fatigue.</b> Every snap on the field costs stamina, less with high CON. Tired players take −1 on their rolls below 70% stamina, −2 below 45% and −3 below 20%. Tired ball handlers also get sloppy: a fresh runner, passer or receiver risks a turnover on a natural 1, and each −1 adds one more number (a 1 or 2 at −1, up to a 1 to 4 at −3). Lay off and the sidelines recover it, and everyone gets some back between periods.</p>
       <p><b>Backups.</b> Each team carries one backup at each offensive position: QB, RB, WR, TE and OL. Your staff starts the best fit and sends a backup in when one of his tags suits the situation. You can overrule them under Personnel when you call an offensive play; your swaps last for the drive.</p>
       <p><b>Impact.</b> The boxes beside the field show who is on for your team. The number is each player's running plus or minus from plays he helped or hurt, and the dots are his last five. Defenders don't roll, so the man who made the play or got beaten is picked by ability and stamina. Tap a player for details.</p>
+      <p><b>Injuries (season).</b> A Nagging Hamstring takes 3 weeks and a Sore Shoulder takes 4. Each week there's a 15% chance he's back early and a 10% chance of a setback that adds a week instead. Anyone who plays at least 10 snaps has about a 2% chance of a new injury, less with high CON. A hurt player can still play, at a disadvantage.</p>
+      <p><b>Form (season).</b> Every game is graded good, even or bad by impact, compared with what a player of his ability usually does. Three bad games in a row put him In a Funk (Rattled for a QB), and three good ones put him On a Roll. Two games the other way end it, and so do three weeks on the bench. From the sixth game on, each week has a 20% chance of making it permanent: the streak ends, but his rating moves 3 to 6 points for the rest of the season. Across a season, about as many players gain as lose. Injured players aren't graded.</p>
+      <p><button class="morebtn" style="padding-left:0" data-guide="g-tags">See every tag in the player guide</button></p>
       <p><b>Situational tags.</b> Some players have a tag that only pays off at certain times, such as Short-Yardage Back, Red Zone Target or Blitz Beater. Any player can have one, starter or backup.</p>
       <p><b>Resting.</b> At the start of each drive, a starter under 55% stamina sits and his backup fills in until the starter is back to 75%. The defending six and the Spoiler package rest the same way.</p>
       <p><b>Position modifier.</b> (rating − 50) ÷ 5, so 85 is +7 and 68 is +3. The design doc's ÷ 10 made ratings matter too little in testing.</p><p><b>Depth charts.</b> In a single game here, your staff sets the lineup and picks your 3 best Spoilers by WIS and DEX. In Sim mode and in a season, you can set both yourself.</p>
@@ -343,8 +355,13 @@ const TAG={
  'Run Stuffer':{d:'+1 against the run.'},'Edge Rusher':{d:'+1 on the pass rush.'},'Lockdown':{d:'+1 in coverage.'},
  'Ball Hawk':{d:'Advantage when he jumps a route or goes for a strip as a Spoiler.'},
  'Big Leg':{d:'Advantage on field goals over 45 yards.'},'Return Ace':{d:'Advantage on returns.'},
- 'In a Funk':{d:'Disadvantage on every roll.'},'Rattled':{d:'Disadvantage on throws.'},'Nagging Hamstring':{d:'Disadvantage on runs, catches and returns.'}
+ 'In a Funk':{d:'Disadvantage on every roll, and 2 worse on defense.'},'Rattled':{d:'Disadvantage on throws.'},'On a Roll':{d:'Advantage on every roll, and 2 better on defense.'},
+ 'Nagging Hamstring':{d:'Disadvantage on runs, catches, returns and kicks, and 2 worse on defense.'},'Sore Shoulder':{d:'Disadvantage on throws and blocks, and 2 worse on defense.'}
 };
+/* conditions come and go. Injuries have a standard number of weeks (wk); form is a slump (s -1) or a hot streak (s 1) */
+const COND={'In a Funk':{s:-1},'Rattled':{s:-1},'On a Roll':{s:1},'Nagging Hamstring':{wk:3},'Sore Shoulder':{wk:4}};
+const injFor=pos=>['QB','OL','DL'].includes(pos)?'Sore Shoulder':'Nagging Hamstring',slumpFor=pos=>pos==='QB'?'Rattled':'In a Funk';
+const condSide=p=>p.cond.reduce((a,c)=>a+(COND[c].s||-1),0),condD=p=>clamp(condSide(p),-1,1)*2;
 
 const PROF={QB:{STR:11,DEX:12,CON:11,INT:14,WIS:12,CHA:13},RB:{STR:13,DEX:14,CON:13},WR:{DEX:15,INT:11,WIS:12},TE:{STR:13,DEX:12,CON:12},OL:{STR:15,DEX:9,CON:13},DL:{STR:15,DEX:11,CON:12},LB:{STR:13,DEX:12,WIS:13,INT:11},CB:{DEX:15,WIS:12},S:{DEX:13,WIS:14,INT:12},K:{STR:13,DEX:13},KR:{DEX:15,CON:11}};
 const TAGS={QB:['Gunslinger','Field General','Clutch','Blitz Beater','Red Zone Passer','Comeback Artist'],RB:['Bruiser','Hub Specialist','Clutch','Short-Yardage Back','Ball Security'],WR:['Sure Hands','High Leaper','Route Technician','Red Zone Target','Chain Mover'],TE:['Sure Hands','Route Technician','Red Zone Target','Chain Mover'],OL:['Anchor','Road Grader','Blitz Pickup'],DL:['Run Stuffer','Edge Rusher'],LB:['Run Stuffer','Edge Rusher','Ball Hawk'],CB:['Ball Hawk','Lockdown'],S:['Ball Hawk','Lockdown'],K:['Big Leg','Clutch'],KR:['Return Ace','Hub Specialist']};
@@ -385,7 +402,7 @@ function genPlayer(pos,team,boost){
   const ab={};for(const k of AB)ab[k]=clamp(Math.round(k==='LCK'?gauss(10,3):gauss((PROF[pos][k]||10),2.2)),3,20);
   const tags=[];const n=rnd()<.5?1:rnd()<.4?2:0;
   for(let i=0;i<n;i++){const t=rnd()<.12?pickA(['Kingmaker','Clutch']):pickA(TAGS[pos]);if(!tags.includes(t))tags.push(t)}
-  const cond=[];if(rnd()<.08)cond.push(pos==='QB'&&rnd()<.5?'Rattled':pickA(['In a Funk','Nagging Hamstring']));
+  const cond=[];if(rnd()<.08)cond.push(pos==='QB'&&rnd()<.5?'Rattled':pickA(['In a Funk',injFor(pos)]));
   return{id:++pid,n:pickA(FIRST)+' '+pickA(LAST),pos,team,ab,rat:clamp(Math.round(gauss(68+boost,8)),35,97),tags,cond,st:100};
 }
 /* jersey numbers by position; picked from ids, not the game's dice, so they never change a result */
@@ -403,7 +420,7 @@ const SLOTS=['QB','RB','WR1','WR2','TE','OL1','OL2','OL3','OL4'],slotPos=sl=>sl.
 const offFits=(p,sl)=>p.pos===slotPos(sl);
 /* how well a player does his offensive job, counting his tags: on any down, or in situation u */
 const tagSum=(p,u)=>Math.min(3.5,p.tags.reduce((a,t)=>a+(TAG[t].base||0)+(u&&TAG[t].use===u?TAG[t].w:0),0));
-const offVal=(p,u)=>pmod(p)+({QB:mod(p.ab.INT),RB:Math.max(mod(p.ab.STR),mod(p.ab.DEX)),OL:mod(p.ab.STR)}[p.pos]??mod(p.ab.DEX))+tagSum(p,u)-(has(p,'In a Funk')||has(p,'Rattled')||has(p,'Nagging Hamstring')?3.5:0);
+const offVal=(p,u)=>pmod(p)+({QB:mod(p.ab.INT),RB:Math.max(mod(p.ab.STR),mod(p.ab.DEX)),OL:mod(p.ab.STR)}[p.pos]??mod(p.ab.DEX))+tagSum(p,u)+clamp(condSide(p),-1,1)*3.5;
 /* the staff's call on when to use a slot's backup: the situation where his tags most outweigh the starter, if any */
 function staffUse(T,sl){const by=id=>T.ros.find(p=>p.id===id),d=T.dep[sl],st=by(d.s),bk=d.b!=null&&by(d.b);d.use='';if(!bk||!offFits(bk,sl))return;let best=0;
  for(const t of bk.tags){const u=TAG[t].use;if(!u||SLOTS.some(x=>x!==sl&&T.dep[x].b===d.b&&T.dep[x].use===u))continue;
@@ -416,7 +433,9 @@ function personnel(t){const T=g.teams[t],by=id=>T.ros.find(p=>p.id===id);T.cur={
   for(const sl of SLOTS){const d=T.dep[sl];if(d.b==null||man[sl]===false||T.cur[sl].id!==d.s)continue;const bk=by(d.b);
    if((man[sl]||(bk.st>=PBPREST&&useHit(d.use)))&&!SLOTS.some(x=>T.cur[x]===bk))T.cur[sl]=bk}}
  setOop(T)}
-function defaultDepth(ros){const used=new Set(),d={},best=[...ros].sort((a,b)=>offVal(b)-offVal(a));for(const sl of SLOTS){const p=best.find(x=>x.pos===slotPos(sl)&&!used.has(x.id));used.add(p.id);d[sl]={s:p.id,b:null}}return d}
+/* the staff sits a hurt man but sticks with one in a slump, so he can play his way out of it */
+const fit=p=>({...p,cond:p.cond.filter(c=>COND[c].wk)});
+function defaultDepth(ros){const used=new Set(),d={},best=[...ros].sort((a,b)=>offVal(fit(b))-offVal(fit(a)));for(const sl of SLOTS){const p=best.find(x=>x.pos===slotPos(sl)&&!used.has(x.id));used.add(p.id);d[sl]={s:p.id,b:null}}return d}
 const DSL=['DL1','DL2','LB1','LB2','DB1','DB2'],SSL=['SP1','SP2','SP3'];
 const UK={off:{dk:'dep',sl:SLOTS},def:{dk:'ddep',sl:DSL},spo:{dk:'sdep',sl:SSL}};
 const dslotFits=(p,sl)=>sl.startsWith('DB')?['CB','S'].includes(p.pos):p.pos===slotPos(sl);
@@ -436,7 +455,8 @@ function tgtW(t){const f=g.teams[t].feat;return f==='WR1'?{0:6,1:2.5,2:2}:f==='W
 function critAt(p){return p.ab.LCK>=18?18:p.ab.LCK>=14?19:20}
 function roll(p,label,abm,dc,o={}){
   let adv=!!o.adv,dis=!!o.dis;
-  if(has(p,'In a Funk'))dis=true;
+  if(has(p,'In a Funk')||(has(p,'Sore Shoulder')&&['Block','Run block','Throw','Deep throw'].includes(label))||(p.pos==='K'&&has(p,'Nagging Hamstring')))dis=true;
+  if(has(p,'On a Roll'))adv=true;
   if(has(p,'Kingmaker')&&g.T===leader()&&p.team===g.O)adv=true;
   if(has(p,'Clutch')&&g.period===3&&g.clock<180)adv=true;
   if(has(p,'Hub Specialist')&&Math.abs(g.p)<5)adv=true;
@@ -566,9 +586,9 @@ function endDrive(ended){
 }
 function bestBy(t,f){return [...g.teams[t].spo].sort((a,b)=>f(b)-f(a))[0]}
 /* what each defender adds on a snap: against the run, in coverage, on the rush */
-const DV={run:p=>mod(p.ab.STR)+(['DL','LB'].includes(p.pos)?pmod(p):0)+fat(p)+(has(p,'Run Stuffer')?1:0),
-  cov:p=>mod(p.ab.DEX)+(['CB','S'].includes(p.pos)?pmod(p):p.pos==='LB'?Math.floor(pmod(p)/2):0)+fat(p)+(has(p,'Lockdown')?1:0),
-  rush:p=>mod(p.ab.STR)+(p.pos==='DL'?pmod(p):p.pos==='LB'?Math.floor(pmod(p)/2):0)+fat(p)+(has(p,'Edge Rusher')?1:0)};
+const DV={run:p=>mod(p.ab.STR)+(['DL','LB'].includes(p.pos)?pmod(p):0)+fat(p)+condD(p)+(has(p,'Run Stuffer')?1:0),
+  cov:p=>mod(p.ab.DEX)+(['CB','S'].includes(p.pos)?pmod(p):p.pos==='LB'?Math.floor(pmod(p)/2):0)+fat(p)+condD(p)+(has(p,'Lockdown')?1:0),
+  rush:p=>mod(p.ab.STR)+(p.pos==='DL'?pmod(p):p.pos==='LB'?Math.floor(pmod(p)/2):0)+fat(p)+condD(p)+(has(p,'Edge Rusher')?1:0)};
 function defVals(T,S,w){
   const out={};for(const k in DV){const s6=g.teams[T].def6.reduce((a,p)=>a+DV[k](p),0),s3=g.teams[S].spo.reduce((a,p)=>a+DV[k](p),0);out[k]=s6/6+w*s3/3-(1-w)*2.5}
   return out;
@@ -796,7 +816,10 @@ function runLab(){
 
 /* render */
 function where(){const a=toAbs(g.p);if(a.arm==null||a.d<5)return'in the Hub';return a.arm===g.O?`in ${nm(g.O)}'s own arm`:`in ${nm(a.arm)}'s arm`}
-const tagPills=p=>[...p.tags,...p.cond].map(t=>`<span class="chip ${p.cond.includes(t)?'bad':TAG[t].sit?'spec':''}" title="${esc(TAG[t].d)}">${esc(t)}</span>`).join('');
+const seaX=p=>SIM&&SIM.season&&S&&S.cx&&S.cx[p.id]||{},wksTxt=n=>n+(n===1?' week':' weeks');
+const permName=d=>d<0?'Lost a Step':'New Gear',permPill=d=>d?`<span class="chip ${d<0?'bad':'good'}" data-tip="${permName(d)}">${permName(d)} ${sgn(d)}</span>`:'';
+const tagPills=p=>{const x=seaX(p);return[...p.tags,...p.cond].map(t=>`<span class="chip ${p.cond.includes(t)?COND[t].s>0?'good':'bad':TAG[t].sit?'spec':''}" data-tip="${esc(t)}">${esc(t)}${x.inj&&x.inj.c===t?', '+wksTxt(x.inj.left):''}</span>`).join('')+permPill(x.dr)};
+const tagTxt=t=>`<span class="tt" data-tip="${esc(t)}">${esc(t)}</span>`;
 const offTags=p=>p.tags.filter(t=>TAG[t].on).map(t=>`<b>${t}:</b> ${TAG[t].d}`).join(' ');
 const resting=p=>{const T=g.teams[p.team];return!!T.cur&&Object.keys(UK).some(u=>UK[u].sl.some(sl=>T[UK[u].dk][sl].s===p.id&&unitCur(T,u)[sl]!==p))};
 function card(p){
@@ -822,7 +845,7 @@ function render(){
   $('sit').innerHTML=live?`<div class="sit">${nm(g.O)} ball · ${ord(g.down)} &amp; ${g.p+g.togo>=50?'Goal':g.togo}<small>${50-g.p} yards to ${nm(g.T)}'s end zone, ${where()}. ${nm(g.S)} is the Spoiler.</small></div>`
     :g.phase==='over'?`<div class="sit">Game over<small>${g.score.map((s,i)=>nm(i)+' '+Math.floor(s)).join(' · ')}</small></div>`:`<div class="sit">${nm(g.O)} has the ball<small>Choosing a target.</small></div>`;
   $('flash').textContent=g.flash;$('flash').classList.toggle('score',g.flashScore);
-  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'}">${resTxt(r)}</span></li>`).join('');
+  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr&&tagTxt(r.tr)].filter(Boolean).join(', ')})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'}">${resTxt(r)}</span></li>`).join('');
   $('log').innerHTML=g.log.slice(0,14).map(l=>`<li>${esc(l)}</li>`).join('');
   const act=$('act');let h='',tc=TEAMS[g.O]?.c;
   if(g.phase==='over')h=`<h2>${L!=null?nm(L)+' wins':'Final'}</h2>${SIM&&SIM.season?'<button class="go" data-s="post">See the game report</button>':'<button class="go" data-act="new">Play again</button>'}`;
@@ -1034,7 +1057,7 @@ function keysToGame(){const Y=SIM.you,out=[];
   if(c('abd')>.25)out.push([c('abd')+.2,`${nm(t)} sits out as Spoiler on about ${pc(c('abd'))} of drives. Don't count on them when you're defending.`]);
   if(c('leader')>.7)out.push([c('leader')-.1,`${nm(t)} goes after the leader. If you get ahead, expect them to come for you.`]);
   const e=edges(Y,t).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];if(e&&Math.abs(e.d)>=2)out.push([.5+Math.abs(e.d)/10,`${e.l.replace('their',nm(t)+"'s")}: ${sgn(e.d)}, ${e.d>0?'lean on it':'a weak spot to protect'}.`]);
-  const hurt=T.ros.find(p=>p.cond.length&&p.rat>=70);if(hurt)out.push([.45,`${nm(t)}'s ${hurt.pos} ${hurt.n} is ${hurt.cond[0]==='Nagging Hamstring'?'playing through a Nagging Hamstring':hurt.cond[0]}.`])}
+  const hurt=T.ros.find(p=>p.cond.length&&p.rat>=70);if(hurt)out.push([.45,`${nm(t)}'s ${hurt.pos} ${hurt.n} is ${COND[hurt.cond[0]].wk?'playing through a '+hurt.cond[0]:hurt.cond[0]}.`])}
  const ys=avg(SIM.teams[Y].spo,p=>p.st);
  return out.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])}
 function staffPlan(){const P=newPlan({tgt:'smart',hub:'stalled',orders:['protect','chase','restSpo'],rest:55});SIM.mine=P}
@@ -1079,8 +1102,8 @@ function renderFoot(){const F=$('simFoot'),v=SIM.view,st=SIM.step,ses=SIM.season
  else if(v==='post'){info=`Week ${SIM.week} final`;act=`<button class="go dark" data-s="menu">Menu</button><button class="go dark" data-s="newopp">New opponents</button><button class="go" data-s="again">Next week, same opponents</button>`}
  F.hidden=!act;$('sim').classList.toggle('hasfoot',!!act);
  F.innerHTML=`<div class="wrap footin"><span class="mini finfo">${info}</span><div class="factions">${act}</div></div>`}
-function suggestLineup(T){const top=(ps,k)=>T.ros.filter(p=>ps.includes(p.pos)).sort((a,b)=>b.rat-a.rat).slice(0,k);
- T.dep=defaultDepth(T.ros);const d6=[...top(['DL'],2),...top(['LB'],2),...top(['CB','S'],2)],sp=[...T.ros].sort((a,b)=>T.grade(b)-T.grade(a)).slice(0,3);
+function suggestLineup(T){const now=p=>p.rat+condD(fit(p))*5,top=(ps,k)=>T.ros.filter(p=>ps.includes(p.pos)).sort((a,b)=>now(b)-now(a)).slice(0,k);
+ T.dep=defaultDepth(T.ros);const d6=[...top(['DL'],2),...top(['LB'],2),...top(['CB','S'],2)],sp=[...T.ros].sort((a,b)=>T.grade(b)+condD(fit(b))-T.grade(a)-condD(fit(a))).slice(0,3);
  T.ddep=mkDep(DSL,d6);T.sdep=mkDep(SSL,sp);T.def6=d6;T.spo=sp;T.feat='spread';autoBackups(T)}
 function scoutHTML(){const left=PREP-prepUsed();
  let h=`<div class="card row" style="margin-bottom:16px;justify-content:space-between"><div><span class="pts">${left} of ${PREP}</span> prep points left<div class="mini">Scouting costs 1 point a level and narrows the ranges. An install costs 3 points and needs scouting level 2 on that team.</div></div><button class="go dark" data-s="staff">Let my staff handle it</button></div><div class="g2">`;
@@ -1096,7 +1119,7 @@ function scoutHTML(){const left=PREP-prepUsed();
    <li><b>Best player:</b> ${esc(top.n)}, ${top.pos} ${top.rat}</li>
    <li><b>Best Spoiler:</b> ${esc(spo.n)}, ${spo.pos} (WIS ${spo.ab.WIS}, DEX ${spo.ab.DEX})</li>
    <li><b>Weak link:</b> ${lv>=2?`${esc(weak.n)}, ${weak.pos} ${weak.rat}, in their defending six`:'scout to level 2 to find it'}</li>
-   ${conds.length?`<li><b>Conditions:</b> ${conds.map(p=>`${esc(p.n)} (${p.pos}): ${p.cond.join(', ')}`).join('; ')}</li>`:'<li><b>Conditions:</b> none reported</li>'}</ul>
+   ${conds.length?`<li><b>Conditions:</b> ${conds.map(p=>`${esc(p.n)} (${p.pos}): ${p.cond.map(tagTxt).join(', ')}`).join('; ')}</li>`:'<li><b>Conditions:</b> none reported</li>'}</ul>
   <h3 style="margin-top:14px">Matchup edges</h3><ul class="mini plain">${edges(SIM.you,t).map(e=>`<li>${e.l}: <b>${sgn(e.d)}</b>, ${e.d?`about ${Math.abs(e.d)*5}% ${e.d>0?'in your favor':'in theirs'}`:'even'}</li>`).join('')}</ul>
   <h3 style="margin-top:14px">Installs vs ${nm(t)}</h3><div class="picks">${inst}</div></div>`}
  h+=`</div><div class="card" style="margin-top:16px"><h3>Keys to the game</h3><ul>${keysToGame().map(k=>`<li>${esc(k)}</li>`).join('')||'<li>No clear edges. Scout more to sharpen the picture.</li>'}</ul></div>`;
@@ -1241,7 +1264,7 @@ function vStep(quick){const unit=unitNow(),c0=g.crLog.length,b={sc:[...g.score],
  const mode=key?'key':(sp==='every'||(sp==='key'&&close))?'every':'fast';
  const ms=mode==='key'?(sp==='score'?1900:2200+rolls.length*420):mode==='every'?900:(sp==='score'?40:160);
  return{notes,drives,scored,f,rolls,key,mode,ms,unit,cr:g.crLog.slice(c0)}}
-function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''}${r.fx!=null?'.':`. Needs ${Math.max(2,r.dc-r.bonus)}+ ·`} ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'} ${pend?'pend':''}">${resTxt(r)}</span></li>`}
+function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr&&tagTxt(r.tr)].filter(Boolean).join(', ')})`:''}${r.fx!=null?'.':`. Needs ${Math.max(2,r.dc-r.bonus)}+ ·`} ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'} ${pend?'pend':''}">${resTxt(r)}</span></li>`}
 function vShow(ev){vBoard();updField();vTri();vTicker(ev.drives,ev.notes);vTrack(ev.unit,ev.cr);
  if(ev.mode!=='fast')SIMV.utimer=setTimeout(()=>{if(SIM.view==='viewer'&&unitNow()!==ev.unit)vTrack()},ev.ms*.7);
  const F=$('vFlash');F.textContent=ev.f;F.className='flash'+(ev.scored?' score':'')+(ev.mode==='fast'?' fast':'');
@@ -1361,12 +1384,12 @@ function chipClick(u,id){const a=SIM.selChip;if(!a||a.u!==u||a.id===id){SIM.selC
 let DRAG=null;
 const rowAt=(x,y,u)=>{const t=document.elementFromPoint(x,y),r=t&&t.closest('tr[data-slot],tr[data-bench]');return r&&(r.dataset.slot||r.dataset.bench).startsWith(u+':')?r:null};
 const clearOver=keep=>document.querySelectorAll('tr.over').forEach(x=>x!==keep&&x.classList.remove('over'));
-document.addEventListener('pointerdown',e=>{const c=e.target.closest('.pchip');if(!c||e.button>0)return;e.preventDefault();DRAG={id:+c.dataset.pid,u:c.dataset.u,el:c,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.pchip');if(!c||e.button>0)return;e.preventDefault();DRAG={tip:e.target.closest('[data-tip]'),id:+c.dataset.pid,u:c.dataset.u,el:c,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!DRAG)return;const d=DRAG;
  if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.on=true;const r=d.el.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;d.g=d.el.cloneNode(true);d.g.classList.add('ghost');d.g.style.width=r.width+'px';document.body.append(d.g);d.el.classList.add('lifted')}
  d.g.style.left=e.clientX-d.dx+'px';d.g.style.top=e.clientY-d.dy+'px';const row=rowAt(e.clientX,e.clientY,d.u);clearOver(row);if(row)row.classList.add('over')});
 document.addEventListener('pointerup',e=>{if(!DRAG)return;const d=DRAG;DRAG=null;
- if(!d.on)return chipClick(d.u,d.id);
+ if(!d.on)return d.tip&&e.pointerType!=='mouse'?tipShow(d.tip):chipClick(d.u,d.id);
  d.g.remove();d.el.classList.remove('lifted');clearOver(null);const row=rowAt(e.clientX,e.clientY,d.u);if(!row)return;if(row.dataset.slot)return depDrop(d.u,d.id,row.dataset.slot.split(':')[1]);const b=+row.dataset.bench.split(':')[1],sa=slotOf(d.u,d.id);if(sa&&b!==d.id)depDrop(d.u,b,sa)});
 document.addEventListener('pointercancel',()=>{if(!DRAG)return;if(DRAG.g)DRAG.g.remove();DRAG.el.classList.remove('lifted');clearOver(null);DRAG=null});
 document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pchip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chipClick(c.dataset.u,+c.dataset.pid)}});
@@ -1408,17 +1431,69 @@ function loadLG(){const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'
  try{if(l&&l.v===1&&l.teams.length===12)return setLG(l.teams,l.base,l.ex)}catch(e){}
  const b=s&&s.v===1&&s.teams?s.teams.map(packClub):genTeams(LGSEED);setLG(b,b);saveLG()}
 /* an edit reaches the season and your Sim setup right away. A game already under way keeps the players it started with */
-function syncLG(ts){for(const t of ts){staffed(LG.teams[t]);if(S)S.teams[t]=fresh(t,0,t===S.you?S.teams[t]:null);
-  if(SIM&&!SIM.season)SIM.ids.forEach((i,k)=>{if(i===t){SIM.teams[k]=fresh(t,k,k?null:SIM.teams[0]);SIM.cpu[k]=SIM.teams[k].cpu}})}saveLG()}
+function syncLG(ts){for(const t of ts){staffed(LG.teams[t]);if(S)reseat(t);
+  if(SIM&&!SIM.season)SIM.ids.forEach((i,k)=>{if(i===t){SIM.teams[k]=fresh(t,k,k?null:SIM.teams[0]);SIM.cpu[k]=SIM.teams[k].cpu}})}saveLG();saveS()}
 function saveS(){if(!S)return;if(SIM&&SIM.season&&SIM.mine){S.plan=SIM.mine;S.speed=SIM.speed;S.involve=SIM.involve}const{teams,...r}=S;put(SKEY,{...r,lu:lineupOf(teams[S.you])})}
 const saveLV=()=>put(LKEY,LV);
-function loadS(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s||s.v!==1)return;s.teams=LG.teams.map((_,i)=>fresh(i,0,i===s.you?s.lu||s.teams[i]:null));delete s.lu;S=s;HUB.team=s.you;
+function loadS(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s||s.v!==1)return;S=s;if(!s.cx)s.cx=startCx();s.teams=LG.teams.map((_,i)=>seaTeam(i,i===s.you?s.lu||s.teams[i]:null));delete s.lu;HUB.team=s.you;
   const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l&&l.seed===S.seed&&l.w===S.week)LV=l}catch(e){S=null}}
 /* new season */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function newSeason(){const seed=Math.floor(Math.random()*1e9);seedRng(seed);const perm=shuf([...Array(12).keys()]),off=Math.floor(rnd()*WEEKS);
  const sched=SCHED.map((_,w)=>[0,3,6,9].map(k=>[...SCHED[(w+off)%WEEKS].slice(k,k+3)].map(x=>perm[parseInt(x,12)])));
  RNG=Math.random;return{v:1,seed,you:null,week:1,mode:'pbp',speed:'key',involve:'key',plan:newPlan({orders:['protect','chase','restSpo']}),planW:1,teams:null,sched,results:[],st:{},pst:{},seeds:null,fin:null}}
+/* ---- health and form ----
+   S.cx holds what the season has done to each player, by id, so the league's own teams never change: inj is his injury and the
+   weeks left, form his slump or hot streak, m his last five game grades (1 good, 0 even, -1 bad), run the current streak of them,
+   dr a permanent rating change. It moves once a week, after the games, on dice of its own, so it never alters a result. */
+const HF={early:.15,setback:.1,hurt:.02,con:.2,z:[.4,.48],start:3,clear:2,sit:3,long:6,perm:.2,dr:[3,6],cap:10,hot:2.8};
+const condOf=x=>[x.inj&&x.inj.c,x.form&&x.form.c].filter(Boolean);
+/* a new season (cap) opens mostly healthy: one injury and one slump a team at most, plus any condition you set in the editor */
+function startCx(cap){const cx={};LG.teams.forEach((T,t)=>{const n={};for(const p of T.ros)for(const c of p.cond){const k=COND[c].wk?'inj':'form',b=LG.base[t].ros.find(q=>q.id===p.id);
+  if(cap&&b&&b.cond.includes(c)&&n[k])continue;n[k]=1;const x=cx[p.id]||(cx[p.id]={});COND[c].wk?x.inj={c,left:COND[c].wk}:x.form={c,wk:0,str:0,sat:0}}});return cx}
+/* teams are made with slumps but no hot streaks, so a new season puts as many players On a Roll as are slumping, one a team at most */
+function evenHot(){const r=mulberry(gseed(0,98)),pool=LG.teams.map(T=>T.ros.filter(p=>!p.cond.length)).filter(L=>L.length);let n=Object.values(S.cx).reduce((a,x)=>a-(x.form?COND[x.form.c].s:0),0);
+ while(n-->0&&pool.length){const L=pool.splice(Math.floor(r()*pool.length),1)[0];S.cx[L[Math.floor(r()*L.length)].id]={form:{c:'On a Roll',wk:0,str:0,sat:0}}}}
+/* a league team as it stands this season: ratings and conditions from S.cx, then your lineup or the staff's */
+function seaTeam(t,lu){const T=fresh(t,0,lu);for(const p of T.ros){const x=S.cx[p.id]||{};p.cond=condOf(x);if(x.dr)p.rat=clamp(p.rat+x.dr,35,97)}if(!lu)suggestLineup(T);return T}
+const reseat=t=>{S.teams[t]=seaTeam(t,t===S.you?S.teams[t]:null)};
+/* grade a game against what a player this good usually does in that many plays: [per play, per point of ability, spread] */
+const GRADE={WR:[0.108,0.013,0.887],OL:[0.054,0.018,0.555],DL:[0.002,0.004,0.305],LB:[-0.069,0.013,0.496],CB:[-0.03,0.013,0.511],S:[-0.072,0.016,0.573],KR:[0.722,-0.063,2.272],QB:[-0.037,0.068,1.54],RB:[0.108,0.035,1.165],TE:[0.102,0.01,0.718],K:[0.175,-0.008,1.203]};
+function gameMark(p,q){if(!q||q.n<(['K','KR'].includes(p.pos)?1:10))return null;const[a,b,s]=GRADE[p.pos],z=(q.v-q.n*(a+b*gradeVal(p)))/(s*Math.sqrt(q.n));return z>=HF.z[0]?1:z<=-HF.z[1]?-1:0}
+/* a man in a slump or playing hurt is graded against what he can do right now, so a game can still count as good */
+/* advantage is worth less to a good player than disadvantage costs him, so a hot streak raises the bar by HF.hot less */
+const gradeVal=p=>offVal(p)-(condSide(p)>0?HF.hot:0);
+function evolve(w,played){const r=mulberry(gseed(w,97)),ev=[];
+ S.teams.forEach((T,t)=>T.ros.forEach(p=>{const x=S.cx[p.id]||{},q=played[p.id],say=(k,c,n)=>ev.push({t,id:p.id,k,c,n});
+  if(x.inj){const i=x.inj,u=r();
+   if(u<HF.setback){i.left++;say('setback',i.c,i.left)}
+   else if(i.left===1||u<HF.setback+HF.early){say(i.left===1?'healed':'early',i.c);delete x.inj}
+   else i.left--;
+   return}
+  const k=gameMark(p,q),f=x.form;
+  if(k!=null){x.m=[...(x.m||[]),k].slice(-5);x.run=k&&Math.sign(x.run||0)===k?x.run+k:k}
+  if(f){const s=COND[f.c].s,end=why=>{say(why,f.c);delete x.form;x.run=0};
+   if(k==null){if(++f.sat>=HF.sit)end('rested')}
+   else{f.sat=0;f.wk++;if(k===-s)f.str++;
+    if(f.str>=HF.clear)end('broke');
+    else if(f.wk>=HF.long&&r()<HF.perm){const d=s*(HF.dr[0]+Math.floor(r()*(HF.dr[1]-HF.dr[0]+1))),was=x.dr||0;x.dr=clamp(was+d,-HF.cap,HF.cap);say('perm',f.c,x.dr-was);delete x.form;x.run=0}}}
+  else if(k&&Math.abs(x.run)>=HF.start){const c=k>0?'On a Roll':slumpFor(p.pos);x.form={c,wk:0,str:0,sat:0};say('start',c)}
+  if(q&&(q.n>=10||['K','KR'].includes(p.pos))&&r()<HF.hurt*Math.max(.2,1-HF.con*mod(p.ab.CON))){const c=injFor(p.pos);x.inj={c,left:COND[c].wk};say('hurt',c,COND[c].wk)}
+  if(Object.keys(x).length)S.cx[p.id]=x}));
+ S.news=ev;S.teams.forEach((_,t)=>reseat(t))}
+/* what happened to a player this week, and where he stands now */
+function evText(e){const p=S.teams[e.t].ros.find(x=>x.id===e.id);if(!p)return'';const up=COND[e.c].s>0,c=tagTxt(e.c);
+ return`<b>${esc(p.n)}</b> (${p.pos}) `+({hurt:()=>`picked up a ${c}. It usually takes ${wksTxt(e.n)}.`,setback:()=>`had a setback. His ${c} now needs ${wksTxt(e.n)} more.`,early:()=>`is back early from his ${c}.`,healed:()=>`is over his ${c}.`,
+  start:()=>`is ${c} after three ${up?'good':'bad'} games in a row.`,broke:()=>up?'cooled off after two bad games.':'played his way out of his slump.',rested:()=>`is no longer ${c} after three weeks on the bench.`,
+  perm:()=>up?`has found a ${tagTxt('New Gear')}. His rating is up ${e.n} for the rest of the season.`:`has ${tagTxt('Lost a Step')}. His rating is down ${-e.n} for the rest of the season.`}[e.k])()}
+function nowText(x){const o=[];if(x.inj)o.push(`Due back in ${wksTxt(x.inj.left)}, give or take.`);
+ if(x.form){const f=x.form,up=COND[f.c].s>0;o.push(`${f.str?`One more ${up?'bad':'good'} game ends it.`:`Two ${up?'bad':'good'} games end it.`}${f.wk>=HF.long-1?up?' It has lasted long enough that it could stick.':' It has gone on long enough that he could lose a step for good.':''}`)}return o.join(' ')}
+const formDots=x=>x.m&&x.m.length?`<span class="fdots" role="img" aria-label="Last games: ${x.m.map(k=>k>0?'good':k<0?'bad':'even').join(', ')}">${x.m.map(k=>`<i class="${k>0?'g':k<0?'b':''}"></i>`).join('')}</span>`:'';
+const condPills=p=>p.cond.length?tagPills({...p,tags:[]}):permPill(seaX(p).dr);
+function healthCard(){const T=S.teams[S.you],mine=T.ros.filter(p=>p.cond.length),news=(S.news||[]).filter(e=>e.t===S.you),far=(S.news||[]).filter(e=>e.t!==S.you&&e.k==='perm');
+ return`<div class="card"><h3>Health and form</h3>${news.length?`<ul class="plain">${news.map(e=>`<li>${evText(e)}</li>`).join('')}</ul>`:''}
+ ${mine.length?`<h4>Playing with a condition</h4><ul class="plain">${mine.map(p=>`<li>${p.pos} ${esc(p.n)} ${condPills(p)} ${formDots(seaX(p))}<div class="mini">${nowText(seaX(p))}</div></li>`).join('')}</ul>${LV?'':'<p class="mini">They still play unless you change it. Set who starts in Lineup and plan.</p>'}`:`<p class="mini">Nobody on your team is hurt, slumping or on a hot streak.</p>`}
+ ${far.length?`<h4>Around the league</h4><ul class="plain mini">${far.map(e=>`<li>${esc(S.teams[e.t].city)}: ${evText(e)}</li>`).join('')}</ul>`:''}</div>`}
 /* standings */
 const rankOf=sc=>sc.map(x=>1+sc.filter(y=>y>x).length);
 const ptsOf=sc=>rankOf(sc).map((r,i,a)=>{const n=a.filter(x=>x===r).length;return[3,1,0].slice(r-1,r-1+n).reduce((x,y)=>x+y,0)/n});
@@ -1436,18 +1511,18 @@ function weekGames(w){if(w<=WEEKS)return S.sched[w-1].map(t=>({t:[...t],h:t[0]})
 const weekName=w=>w<=WEEKS?'Week '+w:w===16?'Round one':'The Tri-Bowl',myIdx=()=>weekGames(S.week).findIndex(x=>x.t.includes(S.you));
 const gseed=(w,i)=>(S.seed*31+w*7919+i*104729)|0;
 /* read the finished game in g into a result, and its tracker into the season stats */
-function grab(t,h,w){const r={t,h,s:g.score.map(Math.floor),pl:rankOf(g.score),pts:ptsOf(g.score),pa:[0,1,2].map(i=>g.stats.reduce((a,s)=>a+s.ptsVs[i],0)),ot:g.ot},B=w<=WEEKS?S.st:S.pst;
- g.teams.forEach(T=>T.ros.forEach(p=>{const q=g.imp[p.id],y=g.yd[p.id];if(!q)return;const s=B[p.id]||(B[p.id]={g:0,n:0,v:0});s.g++;s.n+=q.n;s.v+=q.v;for(const o of[q.b,y||{}])for(const k in o)s[k]=(s[k]||0)+o[k]}));
+function grab(t,h,w,played){const r={t,h,s:g.score.map(Math.floor),pl:rankOf(g.score),pts:ptsOf(g.score),pa:[0,1,2].map(i=>g.stats.reduce((a,s)=>a+s.ptsVs[i],0)),ot:g.ot},B=w<=WEEKS?S.st:S.pst;
+ g.teams.forEach(T=>T.ros.forEach(p=>{const q=g.imp[p.id],y=g.yd[p.id];if(!q)return;if(played)played[p.id]={v:q.v,n:q.n};const s=B[p.id]||(B[p.id]={g:0,n:0,v:0});s.g++;s.n+=q.n;s.v+=q.v;for(const o of[q.b,y||{}])for(const k in o)s[k]=(s[k]||0)+o[k]}));
  return r}
-function simLeagueGame(gm,w,i){SIM={season:true,you:-1,seed:gseed(w,i),week:0,live:false};cfg={...SIMCFG};
+function simLeagueGame(gm,w,i,played){SIM={season:true,you:-1,seed:gseed(w,i),week:0,live:false};cfg={...SIMCFG};
  const T=gm.t.map((t,k)=>{const x=S.teams[t];x.ros.forEach(p=>{p.team=k;p.st=100});return teamCopy(x)});seedRng(gseed(w,i));
  newGameCore(0,[],T,gm.t.map(t=>clonePlan(S.teams[t].cpu)),gm.h==null?null:gm.t.indexOf(gm.h));let n=0;while(g.phase==='snap'&&n++<6000)resolve();
- const r=grab(gm.t,gm.h,w);gm.t.forEach(t=>S.teams[t].ros.forEach(p=>p.st=100));return r}
+ const r=grab(gm.t,gm.h,w,played);gm.t.forEach(t=>S.teams[t].ros.forEach(p=>p.st=100));return r}
 /* your game is over (or you have none): record it, sim the rest of the league, move the calendar on and save */
 function finishWeek(){const w=S.week;if(w>17||(SIM.week!==w))return;const my=myIdx();if(my>=0&&(!g||g.phase!=='over'))return;
- const keep={g,cfg,SIM,RNG,QUIET};QUIET=true;const res=weekGames(w).map((gm,i)=>i===my?grab(SIM.ids,gm.h,w):null);
- weekGames(w).forEach((gm,i)=>{if(i!==my)res[i]=simLeagueGame(gm,w,i)});({g,cfg,SIM,RNG,QUIET}=keep);
- S.results.push(res);S.week++;LV=null;saveLV();if(my>=0)LASTG=w;
+ const keep={g,cfg,SIM,RNG,QUIET};QUIET=true;const played={},res=weekGames(w).map((gm,i)=>i===my?grab(SIM.ids,gm.h,w,played):null);
+ weekGames(w).forEach((gm,i)=>{if(i!==my)res[i]=simLeagueGame(gm,w,i,played)});({g,cfg,SIM,RNG,QUIET}=keep);
+ S.results.push(res);if(w<17)evolve(w,played);S.week++;LV=null;saveLV();if(my>=0)LASTG=w;
  if(w===WEEKS)S.seeds=standings().slice(0,6).map(q=>q.t);
  if(w===16){const win=res.map(r=>r.t[r.pl.indexOf(1)]),run=S.seeds.find(t=>res.some(r=>r.pl[r.t.indexOf(t)]===2));S.fin=[...win,run].sort((a,b)=>S.seeds.indexOf(a)-S.seeds.indexOf(b))}
  saveS()}
@@ -1499,10 +1574,10 @@ function weekHTML(){const R=standings(),me=R.find(q=>q.t===S.you),w=S.week,my=my
  if(w>17){const r=S.results[16][0],c=r.t[r.pl.indexOf(1)],T=S.teams[c];left=`<div class="champ" style="background:${T.c}"><span>Tri-Bowl champions</span><b>${esc(T.city)} ${esc(T.nick)}</b><span>${c===S.you?'That’s you. What a season.':`You finished ${ord3(R.indexOf(me)+1)} of 12 in the regular season${S.fin.includes(S.you)?` and ${ord3(r.pl[r.t.indexOf(S.you)])} in the Tri-Bowl`:S.seeds.includes(S.you)?' and went out in round one':''}.`}</span></div>`}
  else if(my<0)left=`<div class="card"><h2>${weekName(w)}</h2><p>${w===16||!S.seeds.includes(S.you)?'You missed the playoffs this time':'Your season ended in round one'}. Sim ahead to see who wins it all.</p></div>`;
  else{const gm=weekGames(w)[my];left=`<div class="card"><h2>${weekName(w)}${w<=WEEKS?` of ${WEEKS}`:''}</h2>${SIM.ids.map(t=>{const T=S.teams[t],q=R.find(x=>x.t===t),o=ovr(T),top=T.ros.filter(p=>S.st[p.id]).sort((a,b)=>S.st[b.id].v-S.st[a.id].v)[0];
-  return`<div class="mrow"><div class="bandhd" style="background:${T.c}"><b>${esc(T.city)} ${esc(T.nick)}</b><span>${t===S.you?'You':''}${gm.h===t?`${t===S.you?', ':''}Host`:''}</span></div><div class="mini">${S.seeds?'#'+(S.seeds.indexOf(t)+1)+' seed. ':''}${q.g?`${ord3(R.indexOf(q)+1)} place, ${recTxt(q)}. `:''}Offense ${o.o}, defense ${o.d}.${top?` Top player: ${esc(top.n)}, ${top.pos}, impact ${vTxt(S.st[top.id].v)}.`:''}</div></div>`}).join('')}
+  return`<div class="mrow"><div class="bandhd" style="background:${T.c}"><b>${esc(T.city)} ${esc(T.nick)}</b><span>${t===S.you?'You':''}${gm.h===t?`${t===S.you?', ':''}Host`:''}</span></div><div class="mini">${S.seeds?'#'+(S.seeds.indexOf(t)+1)+' seed. ':''}${q.g?`${ord3(R.indexOf(q)+1)} place, ${recTxt(q)}. `:''}Offense ${o.o}, defense ${o.d}.${top?` Top player: ${esc(top.n)}, ${top.pos}, impact ${vTxt(S.st[top.id].v)}.`:''}</div>${t!==S.you&&T.ros.some(p=>p.cond.length)?`<div class="mini opc">${T.ros.filter(p=>p.cond.length).map(p=>`<span>${p.pos} ${esc(p.n)} ${condPills(p)}</span>`).join('')}</div>`:''}</div>`}).join('')}
   ${LV?`<p><b>You have a game in progress.</b> It picks up right where you left it. Your lineup and plan are locked until it ends.</p>`:`<h3 style="margin-top:14px">How do you want to play it?</h3>${modePick()}`}</div>`}
  const last=w>1&&w<=16?`<div class="card"><h3>${weekName(w-1)} results</h3><div class="gboxes">${gamesOf(w-1)}</div>${LASTG===w-1?'<button class="morebtn" data-s="report">See your game report</button>':''}</div>`:w===17||w>17?'':'';
- return`<div class="g2"><div class="stack2">${left}${last}</div><div class="stack2">${S.seeds?bracketHTML():`<div class="card"><h3>Standings</h3>${standTable(false)}<p class="mini">Top six make the playoffs.</p></div>`}</div></div>`}
+ return`<div class="g2"><div class="stack2">${left}${w<=17&&my>=0?healthCard():''}${last}</div><div class="stack2">${S.seeds?bracketHTML():`<div class="card"><h3>Standings</h3>${standTable(false)}<p class="mini">Top six make the playoffs.</p></div>`}</div></div>`}
 const ord3=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 /* season stats: each category is its columns (the last is the headline number, shown first) and what it sorts by */
 const num=x=>x||0,STATC={
@@ -1524,7 +1599,7 @@ function teamHTML(){const t=HUB.team,T=S.teams[t],o=ovr(T),R=standings(),q=R.fin
  return`<div class="row" style="margin-bottom:12px"><label>Team <select data-k="steam2">${R.map(x=>x.t).map(i=>`<option value="${i}"${i===t?' selected':''}>${esc(S.teams[i].city)} ${esc(S.teams[i].nick)}</option>`).join('')}</select></label><button class="morebtn" data-s="teams" data-v="season:${t}">Edit this team</button></div>
  <div class="card"><div class="bandhd" style="background:${T.c}"><h3 style="margin:0">${esc(T.city)} ${esc(T.nick)}</h3><span>${ord3(R.indexOf(q)+1)} place, ${recTxt(q)}</span></div><p>Offense ${o.o}, defense ${o.d}.${t===S.you?'':` Style: ${esc(T.cpu.style)}.`}</p>
  ${gs.length?`<h3>Results</h3><ul class="plain mini">${gs.map(({r,w})=>{const i=r.t.indexOf(t);return`<li><b>${weekName(w)}:</b> ${ord3(r.pl[i])}, ${r.s[i]} points vs ${r.t.filter(x=>x!==t).map(x=>esc(S.teams[x].city)+' '+r.s[r.t.indexOf(x)]).join(' and ')}</li>`}).join('')}</ul>`:''}</div>
- <div class="card" style="margin-top:16px"><h3>Roster</h3><div class="scroll"><table class="wide st"><thead><tr><th>Player</th><th>Rating</th><th>Impact</th><th>Games</th><th>Role</th></tr></thead><tbody>${T.ros.map(p=>{const s=S.st[p.id];return`<tr><td class="wrapc">#${p.num} ${esc(p.n)} <span class="mini">${p.pos}</span> ${tagPills(p)}</td><td class="num">${p.rat}</td><td class="num ${s?vCls(s.v):''}">${s?vTxt(s.v):'–'}</td><td>${s?s.g:0}</td><td class="mini">${[start.has(p.id)||['K','KR'].includes(p.pos)?'Starter':'Backup',sp.has(p.id)?'Spoiler':''].filter(Boolean).join(', ')}</td></tr>`}).join('')}</tbody></table></div></div>`}
+ <div class="card" style="margin-top:16px"><h3>Roster</h3><div class="scroll"><table class="wide st"><thead><tr><th>Player</th><th>Rating</th><th>Form</th><th>Impact</th><th>Games</th><th>Role</th></tr></thead><tbody>${T.ros.map(p=>{const s=S.st[p.id];return`<tr><td class="wrapc">#${p.num} ${esc(p.n)} <span class="mini">${p.pos}</span> ${tagPills(p)}</td><td class="num">${p.rat}</td><td>${formDots(seaX(p))||'–'}</td><td class="num ${s?vCls(s.v):''}">${s?vTxt(s.v):'–'}</td><td>${s?s.g:0}</td><td class="mini">${[start.has(p.id)||['K','KR'].includes(p.pos)?'Starter':'Backup',sp.has(p.id)?'Spoiler':''].filter(Boolean).join(', ')}</td></tr>`}).join('')}</tbody></table></div></div>`}
 const HTABS={week:'This week',stand:'Standings',stats:'Stats',sched:'Schedule',team:'Teams'};
 function renderHub(){const Y=S.teams[S.you];
  $('simHub').innerHTML=`<p class="sub">${esc(Y.city)} ${esc(Y.nick)}</p>${SAVEOK?'':'<p class="warn">This browser isn’t letting the game save, so this season will be lost when you close the page.</p>'}
@@ -1549,7 +1624,7 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  if(!SIM||!SIM.season)return false;
  const hub=()=>{renderHub();return true};
  if(a==='steam'){NL.you=+v;renderPick();return true}
- if(a==='begin'){S=NL;S.teams=LG.teams.map((_,i)=>fresh(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
+ if(a==='begin'){S=NL;S.cx=startCx(true);evenHot();S.teams=LG.teams.map((_,i)=>seaTeam(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
  if(a==='reset'&&arm!=='reset'){ARM='reset';return hub()}
  if(a==='anew'||a==='reset'){S=null;LV=null;saveLV();put(SKEY,null);NL=null;openSeason();return true}
  if(a==='htab'){HUB.tab=v;return hub()}
@@ -1565,6 +1640,52 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  return false}
 function renderPick(){$('simHub').innerHTML=pickHTML();renderFoot()}
 function renderMenu(){const q=S&&S.teams[S.you];$('mSeason').innerHTML=S?`<b>Continue your season</b><span>${esc(q.city)} ${esc(q.nick)}. ${S.week>17?'Season complete':weekName(S.week)+(S.week<=WEEKS?` of ${WEEKS}`:'')}${LV?', game in progress':''}.</span>`:`<b>Play a season</b><span>Pick one of 12 teams. Play or sim a game a week for 15 weeks, and finish in the top six to chase the Tri-Bowl.</span>`}
+
+/* ===== Player guide and tag descriptions =====
+   Everything here is built from TAG, TAGS, COND and HF, so a new tag or a changed number shows up on its own. */
+const PERM={'Lost a Step':[-1,'A slump that lasted too long. His rating drops'],'New Gear':[1,'A hot streak that lasted long enough to stick. His rating rises']};
+const descOf=t=>PERM[t]?`${PERM[t][1]} ${HF.dr[0]} to ${HF.dr[1]} points for the rest of the season.`:TAG[t].d;
+const ALLPOS=[...new Set(ROSTER)],whoHas=t=>{const c=COND[t];
+ if(PERM[t]||t==='On a Roll')return'Any position';
+ const ps=c?ALLPOS.filter(p=>c.wk?injFor(p)===t:slumpFor(p)===t):ALLPOS.filter(p=>TAGS[p].includes(t));
+ return ps.length===1?ps[0]+' only':ps.length>6?'Everyone but '+ALLPOS.filter(p=>!ps.includes(p)).join(', '):ps.join(', ')};
+const ANYPOS=['Clutch','Kingmaker'],kindOf=t=>PERM[t]?'Lasting change':COND[t]?COND[t].wk?`Injury, usually ${COND[t].wk} weeks`:COND[t].s>0?'Hot streak':'Slump':TAG[t].sit?'Situational tag':'Tag';
+const chipCls=t=>PERM[t]?PERM[t][0]>0?'good':'bad':COND[t]?COND[t].s>0?'good':'bad':TAG[t].sit?'spec':'';
+function guideHTML(){const row=(t,n)=>`<div><dt><span class="chip ${chipCls(t)}">${esc(t)}</span><span class="mini">${n}</span></dt><dd>${esc(descOf(t))}</dd></div>`,list=(L,f=whoHas)=>`<dl class="gl">${L.map(t=>row(t,f(t))).join('')}</dl>`;
+ const pct=x=>Math.round(x*100)+'%',inj=Object.keys(COND).filter(t=>COND[t].wk),form=Object.keys(COND).filter(t=>COND[t].s),seen=new Set(ANYPOS);
+ const groups=[['Quarterback',['QB']],['Running back',['RB']],['Receivers',['WR','TE']],['Offensive line',['OL']],['Defense',['DL','LB','CB','S']],['Kicking and returns',['K','KR']]].map(([h,ps])=>[h,[...new Set(ps.flatMap(p=>TAGS[p]))].filter(t=>!seen.has(t)&&seen.add(t))]);
+ const secs={basics:'Basics',inj:'Injuries',form:'Form',perm:'Lasting changes',tags:'Tags'};
+ return`<div class="gh"><h2 id="guideT">Player guide</h2><button class="go dark" data-gclose>Close</button></div><div class="gb">
+ <nav aria-label="Sections">${Object.entries(secs).map(([k,l])=>`<button class="tab" data-gjump="g-${k}">${l}</button>`).join('')}</nav>
+ <section class="card"><h3 id="g-basics" tabindex="-1">Basics</h3><dl class="gl"><div><dt><b>Advantage</b></dt><dd>Roll two dice and keep the better one.</dd></div><div><dt><b>Disadvantage</b></dt><dd>Roll two dice and keep the worse one. If a player has both, they cancel out and he rolls one.</dd></div><div><dt><b>Rating</b></dt><dd>How good he is at his position. Every 5 points is worth 1 more on his rolls.</dd></div></dl><p class="mini">Tap or hover over any tag in the game to see what it does.</p></section>
+ <section class="card"><h3 id="g-inj" tabindex="-1">Injuries</h3><p>A player has one at a time. In a season, each week brings a ${pct(HF.early)} chance he’s back early and a ${pct(HF.setback)} chance of a setback that adds a week. He can still play while hurt.</p>${list(inj,t=>`${COND[t].wk} weeks. ${whoHas(t)}`)}</section>
+ <section class="card"><h3 id="g-form" tabindex="-1">Form</h3><p>In a season, ${NUMW[HF.start]} good or bad games in a row start one of these. ${cap1(NUMW[HF.clear])} games the other way end it, and so do ${NUMW[HF.sit]} weeks on the bench.</p>${list(form)}</section>
+ <section class="card"><h3 id="g-perm" tabindex="-1">Lasting changes</h3><p>Once a streak reaches ${NUMW[HF.long]} games, each week has a ${pct(HF.perm)} chance of making it stick. The streak ends and his rating moves instead.</p>${list(Object.keys(PERM))}</section>
+ <section class="card"><h3 id="g-tags" tabindex="-1">Tags</h3><p>What kind of player he is. He can have up to ${NUMW[MAXTAGS]}, and they don’t change on their own. <span class="chip spec">Yellow</span> tags only pay off in certain situations.</p><h4>Any position</h4>${list(ANYPOS,()=>'')}${groups.map(([h,L])=>`<h4>${h}</h4>${list(L)}`).join('')}</section></div>`}
+const NUMW=['zero','one','two','three','four','five','six','seven','eight'],cap1=x=>x[0].toUpperCase()+x.slice(1);
+/* the guide opens over whatever you were doing, and a game you are watching waits for you */
+let GUIDE=null,HELD=false;
+function guideOpen(at){tipHide();if(!GUIDE){GUIDE=document.createElement('dialog');GUIDE.className='guide';GUIDE.setAttribute('aria-labelledby','guideT');document.body.append(GUIDE);
+  GUIDE.addEventListener('click',e=>{const j=e.target.closest('[data-gjump]');if(j)guideJump(j.dataset.gjump);else if(e.target===GUIDE||e.target.closest('[data-gclose]'))GUIDE.close()});
+  GUIDE.addEventListener('close',()=>{document.documentElement.style.overflow='';if(HELD){HELD=false;if(SIM&&SIM.view==='viewer'&&!$('sim').hidden)vLoop()}})}
+ GUIDE.innerHTML=guideHTML();
+ if(SIM&&SIM.view==='viewer'&&!$('sim').hidden){HELD=true;clearTimeout(SIMV.timer);clearTimeout(SIMV.ptimer)}
+ if(!GUIDE.open)GUIDE.showModal();document.documentElement.style.overflow='hidden';GUIDE.scrollTop=0;if(at)guideJump(at)}
+function guideJump(id){const h=$(id);h.scrollIntoView({block:'start'});h.focus({preventScroll:true})}
+let TIP=null,TIPT=0;
+function tipHide(){clearTimeout(TIPT);if(TIP){TIP.remove();TIP=null}}
+function tipShow(c){clearTimeout(TIPT);if(TIP&&TIP.of===c)return;tipHide();if(!c.isConnected)return;const t=c.dataset.tip,el=document.createElement('div');el.className='tip';el.setAttribute('role','status');el.of=c;
+ el.innerHTML=`<b>${esc(t)}</b><small>${kindOf(t)}</small>${esc(descOf(t))}<br><button type="button" data-guide="g-${PERM[t]?'perm':COND[t]?COND[t].wk?'inj':'form':'tags'}">Open the player guide</button>`;
+ document.body.append(el);TIP=el;const r=c.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,up=r.bottom+h+10>innerHeight;
+ el.style.left=clamp(r.left+r.width/2-w/2,8,Math.max(8,innerWidth-w-8))+'px';el.style.top=Math.max(8,up?r.top-h-6:r.bottom+6)+'px'}
+const tipLater=()=>{clearTimeout(TIPT);TIPT=setTimeout(tipHide,200)};
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const c=e.target.closest('[data-tip]');if(c)tipShow(c);else if(TIP)TIP.contains(e.target)?clearTimeout(TIPT):tipLater()});
+document.addEventListener('pointerdown',e=>{if(TIP&&!TIP.contains(e.target))tipHide()},true);
+/* on a touch screen, tapping a tag explains it instead of pressing the button or row it sits on */
+document.addEventListener('click',e=>{const q=e.target.closest('[data-guide]');if(q){e.stopPropagation();return guideOpen(q.dataset.guide)}
+ const c=e.target.closest('[data-tip]');if(c&&e.pointerType&&e.pointerType!=='mouse'&&!c.closest('.pchip')){e.preventDefault();e.stopPropagation();tipShow(c)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
+document.addEventListener('scroll',tipHide,true);addEventListener('resize',tipHide);
 
 /* ===== Team pickers and editors ===== */
 function teamSel(k,cur,lbl){return`<select data-k="${k}" aria-label="${lbl}">${teamOpts(cur)}</select>`}
@@ -1596,13 +1717,14 @@ function teamEdHTML(){const T=edT();
  <div class="fl"><span>Color</span><div class="sws">${COLS.map(c=>`<button class="sw" data-s="edcol" data-v="${c}" style="background:${c}" aria-pressed="${T.c===c}" aria-label="Color ${c}"></button>`).join('')}<input type="color" data-k="ed.c" value="${T.c}" aria-label="Any other color"></div><span class="mini" id="edn-c">${colNote()}</span></div>
  <label class="fl">Coaching style<select data-k="ed.style">${STYLES.map(x=>`<option${x.name===T.cpu.style?' selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="mini" id="edn-style">${styleTxt(T.cpu)}</span></label></div>
  <div class="card"><h3>Players</h3><p class="mini">Choose a player to edit him.</p><div class="scroll"><table class="wide st"><thead><tr><th>Player</th><th>Pos</th><th>Rating</th></tr></thead><tbody>${T.ros.map(p=>`<tr><td class="wrapc"><button class="tlk" data-s="edplayer" data-v="${p.id}">#${p.num} ${esc(p.n)}</button> ${tagPills(p)}</td><td>${p.pos}</td><td class="num">${p.rat}</td></tr>`).join('')}</tbody></table></div></div></div>`}
-function playerEdHTML(){const p=edP(),tags=[...new Set([...TAGS[p.pos],'Clutch','Kingmaker',...p.tags])],conds=['In a Funk',...(p.pos==='QB'?['Rattled']:[]),'Nagging Hamstring'];
+function playerEdHTML(){const p=edP(),tags=[...new Set([...TAGS[p.pos],'Clutch','Kingmaker',...p.tags])],live=S&&S.week<=17,sx=live&&S.cx[p.id]||{},sc=condOf(sx),conds=[...new Set(['In a Funk',slumpFor(p.pos),'On a Roll',injFor(p.pos),...p.cond,...sc])];
  const pick=(a,t,on,off)=>`<button class="pick" data-s="${a}" data-v="${esc(t)}" aria-pressed="${on}" ${off?'disabled':''}><b>${esc(t)}</b><span class="mini">${esc(TAG[t].d)}</span></button>`;
  return`<div id="edHead">${edHead()}</div><div class="g2"><div class="card"><h3>Player</h3><div class="f2">${fld('name','Name',p.n,'maxlength="24"')}${fld('num','Number',p.num,'type="number" min="0" max="99" inputmode="numeric"')}</div>
  <label class="fl"><span>Rating: <output id="edo-rat">${p.rat}</output></span><input type="range" min="35" max="97" value="${p.rat}" data-k="ed.rat"><span class="mini">How good he is at his position. Every 5 points is worth +1 on his rolls.</span></label>
  <h3 style="margin-top:16px">Abilities</h3><p class="mini">3 to 20, and 10 is average. The bonus is added to rolls that use that ability.</p><div class="abs">${AB.map(k=>`<label>${ABN[k]}<input class="inp" type="number" min="3" max="20" inputmode="numeric" value="${p.ab[k]}" data-k="ed.ab.${k}"><span class="mini" id="edn-ab.${k}">${abNote(p,k)}</span></label>`).join('')}</div></div>
  <div class="card"><h3>Tags: ${p.tags.length} of ${MAXTAGS}</h3><div class="picks">${tags.map(t=>pick('edtag',t,p.tags.includes(t),!p.tags.includes(t)&&p.tags.length>=MAXTAGS)).join('')}</div>
- <h3 style="margin-top:16px">Condition</h3><p class="mini">${p.cond.length?'This stays until you clear it.':'He’s healthy.'}</p><div class="picks">${conds.map(t=>pick('edcond',t,p.cond.includes(t))).join('')}</div></div></div>`}
+ <h3 style="margin-top:16px">Condition</h3><p class="mini">Used in single games, where it stays until you clear it, and as his starting point in a new season.</p><div class="picks">${conds.map(t=>pick('edcond',t,p.cond.includes(t))).join('')}</div>
+ ${live?`<h3 style="margin-top:16px">This season</h3><p class="mini">${sc.length||sx.dr?[nowText(sx),sx.dr?`His season rating is ${clamp(p.rat+sx.dr,35,97)}, ${Math.abs(sx.dr)} ${sx.dr<0?'below':'above'} the one on this page.`:''].filter(Boolean).join(' '):'Healthy and steady. Injuries and form change each week on their own, and you can set them here.'}</p><div class="picks">${conds.map(t=>pick('edsc',t,sc.includes(t))).join('')}${sx.dr?`<button class="pick" data-s="edsc" data-v="perm" aria-pressed="true"><b>${permName(sx.dr)} ${sgn(sx.dr)}</b><span class="mini">Tap to give him his rating back.</span></button>`:''}</div>`:''}</div></div>`}
 const abNote=(p,k)=>k==='LCK'?(critAt(p)<20?`Crits on ${critAt(p)} to 20`:p.ab.LCK<=7?'Must confirm crits':'Crits on 20'):`${sgn(mod(p.ab[k]))} bonus`;
 function renderTeams(){const live=S&&S.week<=17;
  $('simHub').innerHTML=(SAVEOK?'':'<p class="warn">This browser isn’t letting the game save, so your edits will be lost when you close the page.</p>')+(ED.t==null?`<p class="sub">These 12 teams play in every mode. Choose one to edit it or its players.${live?' Your season uses them too: edits count from its next game.':''}</p><div class="tgrid">${byStrength().map(i=>teamCard(i,'edteam')).join('')}</div>`:ED.p==null?teamEdHTML():playerEdHTML());renderFoot()}
@@ -1623,7 +1745,8 @@ function teamsAct(a,v){const arm=ED.arm,top=()=>{renderTeams();window.scrollTo(0
   else{const R=edT().ros,b=clone(baseP()),o=R.find(p=>p.id!==b.id&&p.num===b.num);if(o)b.num=edP().num;R[R.findIndex(p=>p.id===b.id)]=b;syncLG([ED.t])}
   renderTeams();return true}
  if(a==='edcol')edT().c=v;
- else{const p=edP(),L=a==='edtag'?p.tags:p.cond,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(a==='edcond'||L.length<MAXTAGS)L.push(v)}
+ else if(a==='edsc'){const x=S.cx[ED.p]||(S.cx[ED.p]={}),k=v==='perm'?'dr':COND[v].wk?'inj':'form',on=v==='perm'||(x[k]&&x[k].c===v);if(on)delete x[k];else x[k]=k==='inj'?{c:v,left:COND[v].wk}:{c:v,wk:0,str:0,sat:0};if(k==='form')x.run=0;if(v==='perm')S.news=(S.news||[]).filter(e=>!(e.id===ED.p&&e.k==='perm'))}
+ else{const p=edP(),L=a==='edtag'?p.tags:p.cond,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(a==='edcond'){const j=L.findIndex(c=>!COND[c].wk===!COND[v].wk);if(j>=0)L.splice(j,1);L.push(v)}else if(L.length<MAXTAGS)L.push(v)}
  syncLG([ED.t]);renderTeams();const q=[...document.querySelectorAll(`[data-s=${a}]`)].find(x=>x.dataset.v===v);if(q)q.focus({preventScroll:true});return true}
 /* editor fields. They update in place, so moving to the next field never loses your spot */
 function edDial(k,el,type){const T=edT(),p=ED.p!=null?edP():null,v=el.value;
