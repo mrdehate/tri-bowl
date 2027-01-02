@@ -200,6 +200,11 @@ details.wk{border-top:1px solid var(--line)}details.wk .gboxes{margin-bottom:12p
 table.st td .tlk{min-height:36px}h4{margin:12px 0 4px}.fdots{display:inline-flex;gap:3px;vertical-align:middle}.fdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.fdots i.g{background:#2f9e48}.fdots i.b{background:#e04848;border-radius:2px}
 .opc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}.plain .chip,.opc .chip{display:inline-block}table.st .chip{display:inline-block;white-space:nowrap;margin:1px 2px 1px 0}
 
+.prh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.prg{min-height:0;padding:0;font-size:inherit}
+.prow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.prow .chip{display:inline-block}.prb{flex:none;display:grid;justify-items:center;gap:2px}
+.prr{display:flex;align-items:center;gap:8px;margin-top:6px}.die{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;border:2px solid var(--line);font:800 20px/1 "Saira Condensed",Impact,sans-serif}.die.g{background:#2f7d3f;border-color:#2f7d3f;color:#fff}.die.b{background:#c23232;border-color:#c23232;color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
 /* game recap */
 .ut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.utile{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}button.utile:hover{border-color:var(--ink)}.utile[aria-expanded=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}button.utile:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .utile>b{font-size:17px}.utile .us{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.utile .num{font-size:44px;line-height:1;font-weight:800}.utile .lt{font:800 28px/1 "Saira Condensed",Impact,sans-serif}
@@ -318,7 +323,8 @@ table.st td .tlk{min-height:36px}h4{margin:12px 0 4px}.fdots{display:inline-flex
       <p><b>Impact.</b> The boxes beside the field show who is on for your team. The number is each player's running plus or minus from plays he helped or hurt, and the dots are his last five. Defenders don't roll, so the man who made the play or got beaten is picked by ability and stamina. Tap a player for details.</p>
       <p><b>Game grades.</b> After a game, Offense, Defense and Spoiler each get a score from 0 to 100, where 50 is a typical game. Half comes from points per drive and half from the unit's impact per play. The Spoiler is scored only on drives it helped on. Player grades compare each man with a typical game at his position in that unit, and a quiet game with no mistakes is at least a C.</p>
       <p><b>Injuries (season).</b> A Nagging Hamstring takes 3 weeks and a Sore Shoulder takes 4. Each week there's a 15% chance he's back early and a 10% chance of a setback that adds a week instead. Anyone who plays at least 10 snaps has about a 2% chance of a new injury, less with high CON. A hurt player can still play, at a disadvantage.</p>
-      <p><b>Form (season).</b> Every game is graded good, even or bad by impact, compared with what a player of his ability usually does. Three bad games in a row put him In a Funk (Rattled for a QB), and three good ones put him On a Roll. Two games the other way end it, and so do three weeks on the bench. From the sixth game on, each week has a 20% chance of making it permanent: the streak ends, but his rating moves 3 to 6 points for the rest of the season. Across a season, about as many players gain as lose. Injured players aren't graded.</p>
+      <p><b>Form (season).</b> Every game is graded good, even or bad by impact, compared with what a player of his ability usually does. Three bad games in a row put him In a Funk (Rattled for a QB), and three good ones put him On a Roll. Two games the other way end it, and so do three weeks on the bench. From the third game of a slump, each week has a 35% chance of making it permanent, and from the seventh game of a hot streak, 15%: the streak ends, but his rating moves 3 to 6 points for the rest of the season. Across a season, about as many players gain as lose. Injured players aren't graded.</p>
+      <p><b>Practice (season).</b> Between weeks you get 2 practice rolls, and can save up to 4. A 9 or better counts as a good game for that player and an 18 or better as two, but low numbers hurt him, and the risk grows with every roll you use in a week.</p>
       <p><button class="morebtn" style="padding-left:0" data-guide="g-tags">See every tag in the player guide</button></p>
       <p><b>Situational tags.</b> Some players have a tag that only pays off at certain times, such as Short-Yardage Back, Red Zone Target or Blitz Beater. Any player can have one, starter or backup.</p>
       <p><b>Resting.</b> At the start of each drive, a starter under 55% stamina sits and his backup fills in until the starter is back to 75%. The defending six and the Spoiler package rest the same way. A healthy QB rarely needs it unless he's also a Spoiler.</p>
@@ -1535,7 +1541,7 @@ function syncLG(ts){for(const t of ts){staffed(LG.teams[t]);if(S)reseat(t);
   if(SIM&&!SIM.season)SIM.ids.forEach((i,k)=>{if(i===t){SIM.teams[k]=fresh(t,k,k?null:SIM.teams[0]);SIM.cpu[k]=SIM.teams[k].cpu}})}saveLG();saveS()}
 function saveS(){if(!S)return;if(SIM&&SIM.season&&SIM.mine){S.plan=SIM.mine;S.speed=SIM.speed;S.involve=SIM.involve}const{teams,...r}=S;put(SKEY,{...r,lu:lineupOf(teams[S.you])})}
 const saveLV=()=>put(LKEY,LV);
-function loadS(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s||s.v!==1)return;S=s;if(!s.cx)s.cx=startCx();s.teams=LG.teams.map((_,i)=>seaTeam(i,i===s.you?s.lu||s.teams[i]:null));delete s.lu;HUB.team=s.you;
+function loadS(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s||s.v!==1)return;S=s;if(!s.cx)s.cx=startCx();s.teams=LG.teams.map((_,i)=>seaTeam(i,i===s.you?s.lu||s.teams[i]:null));delete s.lu;if(!s.pr)s.pr=newPr(s.week>1?PR.give:0);HUB.team=s.you;
   const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l&&l.seed===S.seed&&l.w===S.week)LV=l}catch(e){S=null}}
 /* new season */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1546,7 +1552,7 @@ function newSeason(){const seed=Math.floor(Math.random()*1e9);seedRng(seed);cons
    S.cx holds what the season has done to each player, by id, so the league's own teams never change: inj is his injury and the
    weeks left, form his slump or hot streak, m his last five game grades (1 good, 0 even, -1 bad), run the current streak of them,
    dr a permanent rating change. It moves once a week, after the games, on dice of its own, so it never alters a result. */
-const HF={early:.15,setback:.1,hurt:.02,con:.2,z:[.4,.48],start:3,clear:2,sit:3,long:6,perm:.2,dr:[3,6],cap:10,hot:2.8};
+const HF={early:.15,setback:.1,hurt:.02,con:.2,z:[.5,.35],start:3,clear:2,sit:3,long:[3,7],perm:[.35,.15],dr:[3,6],cap:10,hot:2.8};
 const condOf=x=>[x.inj&&x.inj.c,x.form&&x.form.c].filter(Boolean);
 /* a new season (cap) opens mostly healthy: one injury and one slump a team at most, plus any condition you set in the editor */
 function startCx(cap){const cx={};LG.teams.forEach((T,t)=>{const n={};for(const p of T.ros)for(const c of p.cond){const k=COND[c].wk?'inj':'form',b=LG.base[t].ros.find(q=>q.id===p.id);
@@ -1576,24 +1582,68 @@ function evolve(w,played){const r=mulberry(gseed(w,97)),ev=[];
    if(k==null){if(++f.sat>=HF.sit)end('rested')}
    else{f.sat=0;f.wk++;if(k===-s)f.str++;
     if(f.str>=HF.clear)end('broke');
-    else if(f.wk>=HF.long&&r()<HF.perm){const d=s*(HF.dr[0]+Math.floor(r()*(HF.dr[1]-HF.dr[0]+1))),was=x.dr||0;x.dr=clamp(was+d,-HF.cap,HF.cap);say('perm',f.c,x.dr-was);delete x.form;x.run=0}}}
+    else if(f.wk>=HF.long[+(s>0)]&&r()<HF.perm[+(s>0)]){const d=s*(HF.dr[0]+Math.floor(r()*(HF.dr[1]-HF.dr[0]+1))),was=x.dr||0;x.dr=clamp(was+d,-HF.cap,HF.cap);say('perm',f.c,x.dr-was);delete x.form;x.run=0}}}
   else if(k&&Math.abs(x.run)>=HF.start){const c=k>0?'On a Roll':slumpFor(p.pos);x.form={c,wk:0,str:0,sat:0};say('start',c)}
   if(q&&(q.n>=10||['K','KR'].includes(p.pos))&&r()<HF.hurt*Math.max(.2,1-HF.con*mod(p.ab.CON))){const c=injFor(p.pos);x.inj={c,left:COND[c].wk};say('hurt',c,COND[c].wk)}
   if(Object.keys(x).length)S.cx[p.id]=x}));
- S.news=ev;S.teams.forEach((_,t)=>reseat(t))}
+ S.news=ev;S.teams.forEach((_,t)=>reseat(t));nextPractice()}
+/* ---- practice ----
+   Between weeks each team gets PR.give rolls and can save up to PR.max. S.pr[t] is a team's practice week: rolls left, rolls used (n),
+   rolls by player (by) and what came of them (log). A roll is a d20: low numbers hurt him, PR.good or better is good work, PR.top or better a
+   breakthrough. Good work counts as one good game and a breakthrough as two, in the same streaks that games move, so a rating still
+   changes only when a streak sticks.
+   Every roll has its own seed and is saved at once, so reloading can't change it. */
+const PR={give:2,max:4,good:9,top:18,same:2};
+const newPr=n=>S.teams.map(()=>({left:n,n:0,by:{},log:[]}));
+/* the highest number that hurts him: one more for every roll used this week, PR.same more for each of them that was his */
+const prHurt=(t,p)=>{const P=S.pr[t];return clamp(1+P.n+PR.same*(P.by[p.id]||0)-(mod(p.ab.CON)>=2?1:0),1,19)};
+function drill(t,id){const P=S.pr[t],p=S.teams[t].ros.find(q=>q.id===id),x=S.cx[id]||{};if(!p||P.left<1||x.inj)return null;
+ const h=prHurt(t,p),d=1+Math.floor(mulberry(gseed(S.week,1000+t*50+P.n))()*20),top=d>=PR.top,f=x.form,e={id,d,h,k:'none'};
+ if(d<=h){const c=injFor(p.pos);x.inj={c,left:COND[c].wk};e.k='hurt';e.c=c}
+ else if(d>=PR.good){
+  const n=top?2:1;
+  if(f&&COND[f.c].s<0){f.str+=n;if(f.str>=HF.clear){e.k='clear';e.c=f.c;delete x.form;x.run=0}else e.k='easing'}
+  else if(f){f.wk+=n;f.str=Math.max(0,f.str-n);f.sat=0;e.k='hotter'}
+  else{x.run=Math.max(0,x.run||0)+n;if(x.run>=HF.start){x.form={c:'On a Roll',wk:0,str:0,sat:0};e.k='roll'}else e.k='step'}}
+ e.run=x.run||0;if(Object.keys(x).length)S.cx[id]=x;P.left--;P.n++;P.by[id]=(P.by[id]||0)+1;P.log.push(e);reseat(t);return e}
+const startersOf=T=>new Set([...SLOTS.map(x=>T.dep[x].s),...DSL.map(x=>T.ddep[x].s),...SSL.map(x=>T.sdep[x].s)]);
+/* who a staff would work with first: slumps, then streaks about to start or end, then its best players */
+function prRank(t){const T=S.teams[t],on=startersOf(T);return T.ros.filter(p=>!(S.cx[p.id]||{}).inj).map(p=>{const x=S.cx[p.id]||{},f=x.form,r=x.run||0;
+  return{p,v:(on.has(p.id)?3:0)+(f?COND[f.c].s<0?4:f.str?3.5:2.5:r>0?1.5*r:0)+(p.rat-50)/20+(p.pos==='QB'?1:0)}}).sort((a,b)=>b.v-a.v).map(x=>x.p)}
+/* staffs spend only the week's new rolls, and never work the same man twice */
+function staffPractice(t){const P=S.pr[t];while(P.left>0&&P.n<PR.give){const p=prRank(t).find(q=>!P.by[q.id]);if(!p)break;drill(t,p.id)}}
+function nextPractice(){S.pr.forEach(P=>{P.left=Math.min(PR.max,P.left+PR.give);P.n=0;P.by={};P.log=[]});S.teams.forEach((_,t)=>{if(t!==S.you)staffPractice(t)})}
 /* what happened to a player this week, and where he stands now */
 function evText(e){const p=S.teams[e.t].ros.find(x=>x.id===e.id);if(!p)return'';const up=COND[e.c].s>0,c=tagTxt(e.c);
  return`<b>${esc(p.n)}</b> (${p.pos}) `+({hurt:()=>`picked up a ${c}. It usually takes ${wksTxt(e.n)}.`,setback:()=>`had a setback. His ${c} now needs ${wksTxt(e.n)} more.`,early:()=>`is back early from his ${c}.`,healed:()=>`is over his ${c}.`,
   start:()=>`is ${c} after three ${up?'good':'bad'} games in a row.`,broke:()=>up?'cooled off after two bad games.':'played his way out of his slump.',rested:()=>`is no longer ${c} after three weeks on the bench.`,
   perm:()=>up?`has found a ${tagTxt('New Gear')}. His rating is up ${e.n} for the rest of the season.`:`has ${tagTxt('Lost a Step')}. His rating is down ${-e.n} for the rest of the season.`}[e.k])()}
 function nowText(x){const o=[];if(x.inj)o.push(`Due back in ${wksTxt(x.inj.left)}, give or take.`);
- if(x.form){const f=x.form,up=COND[f.c].s>0;o.push(`${f.str?`One more ${up?'bad':'good'} game ends it.`:`Two ${up?'bad':'good'} games end it.`}${f.wk>=HF.long-1?up?' It has lasted long enough that it could stick.':' It has gone on long enough that he could lose a step for good.':''}`)}return o.join(' ')}
+ if(x.form){const f=x.form,up=COND[f.c].s>0;o.push(`${f.str?`One more ${up?'bad':'good'} game ends it.`:`Two ${up?'bad':'good'} games end it.`}${f.wk>=HF.long[+up]-1?up?' It has lasted long enough that it could stick.':' It has gone on long enough that he could lose a step for good.':''}`)}return o.join(' ')}
 const formDots=x=>x.m&&x.m.length?`<span class="fdots" role="img" aria-label="Last games: ${x.m.map(k=>k>0?'good':k<0?'bad':'even').join(', ')}">${x.m.map(k=>`<i class="${k>0?'g':k<0?'b':''}"></i>`).join('')}</span>`:'';
 const condPills=p=>p.cond.length?tagPills({...p,tags:[]}):permPill(seaX(p).dr);
 function healthCard(){const T=S.teams[S.you],mine=T.ros.filter(p=>p.cond.length),news=(S.news||[]).filter(e=>e.t===S.you),far=(S.news||[]).filter(e=>e.t!==S.you&&e.k==='perm');
  return`<div class="card"><h3>Health and form</h3>${news.length?`<ul class="plain">${news.map(e=>`<li>${evText(e)}</li>`).join('')}</ul>`:''}
  ${mine.length?`<h4>Playing with a condition</h4><ul class="plain">${mine.map(p=>`<li>${p.pos} ${esc(p.n)} ${condPills(p)} ${formDots(seaX(p))}<div class="mini">${nowText(seaX(p))}</div></li>`).join('')}</ul>${LV?'':'<p class="mini">They still play unless you change it. Set who starts in Lineup and plan.</p>'}`:`<p class="mini">Nobody on your team is hurt, slumping or on a hot streak.</p>`}
  ${far.length?`<h4>Around the league</h4><ul class="plain mini">${far.map(e=>`<li>${esc(S.teams[e.t].city)}: ${evText(e)}</li>`).join('')}</ul>`:''}</div>`}
+/* the practice card on the week screen. The order is set when the week starts, so rows never move under your thumb */
+let PRL=null,PRALL=false;
+function prPlan(p){const x=S.cx[p.id]||{},f=x.form,r=Math.max(0,x.run||0),need=HF.start-r;
+ if(x.inj)return`Can’t practice for ${wksTxt(x.inj.left)}, give or take.`;
+ if(f&&COND[f.c].s<0)return HF.clear-f.str>1?'Two good games end his slump.':'One more good game ends his slump.';
+ if(f)return f.str?'Good work wipes out his bad game and helps the streak stick.':f.wk>=HF.long[1]-1?'His streak could stick any week now.':`Helps his streak last. It could stick after ${NUMW[HF.long[1]]} games.`;
+ return need===1?`One more good game puts him ${tagTxt('On a Roll')}.`:`${cap1(NUMW[need])} good games in a row would put him ${tagTxt('On a Roll')}.`}
+const prSay=(e,p)=>({hurt:()=>`Hurt in practice: ${tagTxt(e.c)}, usually ${wksTxt(COND[e.c].wk)}. Check your lineup.`,none:()=>'Nothing came of it.',clear:()=>`He’s out of his slump.`,easing:()=>'Good work. His slump is easing.',
+ hotter:()=>`${e.d>=PR.top?'Breakthrough':'Good work'}. His hot streak is stronger.`,roll:()=>`${e.d>=PR.top?'Breakthrough':'Good work'}. He’s ${tagTxt('On a Roll')}!`,step:()=>`${e.d>=PR.top?'Breakthrough, worth two good games':'Good work, worth one good game'}.`})[e.k]();
+function practiceCard(){if(LV||S.week<2||S.week>17)return'';const t=S.you,P=S.pr[t],T=S.teams[t],by=id=>T.ros.find(p=>p.id===id),key=S.seed+':'+S.week;
+ if(!PRL||PRL.k!==key){const a=[...new Set([...P.log.map(e=>e.id),...prRank(t).map(p=>p.id)])];PRL={k:key,ids:[...a,...T.ros.map(p=>p.id).filter(id=>!a.includes(id))]};PRALL=false}
+ const top=Math.max(5,new Set(P.log.map(e=>e.id)).size),ids=PRALL?PRL.ids:PRL.ids.slice(0,top),on=startersOf(T);
+ return`<div class="card" id="prac"><div class="prh"><h3>Practice</h3><b>${P.left?plu(P.left,'roll')+' left':'No rolls left'}</b></div>
+ <p class="mini">Roll a d20 for a player. ${PR.good} or better counts as a good game, and ${PR.top} or better as two. Low numbers can hurt him, and the risk grows with every roll you use this week, faster on the same man. You get ${PR.give} rolls a week and can save up to ${PR.max}. <button class="morebtn prg" data-guide="g-prac">How practice works</button></p>
+ ${ids.map(id=>{const p=by(id),x=S.cx[id]||{},h=prHurt(t,p),L=P.log.filter(e=>e.id===id);
+  return`<div class="prow"><div><b>${p.pos} ${esc(p.n)}</b> <span class="mini">${p.rat}${on.has(id)?'':', bench'}</span> ${condPills(p)} ${formDots(x)}<div class="mini">${prPlan(p)}</div>${L.map(e=>`<div class="prr"><span class="die ${e.k==='hurt'?'b':e.k==='none'?'':'g'}">${e.d}</span><span>${prSay(e,p)}</span></div>`).join('')}</div>
+  <div class="prb"><button class="go dark" data-s="drill" data-v="${id}" aria-label="Practice ${esc(p.n)}" ${x.inj||!P.left?'disabled':''}>Practice</button>${x.inj||!P.left?'':`<span class="mini">Hurt on ${h>1?'1 to '+h:'a 1'}</span>`}</div></div>`}).join('')}
+ <div class="row" style="margin-top:8px"><button class="morebtn" data-s="prall" aria-expanded="${PRALL}">${PRALL?'Show fewer players':'Show the whole team'}</button>${P.left&&P.n<PR.give?`<button class="morebtn" data-s="prstaff">Let my staff run it</button>`:''}</div><div class="sr" role="status" id="prLive"></div></div>`}
 /* standings */
 const rankOf=sc=>sc.map(x=>1+sc.filter(y=>y>x).length);
 const ptsOf=sc=>rankOf(sc).map((r,i,a)=>{const n=a.filter(x=>x===r).length;return[3,1,0].slice(r-1,r-1+n).reduce((x,y)=>x+y,0)/n});
@@ -1657,7 +1707,7 @@ function replaySim(){let i=0,j=0,k=0;const dr=[],nt=[];
   else if(g.phase==='adjust'&&j<LV.p.length){g.plans[0]=clonePlan(LV.p[j++]);goOn()}
   else if(g.phase==='snap'&&k<LV.n){k++;const e=vStep(true);dr.push(...e.drives);nt.push(...e.notes)}else break}
  return[dr,nt]}
-function simToPlayoffs(){const m=S.mode;S.mode='quick';while(S.week<=WEEKS){buildWeek();playWeek(true)}S.mode=m;saveS()}
+function simToPlayoffs(){const m=S.mode;S.mode='quick';while(S.week<=WEEKS){if(!LV)staffPractice(S.you);buildWeek();playWeek(true)}S.mode=m;saveS()}
 /* ---- screens ---- */
 function openSeason(){if(SIM&&!SIM.season){SIM.live=false;EXH=SIM}ARM='';
  if(!S){NL=NL||newSeason();SIM={season:true,view:'pick'};return simShow('pick')}
@@ -1686,7 +1736,7 @@ function weekHTML(){const R=standings(),me=R.find(q=>q.t===S.you),w=S.week,my=my
  else{const gm=weekGames(w)[my];left=`<div class="card"><h2>${weekName(w)}${w<=WEEKS?` of ${WEEKS}`:''}</h2>${LV?`<p><b>You have a game in progress</b>, in ${MODEN[LV.m]}. Resume right where you left it, or sim the rest and take the result.</p>`:modePick()}${SIM.ids.map(t=>{const T=S.teams[t],q=R.find(x=>x.t===t),o=ovr(T),top=T.ros.filter(p=>S.st[p.id]).sort((a,b)=>S.st[b.id].v-S.st[a.id].v)[0];
   return`<div class="mrow"><div class="bandhd" style="background:${T.c}"><b>${esc(T.city)} ${esc(T.nick)}</b><span>${t===S.you?'You':''}${gm.h===t?`${t===S.you?', ':''}Host`:''}</span></div><div class="mini">${S.seeds?'#'+(S.seeds.indexOf(t)+1)+' seed. ':''}${q.g?`${ord3(R.indexOf(q)+1)} place, ${recTxt(q)}. `:''}Offense ${o.o}, defense ${o.d}.${top?` Top player: ${esc(top.n)}, ${top.pos}, impact ${vTxt(S.st[top.id].v)}.`:''}</div>${t!==S.you&&T.ros.some(p=>p.cond.length)?`<div class="mini opc">${T.ros.filter(p=>p.cond.length).map(p=>`<span>${p.pos} ${esc(p.n)} ${condPills(p)}</span>`).join('')}</div>`:''}</div>`}).join('')}</div>`}
  const last=w>1&&w<=16?`<div class="card"><h3>${weekName(w-1)} results</h3><div class="gboxes">${gamesOf(w-1)}</div></div>`:w===17||w>17?'':'';
- return`<div class="g2"><div class="stack2">${left}${hubRecap()}${w<=17&&my>=0?healthCard():''}${last}</div><div class="stack2">${S.seeds?bracketHTML():`<div class="card"><h3>Standings</h3>${standTable(false)}<p class="mini">Top six make the playoffs.</p></div>`}</div></div>`}
+ return`<div class="g2"><div class="stack2">${left}${hubRecap()}${w<=17&&my>=0?practiceCard()+healthCard():''}${last}</div><div class="stack2">${S.seeds?bracketHTML():`<div class="card"><h3>Standings</h3>${standTable(false)}<p class="mini">Top six make the playoffs.</p></div>`}</div></div>`}
 const ord3=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 /* season stats: each category is its columns (the last is the headline number, shown first) and what it sorts by */
 const num=x=>x||0,STATC={
@@ -1734,7 +1784,7 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  if(!SIM||!SIM.season)return false;
  const hub=()=>{renderHub();return true};
  if(a==='steam'){NL.you=+v;renderPick();return true}
- if(a==='begin'){S=NL;S.cx=startCx(true);evenHot();S.teams=LG.teams.map((_,i)=>seaTeam(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
+ if(a==='begin'){S=NL;S.cx=startCx(true);evenHot();S.teams=LG.teams.map((_,i)=>seaTeam(i));S.pr=newPr(0);NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
  if(a==='reset'&&arm!=='reset'){ARM='reset';return hub()}
  if(a==='anew'||a==='reset'){S=null;LV=null;saveLV();put(SKEY,null);NL=null;openSeason();return true}
  if(a==='htab'){HUB.tab=v;return hub()}
@@ -1742,6 +1792,10 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  if(a==='scat'){HUB.cat=v;return hub()}
  if(a==='spo2'){HUB.po=v==='1';return hub()}
  if(a==='smode'){S.mode=v;saveS();SIM.view==='setup'?renderSetup():renderHub();return true}
+ if(a==='prall'){PRALL=!PRALL;hub();document.querySelector('[data-s=prall]').focus({preventScroll:true});return true}
+ if(a==='drill'||a==='prstaff'){if(LV||myIdx()<0||S.week<2)return true;const e=a==='drill'?drill(S.you,+v):staffPractice(S.you);buildWeek();saveS();hub();
+  const q=(e&&document.querySelector(`[data-s=drill][data-v="${v}"]:not(:disabled)`))||document.querySelector('[data-s=prall]');q.focus({preventScroll:true});
+  if(e)$('prLive').textContent=`Rolled ${e.d}. `+prSay(e).replace(/<[^>]*>/g,'');return true}
  if(a==='lineup'){if(!LV){SIM.step=1;simShow('setup')}return true}
  if(a==='play'){playWeek();return true}
  if(a==='rest'){if(!LV)return true;if(arm!=='rest'){ARM='rest';$('pbp').hidden?renderHub():render();return true}simRest();return true}
@@ -1767,13 +1821,17 @@ const chipCls=t=>PERM[t]?PERM[t][0]>0?'good':'bad':COND[t]?COND[t].s>0?'good':'b
 function guideHTML(){const row=(t,n)=>`<div><dt><span class="chip ${chipCls(t)}">${esc(t)}</span><span class="mini">${n}</span></dt><dd>${esc(descOf(t))}</dd></div>`,list=(L,f=whoHas)=>`<dl class="gl">${L.map(t=>row(t,f(t))).join('')}</dl>`;
  const pct=x=>Math.round(x*100)+'%',inj=Object.keys(COND).filter(t=>COND[t].wk),form=Object.keys(COND).filter(t=>COND[t].s),seen=new Set(ANYPOS);
  const groups=[['Quarterback',['QB']],['Running back',['RB']],['Receivers',['WR','TE']],['Offensive line',['OL']],['Defense',['DL','LB','CB','S']],['Kicking and returns',['K','KR']]].map(([h,ps])=>[h,[...new Set(ps.flatMap(p=>TAGS[p]))].filter(t=>!seen.has(t)&&seen.add(t))]);
- const secs={basics:'Basics',inj:'Injuries',form:'Form',perm:'Lasting changes',tags:'Tags'};
+ const secs={basics:'Basics',inj:'Injuries',form:'Form',perm:'Lasting changes',prac:'Practice',tags:'Tags'};
  return`<div class="gh"><h2 id="guideT">Player guide</h2><button class="go dark" data-gclose>Close</button></div><div class="gb">
  <nav aria-label="Sections">${Object.entries(secs).map(([k,l])=>`<button class="tab" data-gjump="g-${k}">${l}</button>`).join('')}</nav>
  <section class="card"><h3 id="g-basics" tabindex="-1">Basics</h3><dl class="gl"><div><dt><b>Advantage</b></dt><dd>Roll two dice and keep the better one.</dd></div><div><dt><b>Disadvantage</b></dt><dd>Roll two dice and keep the worse one. If a player has both, they cancel out and he rolls one.</dd></div><div><dt><b>Rating</b></dt><dd>How good he is at his position. Every 5 points is worth 1 more on his rolls.</dd></div></dl><p class="mini">Tap or hover over any tag in the game to see what it does.</p></section>
  <section class="card"><h3 id="g-inj" tabindex="-1">Injuries</h3><p>A player has one at a time. In a season, each week brings a ${pct(HF.early)} chance he’s back early and a ${pct(HF.setback)} chance of a setback that adds a week. He can still play while hurt.</p>${list(inj,t=>`${COND[t].wk} weeks. ${whoHas(t)}`)}</section>
  <section class="card"><h3 id="g-form" tabindex="-1">Form</h3><p>In a season, ${NUMW[HF.start]} good or bad games in a row start one of these. ${cap1(NUMW[HF.clear])} games the other way end it, and so do ${NUMW[HF.sit]} weeks on the bench.</p>${list(form)}</section>
- <section class="card"><h3 id="g-perm" tabindex="-1">Lasting changes</h3><p>Once a streak reaches ${NUMW[HF.long]} games, each week has a ${pct(HF.perm)} chance of making it stick. The streak ends and his rating moves instead.</p>${list(Object.keys(PERM))}</section>
+ <section class="card"><h3 id="g-perm" tabindex="-1">Lasting changes</h3><p>Once a slump reaches ${NUMW[HF.long[0]]} games, each week has a ${pct(HF.perm[0])} chance of making it stick. A hot streak has to reach ${NUMW[HF.long[1]]} games, and then the chance is ${pct(HF.perm[1])} a week. The streak ends and his rating moves instead.</p>${list(Object.keys(PERM))}</section>
+<section class="card"><h3 id="g-prac" tabindex="-1">Practice</h3><p>From week 2 of a season, every team gets ${NUMW[PR.give]} practice rolls a week and can save up to ${NUMW[PR.max]}. Pick a player and roll a d20.</p><dl class="gl">
+ <div><dt><b>Low numbers</b></dt><dd>He gets hurt. The first roll of the week only hurts him on a 1. Every roll you’ve used this week adds 1 to that, and each one that was on the same man adds ${PR.same} more. A Constitution of 14 or higher takes 1 off, but a 1 always hurts.</dd></div>
+ <div><dt><b>Up to ${PR.good-1}</b></dt><dd>Nothing happens.</dd></div><div><dt><b>${PR.good} to ${PR.top-1}: good work</b></dt><dd>Counts as one good game.</dd></div><div><dt><b>${PR.top} to 20: breakthrough</b></dt><dd>Counts as two good games.</dd></div></dl>
+ <p>Good games end a slump, build toward a hot streak, or help a hot streak last long enough to stick. Practice never changes a rating directly, and injured players can’t practice. The computer teams practice by the same rules.</p></section>
  <section class="card"><h3 id="g-tags" tabindex="-1">Tags</h3><p>What kind of player he is. He can have up to ${NUMW[MAXTAGS]}, and they don’t change on their own. <span class="chip spec">Yellow</span> tags only pay off in certain situations.</p><h4>Any position</h4>${list(ANYPOS,()=>'')}${groups.map(([h,L])=>`<h4>${h}</h4>${list(L)}`).join('')}</section></div>`}
 const NUMW=['zero','one','two','three','four','five','six','seven','eight'],cap1=x=>x[0].toUpperCase()+x.slice(1);
 /* the guide opens over whatever you were doing, and a game you are watching waits for you */
