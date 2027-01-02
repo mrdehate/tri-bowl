@@ -301,7 +301,7 @@ table.st td .tlk{min-height:36px}h4{margin:12px 0 4px}.fdots{display:inline-flex
       <p><b>Backups.</b> Each team carries one backup at each offensive position: QB, RB, WR, TE and OL. Your staff starts the best fit and sends a backup in when one of his tags suits the situation. You can overrule them under Personnel when you call an offensive play; your swaps last for the drive.</p>
       <p><b>Impact.</b> The boxes beside the field show who is on for your team. The number is each player's running plus or minus from plays he helped or hurt, and the dots are his last five. Defenders don't roll, so the man who made the play or got beaten is picked by ability and stamina. Tap a player for details.</p>
       <p><b>Injuries (season).</b> A Nagging Hamstring takes 3 weeks and a Sore Shoulder takes 4. Each week there's a 15% chance he's back early and a 10% chance of a setback that adds a week instead. Anyone who plays at least 10 snaps has about a 2% chance of a new injury, less with high CON. A hurt player can still play, at a disadvantage.</p>
-      <p><b>Form (season).</b> Every game is graded good, even or bad by impact, compared with what a player of his ability usually does. Three bad games in a row put him In a Funk (Rattled for a QB), and three good ones put him On a Roll. Two games the other way end it, and so do three weeks on the bench. From the sixth game on, each week has a 15% chance of making it permanent: the streak ends, but his rating moves 3 to 6 points for the rest of the season. Injured players aren't graded.</p>
+      <p><b>Form (season).</b> Every game is graded good, even or bad by impact, compared with what a player of his ability usually does. Three bad games in a row put him In a Funk (Rattled for a QB), and three good ones put him On a Roll. Two games the other way end it, and so do three weeks on the bench. From the sixth game on, each week has a 20% chance of making it permanent: the streak ends, but his rating moves 3 to 6 points for the rest of the season. Across a season, about as many players gain as lose. Injured players aren't graded.</p>
       <p><b>Situational tags.</b> Some players have a tag that only pays off at certain times, such as Short-Yardage Back, Red Zone Target or Blitz Beater. Any player can have one, starter or backup.</p>
       <p><b>Resting.</b> At the start of each drive, a starter under 55% stamina sits and his backup fills in until the starter is back to 75%. The defending six and the Spoiler package rest the same way.</p>
       <p><b>Position modifier.</b> (rating − 50) ÷ 5, so 85 is +7 and 68 is +3. The design doc's ÷ 10 made ratings matter too little in testing.</p><p><b>Depth charts.</b> In a single game here, your staff sets the lineup and picks your 3 best Spoilers by WIS and DEX. In Sim mode and in a season, you can set both yourself.</p>
@@ -1436,17 +1436,21 @@ function newSeason(){const seed=Math.floor(Math.random()*1e9);seedRng(seed);cons
    S.cx holds what the season has done to each player, by id, so the league's own teams never change: inj is his injury and the
    weeks left, form his slump or hot streak, m his last five game grades (1 good, 0 even, -1 bad), run the current streak of them,
    dr a permanent rating change. It moves once a week, after the games, on dice of its own, so it never alters a result. */
-const HF={early:.15,setback:.1,hurt:.02,con:.2,z:.45,start:3,clear:2,sit:3,long:6,perm:.15,dr:[3,6],cap:10};
+const HF={early:.15,setback:.1,hurt:.02,con:.2,z:[.4,.48],start:3,clear:2,sit:3,long:6,perm:.2,dr:[3,6],cap:10,hot:2.8};
 const condOf=x=>[x.inj&&x.inj.c,x.form&&x.form.c].filter(Boolean);
 function startCx(){const cx={};for(const T of LG.teams)for(const p of T.ros)for(const c of p.cond){const x=cx[p.id]||(cx[p.id]={});COND[c].wk?x.inj={c,left:COND[c].wk}:x.form={c,wk:0,str:0,sat:0}}return cx}
+/* teams are made with slumps but no hot streaks, so a new season puts as many players On a Roll as are slumping */
+function evenHot(){const r=mulberry(gseed(0,98)),pool=LG.teams.flatMap(T=>T.ros).filter(p=>!p.cond.length);let n=Object.values(S.cx).reduce((a,x)=>a-(x.form?COND[x.form.c].s:0),0);
+ while(n-->0&&pool.length)S.cx[pool.splice(Math.floor(r()*pool.length),1)[0].id]={form:{c:'On a Roll',wk:0,str:0,sat:0}}}
 /* a league team as it stands this season: ratings and conditions from S.cx, then your lineup or the staff's */
 function seaTeam(t,lu){const T=fresh(t,0,lu);for(const p of T.ros){const x=S.cx[p.id]||{};p.cond=condOf(x);if(x.dr)p.rat=clamp(p.rat+x.dr,35,97)}if(!lu)suggestLineup(T);return T}
 const reseat=t=>{S.teams[t]=seaTeam(t,t===S.you?S.teams[t]:null)};
 /* grade a game against what a player this good usually does in that many plays: [per play, per point of ability, spread] */
 const GRADE={WR:[0.108,0.013,0.887],OL:[0.054,0.018,0.555],DL:[0.002,0.004,0.305],LB:[-0.069,0.013,0.496],CB:[-0.03,0.013,0.511],S:[-0.072,0.016,0.573],KR:[0.722,-0.063,2.272],QB:[-0.037,0.068,1.54],RB:[0.108,0.035,1.165],TE:[0.102,0.01,0.718],K:[0.175,-0.008,1.203]};
-function gameMark(p,q){if(!q||q.n<(['K','KR'].includes(p.pos)?1:10))return null;const[a,b,s]=GRADE[p.pos],z=(q.v-q.n*(a+b*gradeVal(p)))/(s*Math.sqrt(q.n));return z>=HF.z?1:z<=-HF.z?-1:0}
+function gameMark(p,q){if(!q||q.n<(['K','KR'].includes(p.pos)?1:10))return null;const[a,b,s]=GRADE[p.pos],z=(q.v-q.n*(a+b*gradeVal(p)))/(s*Math.sqrt(q.n));return z>=HF.z[0]?1:z<=-HF.z[1]?-1:0}
 /* a man in a slump or playing hurt is graded against what he can do right now, so a game can still count as good */
-const gradeVal=p=>offVal(p);
+/* advantage is worth less to a good player than disadvantage costs him, so a hot streak raises the bar by HF.hot less */
+const gradeVal=p=>offVal(p)-(condSide(p)>0?HF.hot:0);
 function evolve(w,played){const r=mulberry(gseed(w,97)),ev=[];
  S.teams.forEach((T,t)=>T.ros.forEach(p=>{const x=S.cx[p.id]||{},q=played[p.id],say=(k,c,n)=>ev.push({t,id:p.id,k,c,n});
   if(x.inj){const i=x.inj,u=r();
@@ -1608,7 +1612,7 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  if(!SIM||!SIM.season)return false;
  const hub=()=>{renderHub();return true};
  if(a==='steam'){NL.you=+v;renderPick();return true}
- if(a==='begin'){S=NL;S.cx=startCx();S.teams=LG.teams.map((_,i)=>seaTeam(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
+ if(a==='begin'){S=NL;S.cx=startCx();evenHot();S.teams=LG.teams.map((_,i)=>seaTeam(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
  if(a==='reset'&&arm!=='reset'){ARM='reset';return hub()}
  if(a==='anew'||a==='reset'){S=null;LV=null;saveLV();put(SKEY,null);NL=null;openSeason();return true}
  if(a==='htab'){HUB.tab=v;return hub()}
