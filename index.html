@@ -163,6 +163,13 @@ table.dep tr.divider .mini{font-family:Barlow,system-ui,sans-serif;font-weight:4
 .dd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%;min-width:230px;min-height:40px;padding:6px 30px 6px 10px;position:relative;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
 .dd:hover,.dd[aria-expanded=true]{border-color:var(--ink)}.ddc{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
 .ddp{position:fixed;z-index:60;overflow:auto;padding:6px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.hbtns{display:flex;gap:8px}[data-tip]{cursor:help}.tt{font-weight:600;text-decoration:underline dotted;text-underline-offset:3px}
+.tip{position:fixed;z-index:70;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--card);font-size:15px;line-height:1.4;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.tip b,.tip small{display:block}.tip small{opacity:.8;font-size:13px}.tip button{min-height:40px;margin-bottom:-6px;padding:0;border:0;background:none;color:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer}
+.guide{width:min(820px,100%);max-width:100%;height:100%;max-height:100%;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain}.guide::backdrop{background:rgba(0,0,0,.55)}
+.guide .gh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--line)}.guide .gh h2{margin:0;font-size:30px;color:var(--ink)}
+.guide .gb{padding:16px 20px 40px}.guide .card{margin-bottom:16px}.guide h3{margin-top:0;scroll-margin-top:84px}.guide h4{margin:18px 0 0}.guide nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.gl{margin:0}.gl>div{padding:10px 0;border-top:1px solid var(--line)}.gl>div:first-child{border-top:0}.gl dt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.gl dd{margin:4px 0 0}.gl .chip{font-size:14px;padding:2px 10px}
 .morebtn{min-height:40px;padding:6px 10px;border:0;background:none;color:var(--mut);font-size:15px;font-weight:600;text-decoration:underline;cursor:pointer}.morebtn:hover{color:var(--ink)}.morebtn:focus-visible{outline:3px solid #ffd23f}
 .ddh{padding:4px 10px;font-size:13px;font-weight:700;color:var(--mut)}
 .ddo,.ddm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
@@ -226,10 +233,11 @@ table.st td .tlk{min-height:36px}h4{margin:12px 0 4px}.fdots{display:inline-flex
     <button class="mode" data-s="sim"><b>Sim a game</b><span>Scout two opponents, set your lineup and game plan, then watch it play out with the key plays and a few big calls.</span></button>
     <button class="mode" data-s="pbp"><b>Play by play</b><span>Call every snap yourself. CPU teams, rule options and the balance lab are here too.</span></button>
     <button class="mode" data-s="teams" data-v="menu"><b>Teams and players</b><span>The same 12 teams play in every mode. Rename them, change their colors, and edit any player.</span></button>
+    <button class="mode" data-guide><b>Player guide</b><span>What every injury, hot streak, slump and tag does, who can have it and how long it lasts.</span></button>
   </div>
 </div></div>
 <div id="sim" class="band" hidden><div class="wrap">
-  <div class="simhead"><h1 id="simT">Tri-Bowl Sim</h1><button class="go dark" data-s="menu" id="simBack">Menu</button></div>
+  <div class="simhead"><h1 id="simT">Tri-Bowl Sim</h1><div class="hbtns"><button class="go dark" data-guide>Guide</button><button class="go dark" data-s="menu" id="simBack">Menu</button></div></div>
   <section id="simHub" hidden></section>
   <section id="simSetup"></section>
   <section id="simView" hidden></section>
@@ -237,7 +245,7 @@ table.st td .tlk{min-height:36px}h4{margin:12px 0 4px}.fdots{display:inline-flex
 </div><div id="simFoot" class="foot" hidden></div></div>
 <div id="pbp" hidden>
 <div class="band"><div class="wrap">
-  <div class="simhead"><h1 id="pbpT">Tri-Bowl v2</h1><button class="go dark" data-s="menu" id="pbpBack">Menu</button></div>
+  <div class="simhead"><h1 id="pbpT">Tri-Bowl v2</h1><div class="hbtns"><button class="go dark" data-guide>Guide</button><button class="go dark" data-s="menu" id="pbpBack">Menu</button></div></div>
   <p class="sub" id="pbpSub">Any three of the league's 12 teams, d20 rolls with crits, and the Spoiler as an uneasy ally. Choose the teams and rules under the field.</p>
   <div class="board" id="board"></div>
   <div class="game sim" id="pbpGame">
@@ -302,6 +310,7 @@ table.st td .tlk{min-height:36px}h4{margin:12px 0 4px}.fdots{display:inline-flex
       <p><b>Impact.</b> The boxes beside the field show who is on for your team. The number is each player's running plus or minus from plays he helped or hurt, and the dots are his last five. Defenders don't roll, so the man who made the play or got beaten is picked by ability and stamina. Tap a player for details.</p>
       <p><b>Injuries (season).</b> A Nagging Hamstring takes 3 weeks and a Sore Shoulder takes 4. Each week there's a 15% chance he's back early and a 10% chance of a setback that adds a week instead. Anyone who plays at least 10 snaps has about a 2% chance of a new injury, less with high CON. A hurt player can still play, at a disadvantage.</p>
       <p><b>Form (season).</b> Every game is graded good, even or bad by impact, compared with what a player of his ability usually does. Three bad games in a row put him In a Funk (Rattled for a QB), and three good ones put him On a Roll. Two games the other way end it, and so do three weeks on the bench. From the sixth game on, each week has a 20% chance of making it permanent: the streak ends, but his rating moves 3 to 6 points for the rest of the season. Across a season, about as many players gain as lose. Injured players aren't graded.</p>
+      <p><button class="morebtn" style="padding-left:0" data-guide="g-tags">See every tag in the player guide</button></p>
       <p><b>Situational tags.</b> Some players have a tag that only pays off at certain times, such as Short-Yardage Back, Red Zone Target or Blitz Beater. Any player can have one, starter or backup.</p>
       <p><b>Resting.</b> At the start of each drive, a starter under 55% stamina sits and his backup fills in until the starter is back to 75%. The defending six and the Spoiler package rest the same way.</p>
       <p><b>Position modifier.</b> (rating − 50) ÷ 5, so 85 is +7 and 68 is +3. The design doc's ÷ 10 made ratings matter too little in testing.</p><p><b>Depth charts.</b> In a single game here, your staff sets the lineup and picks your 3 best Spoilers by WIS and DEX. In Sim mode and in a season, you can set both yourself.</p>
@@ -808,8 +817,9 @@ function runLab(){
 /* render */
 function where(){const a=toAbs(g.p);if(a.arm==null||a.d<5)return'in the Hub';return a.arm===g.O?`in ${nm(g.O)}'s own arm`:`in ${nm(a.arm)}'s arm`}
 const seaX=p=>SIM&&SIM.season&&S&&S.cx&&S.cx[p.id]||{},wksTxt=n=>n+(n===1?' week':' weeks');
-const permName=d=>d<0?'Lost a Step':'New Gear',permPill=d=>d?`<span class="chip ${d<0?'bad':'good'}" title="Permanent: ${sgn(d)} to his rating this season.">${permName(d)} ${sgn(d)}</span>`:'';
-const tagPills=p=>{const x=seaX(p);return[...p.tags,...p.cond].map(t=>`<span class="chip ${p.cond.includes(t)?COND[t].s>0?'good':'bad':TAG[t].sit?'spec':''}" title="${esc(TAG[t].d)}">${esc(t)}${x.inj&&x.inj.c===t?', '+wksTxt(x.inj.left):''}</span>`).join('')+permPill(x.dr)};
+const permName=d=>d<0?'Lost a Step':'New Gear',permPill=d=>d?`<span class="chip ${d<0?'bad':'good'}" data-tip="${permName(d)}">${permName(d)} ${sgn(d)}</span>`:'';
+const tagPills=p=>{const x=seaX(p);return[...p.tags,...p.cond].map(t=>`<span class="chip ${p.cond.includes(t)?COND[t].s>0?'good':'bad':TAG[t].sit?'spec':''}" data-tip="${esc(t)}">${esc(t)}${x.inj&&x.inj.c===t?', '+wksTxt(x.inj.left):''}</span>`).join('')+permPill(x.dr)};
+const tagTxt=t=>`<span class="tt" data-tip="${esc(t)}">${esc(t)}</span>`;
 const offTags=p=>p.tags.filter(t=>TAG[t].on).map(t=>`<b>${t}:</b> ${TAG[t].d}`).join(' ');
 const resting=p=>{const T=g.teams[p.team];return!!T.cur&&Object.keys(UK).some(u=>UK[u].sl.some(sl=>T[UK[u].dk][sl].s===p.id&&unitCur(T,u)[sl]!==p))};
 function card(p){
@@ -835,7 +845,7 @@ function render(){
   $('sit').innerHTML=live?`<div class="sit">${nm(g.O)} ball · ${ord(g.down)} &amp; ${g.p+g.togo>=50?'Goal':g.togo}<small>${50-g.p} yards to ${nm(g.T)}'s end zone, ${where()}. ${nm(g.S)} is the Spoiler.</small></div>`
     :g.phase==='over'?`<div class="sit">Game over<small>${g.score.map((s,i)=>nm(i)+' '+Math.floor(s)).join(' · ')}</small></div>`:`<div class="sit">${nm(g.O)} has the ball<small>Choosing a target.</small></div>`;
   $('flash').textContent=g.flash;$('flash').classList.toggle('score',g.flashScore);
-  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'}">${resTxt(r)}</span></li>`).join('');
+  $('rolls').innerHTML=g.rolls.map(r=>`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die">${r.d}</span><span>${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr&&tagTxt(r.tr)].filter(Boolean).join(', ')})`:''} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'}">${resTxt(r)}</span></li>`).join('');
   $('log').innerHTML=g.log.slice(0,14).map(l=>`<li>${esc(l)}</li>`).join('');
   const act=$('act');let h='',tc=TEAMS[g.O]?.c;
   if(g.phase==='over')h=`<h2>${L!=null?nm(L)+' wins':'Final'}</h2>${SIM&&SIM.season?'<button class="go" data-s="post">See the game report</button>':'<button class="go" data-act="new">Play again</button>'}`;
@@ -1109,7 +1119,7 @@ function scoutHTML(){const left=PREP-prepUsed();
    <li><b>Best player:</b> ${esc(top.n)}, ${top.pos} ${top.rat}</li>
    <li><b>Best Spoiler:</b> ${esc(spo.n)}, ${spo.pos} (WIS ${spo.ab.WIS}, DEX ${spo.ab.DEX})</li>
    <li><b>Weak link:</b> ${lv>=2?`${esc(weak.n)}, ${weak.pos} ${weak.rat}, in their defending six`:'scout to level 2 to find it'}</li>
-   ${conds.length?`<li><b>Conditions:</b> ${conds.map(p=>`${esc(p.n)} (${p.pos}): ${p.cond.join(', ')}`).join('; ')}</li>`:'<li><b>Conditions:</b> none reported</li>'}</ul>
+   ${conds.length?`<li><b>Conditions:</b> ${conds.map(p=>`${esc(p.n)} (${p.pos}): ${p.cond.map(tagTxt).join(', ')}`).join('; ')}</li>`:'<li><b>Conditions:</b> none reported</li>'}</ul>
   <h3 style="margin-top:14px">Matchup edges</h3><ul class="mini plain">${edges(SIM.you,t).map(e=>`<li>${e.l}: <b>${sgn(e.d)}</b>, ${e.d?`about ${Math.abs(e.d)*5}% ${e.d>0?'in your favor':'in theirs'}`:'even'}</li>`).join('')}</ul>
   <h3 style="margin-top:14px">Installs vs ${nm(t)}</h3><div class="picks">${inst}</div></div>`}
  h+=`</div><div class="card" style="margin-top:16px"><h3>Keys to the game</h3><ul>${keysToGame().map(k=>`<li>${esc(k)}</li>`).join('')||'<li>No clear edges. Scout more to sharpen the picture.</li>'}</ul></div>`;
@@ -1254,7 +1264,7 @@ function vStep(quick){const unit=unitNow(),c0=g.crLog.length,b={sc:[...g.score],
  const mode=key?'key':(sp==='every'||(sp==='key'&&close))?'every':'fast';
  const ms=mode==='key'?(sp==='score'?1900:2200+rolls.length*420):mode==='every'?900:(sp==='score'?40:160);
  return{notes,drives,scored,f,rolls,key,mode,ms,unit,cr:g.crLog.slice(c0)}}
-function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr].filter(Boolean).join(', ')})`:''}${r.fx!=null?'.':`. Needs ${Math.max(2,r.dc-r.bonus)}+ ·`} ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'} ${pend?'pend':''}">${resTxt(r)}</span></li>`}
+function rollLi(r,pend){return`<li class="${r.ch?'ch':r.cm?'cm':''}"><span class="die" style="${r.team!=null?`box-shadow:inset 0 -3px 0 ${tc(r.team)}`:''}">${pend?'?':r.d}</span><span class="${pend?'pend':''}">${esc(r.label)}: ${esc(r.who)}${r.adv||r.tr?` (${[r.adv,r.tr&&tagTxt(r.tr)].filter(Boolean).join(', ')})`:''}${r.fx!=null?'.':`. Needs ${Math.max(2,r.dc-r.bonus)}+ ·`} ${r.d} ${sgn(r.bonus)} = ${r.tot} vs DC ${r.dc}</span><span class="res ${resOk(r)?'ok':'no'} ${pend?'pend':''}">${resTxt(r)}</span></li>`}
 function vShow(ev){vBoard();updField();vTri();vTicker(ev.drives,ev.notes);vTrack(ev.unit,ev.cr);
  if(ev.mode!=='fast')SIMV.utimer=setTimeout(()=>{if(SIM.view==='viewer'&&unitNow()!==ev.unit)vTrack()},ev.ms*.7);
  const F=$('vFlash');F.textContent=ev.f;F.className='flash'+(ev.scored?' score':'')+(ev.mode==='fast'?' fast':'');
@@ -1374,12 +1384,12 @@ function chipClick(u,id){const a=SIM.selChip;if(!a||a.u!==u||a.id===id){SIM.selC
 let DRAG=null;
 const rowAt=(x,y,u)=>{const t=document.elementFromPoint(x,y),r=t&&t.closest('tr[data-slot],tr[data-bench]');return r&&(r.dataset.slot||r.dataset.bench).startsWith(u+':')?r:null};
 const clearOver=keep=>document.querySelectorAll('tr.over').forEach(x=>x!==keep&&x.classList.remove('over'));
-document.addEventListener('pointerdown',e=>{const c=e.target.closest('.pchip');if(!c||e.button>0)return;e.preventDefault();DRAG={id:+c.dataset.pid,u:c.dataset.u,el:c,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.pchip');if(!c||e.button>0)return;e.preventDefault();DRAG={tip:e.target.closest('[data-tip]'),id:+c.dataset.pid,u:c.dataset.u,el:c,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!DRAG)return;const d=DRAG;
  if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.on=true;const r=d.el.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;d.g=d.el.cloneNode(true);d.g.classList.add('ghost');d.g.style.width=r.width+'px';document.body.append(d.g);d.el.classList.add('lifted')}
  d.g.style.left=e.clientX-d.dx+'px';d.g.style.top=e.clientY-d.dy+'px';const row=rowAt(e.clientX,e.clientY,d.u);clearOver(row);if(row)row.classList.add('over')});
 document.addEventListener('pointerup',e=>{if(!DRAG)return;const d=DRAG;DRAG=null;
- if(!d.on)return chipClick(d.u,d.id);
+ if(!d.on)return d.tip&&e.pointerType!=='mouse'?tipShow(d.tip):chipClick(d.u,d.id);
  d.g.remove();d.el.classList.remove('lifted');clearOver(null);const row=rowAt(e.clientX,e.clientY,d.u);if(!row)return;if(row.dataset.slot)return depDrop(d.u,d.id,row.dataset.slot.split(':')[1]);const b=+row.dataset.bench.split(':')[1],sa=slotOf(d.u,d.id);if(sa&&b!==d.id)depDrop(d.u,b,sa)});
 document.addEventListener('pointercancel',()=>{if(!DRAG)return;if(DRAG.g)DRAG.g.remove();DRAG.el.classList.remove('lifted');clearOver(null);DRAG=null});
 document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pchip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chipClick(c.dataset.u,+c.dataset.pid)}});
@@ -1472,10 +1482,10 @@ function evolve(w,played){const r=mulberry(gseed(w,97)),ev=[];
   if(Object.keys(x).length)S.cx[p.id]=x}));
  S.news=ev;S.teams.forEach((_,t)=>reseat(t))}
 /* what happened to a player this week, and where he stands now */
-function evText(e){const p=S.teams[e.t].ros.find(x=>x.id===e.id);if(!p)return'';const up=COND[e.c].s>0,c=e.c;
+function evText(e){const p=S.teams[e.t].ros.find(x=>x.id===e.id);if(!p)return'';const up=COND[e.c].s>0,c=tagTxt(e.c);
  return`<b>${esc(p.n)}</b> (${p.pos}) `+({hurt:()=>`picked up a ${c}. It usually takes ${wksTxt(e.n)}.`,setback:()=>`had a setback. His ${c} now needs ${wksTxt(e.n)} more.`,early:()=>`is back early from his ${c}.`,healed:()=>`is over his ${c}.`,
   start:()=>`is ${c} after three ${up?'good':'bad'} games in a row.`,broke:()=>up?'cooled off after two bad games.':'played his way out of his slump.',rested:()=>`is no longer ${c} after three weeks on the bench.`,
-  perm:()=>up?`has found a new gear. His rating is up ${e.n} for the rest of the season.`:`has lost a step. His rating is down ${-e.n} for the rest of the season.`}[e.k])()}
+  perm:()=>up?`has found a ${tagTxt('New Gear')}. His rating is up ${e.n} for the rest of the season.`:`has ${tagTxt('Lost a Step')}. His rating is down ${-e.n} for the rest of the season.`}[e.k])()}
 function nowText(x){const o=[];if(x.inj)o.push(`Due back in ${wksTxt(x.inj.left)}, give or take.`);
  if(x.form){const f=x.form,up=COND[f.c].s>0;o.push(`${f.str?`One more ${up?'bad':'good'} game ends it.`:`Two ${up?'bad':'good'} games end it.`}${f.wk>=HF.long-1?up?' It has lasted long enough that it could stick.':' It has gone on long enough that he could lose a step for good.':''}`)}return o.join(' ')}
 const formDots=x=>x.m&&x.m.length?`<span class="fdots" role="img" aria-label="Last games: ${x.m.map(k=>k>0?'good':k<0?'bad':'even').join(', ')}">${x.m.map(k=>`<i class="${k>0?'g':k<0?'b':''}"></i>`).join('')}</span>`:'';
@@ -1630,6 +1640,52 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  return false}
 function renderPick(){$('simHub').innerHTML=pickHTML();renderFoot()}
 function renderMenu(){const q=S&&S.teams[S.you];$('mSeason').innerHTML=S?`<b>Continue your season</b><span>${esc(q.city)} ${esc(q.nick)}. ${S.week>17?'Season complete':weekName(S.week)+(S.week<=WEEKS?` of ${WEEKS}`:'')}${LV?', game in progress':''}.</span>`:`<b>Play a season</b><span>Pick one of 12 teams. Play or sim a game a week for 15 weeks, and finish in the top six to chase the Tri-Bowl.</span>`}
+
+/* ===== Player guide and tag descriptions =====
+   Everything here is built from TAG, TAGS, COND and HF, so a new tag or a changed number shows up on its own. */
+const PERM={'Lost a Step':[-1,'A slump that lasted too long. His rating drops'],'New Gear':[1,'A hot streak that lasted long enough to stick. His rating rises']};
+const descOf=t=>PERM[t]?`${PERM[t][1]} ${HF.dr[0]} to ${HF.dr[1]} points for the rest of the season.`:TAG[t].d;
+const ALLPOS=[...new Set(ROSTER)],whoHas=t=>{const c=COND[t];
+ if(PERM[t]||t==='On a Roll')return'Any position';
+ const ps=c?ALLPOS.filter(p=>c.wk?injFor(p)===t:slumpFor(p)===t):ALLPOS.filter(p=>TAGS[p].includes(t));
+ return ps.length===1?ps[0]+' only':ps.length>6?'Everyone but '+ALLPOS.filter(p=>!ps.includes(p)).join(', '):ps.join(', ')};
+const ANYPOS=['Clutch','Kingmaker'],kindOf=t=>PERM[t]?'Lasting change':COND[t]?COND[t].wk?`Injury, usually ${COND[t].wk} weeks`:COND[t].s>0?'Hot streak':'Slump':TAG[t].sit?'Situational tag':'Tag';
+const chipCls=t=>PERM[t]?PERM[t][0]>0?'good':'bad':COND[t]?COND[t].s>0?'good':'bad':TAG[t].sit?'spec':'';
+function guideHTML(){const row=(t,n)=>`<div><dt><span class="chip ${chipCls(t)}">${esc(t)}</span><span class="mini">${n}</span></dt><dd>${esc(descOf(t))}</dd></div>`,list=(L,f=whoHas)=>`<dl class="gl">${L.map(t=>row(t,f(t))).join('')}</dl>`;
+ const pct=x=>Math.round(x*100)+'%',inj=Object.keys(COND).filter(t=>COND[t].wk),form=Object.keys(COND).filter(t=>COND[t].s),seen=new Set(ANYPOS);
+ const groups=[['Quarterback',['QB']],['Running back',['RB']],['Receivers',['WR','TE']],['Offensive line',['OL']],['Defense',['DL','LB','CB','S']],['Kicking and returns',['K','KR']]].map(([h,ps])=>[h,[...new Set(ps.flatMap(p=>TAGS[p]))].filter(t=>!seen.has(t)&&seen.add(t))]);
+ const secs={basics:'Basics',inj:'Injuries',form:'Form',perm:'Lasting changes',tags:'Tags'};
+ return`<div class="gh"><h2 id="guideT">Player guide</h2><button class="go dark" data-gclose>Close</button></div><div class="gb">
+ <nav aria-label="Sections">${Object.entries(secs).map(([k,l])=>`<button class="tab" data-gjump="g-${k}">${l}</button>`).join('')}</nav>
+ <section class="card"><h3 id="g-basics" tabindex="-1">Basics</h3><dl class="gl"><div><dt><b>Advantage</b></dt><dd>Roll two dice and keep the better one.</dd></div><div><dt><b>Disadvantage</b></dt><dd>Roll two dice and keep the worse one. If a player has both, they cancel out and he rolls one.</dd></div><div><dt><b>Rating</b></dt><dd>How good he is at his position. Every 5 points is worth 1 more on his rolls.</dd></div></dl><p class="mini">Tap or hover over any tag in the game to see what it does.</p></section>
+ <section class="card"><h3 id="g-inj" tabindex="-1">Injuries</h3><p>A player has one at a time. In a season, each week brings a ${pct(HF.early)} chance he’s back early and a ${pct(HF.setback)} chance of a setback that adds a week. He can still play while hurt.</p>${list(inj,t=>`${COND[t].wk} weeks. ${whoHas(t)}`)}</section>
+ <section class="card"><h3 id="g-form" tabindex="-1">Form</h3><p>In a season, ${NUMW[HF.start]} good or bad games in a row start one of these. ${cap1(NUMW[HF.clear])} games the other way end it, and so do ${NUMW[HF.sit]} weeks on the bench.</p>${list(form)}</section>
+ <section class="card"><h3 id="g-perm" tabindex="-1">Lasting changes</h3><p>Once a streak reaches ${NUMW[HF.long]} games, each week has a ${pct(HF.perm)} chance of making it stick. The streak ends and his rating moves instead.</p>${list(Object.keys(PERM))}</section>
+ <section class="card"><h3 id="g-tags" tabindex="-1">Tags</h3><p>What kind of player he is. He can have up to ${NUMW[MAXTAGS]}, and they don’t change on their own. <span class="chip spec">Yellow</span> tags only pay off in certain situations.</p><h4>Any position</h4>${list(ANYPOS,()=>'')}${groups.map(([h,L])=>`<h4>${h}</h4>${list(L)}`).join('')}</section></div>`}
+const NUMW=['zero','one','two','three','four','five','six','seven','eight'],cap1=x=>x[0].toUpperCase()+x.slice(1);
+/* the guide opens over whatever you were doing, and a game you are watching waits for you */
+let GUIDE=null,HELD=false;
+function guideOpen(at){tipHide();if(!GUIDE){GUIDE=document.createElement('dialog');GUIDE.className='guide';GUIDE.setAttribute('aria-labelledby','guideT');document.body.append(GUIDE);
+  GUIDE.addEventListener('click',e=>{const j=e.target.closest('[data-gjump]');if(j)guideJump(j.dataset.gjump);else if(e.target===GUIDE||e.target.closest('[data-gclose]'))GUIDE.close()});
+  GUIDE.addEventListener('close',()=>{document.documentElement.style.overflow='';if(HELD){HELD=false;if(SIM&&SIM.view==='viewer'&&!$('sim').hidden)vLoop()}})}
+ GUIDE.innerHTML=guideHTML();
+ if(SIM&&SIM.view==='viewer'&&!$('sim').hidden){HELD=true;clearTimeout(SIMV.timer);clearTimeout(SIMV.ptimer)}
+ if(!GUIDE.open)GUIDE.showModal();document.documentElement.style.overflow='hidden';GUIDE.scrollTop=0;if(at)guideJump(at)}
+function guideJump(id){const h=$(id);h.scrollIntoView({block:'start'});h.focus({preventScroll:true})}
+let TIP=null,TIPT=0;
+function tipHide(){clearTimeout(TIPT);if(TIP){TIP.remove();TIP=null}}
+function tipShow(c){clearTimeout(TIPT);if(TIP&&TIP.of===c)return;tipHide();if(!c.isConnected)return;const t=c.dataset.tip,el=document.createElement('div');el.className='tip';el.setAttribute('role','status');el.of=c;
+ el.innerHTML=`<b>${esc(t)}</b><small>${kindOf(t)}</small>${esc(descOf(t))}<br><button type="button" data-guide="g-${PERM[t]?'perm':COND[t]?COND[t].wk?'inj':'form':'tags'}">Open the player guide</button>`;
+ document.body.append(el);TIP=el;const r=c.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,up=r.bottom+h+10>innerHeight;
+ el.style.left=clamp(r.left+r.width/2-w/2,8,Math.max(8,innerWidth-w-8))+'px';el.style.top=Math.max(8,up?r.top-h-6:r.bottom+6)+'px'}
+const tipLater=()=>{clearTimeout(TIPT);TIPT=setTimeout(tipHide,200)};
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const c=e.target.closest('[data-tip]');if(c)tipShow(c);else if(TIP)TIP.contains(e.target)?clearTimeout(TIPT):tipLater()});
+document.addEventListener('pointerdown',e=>{if(TIP&&!TIP.contains(e.target))tipHide()},true);
+/* on a touch screen, tapping a tag explains it instead of pressing the button or row it sits on */
+document.addEventListener('click',e=>{const q=e.target.closest('[data-guide]');if(q){e.stopPropagation();return guideOpen(q.dataset.guide)}
+ const c=e.target.closest('[data-tip]');if(c&&e.pointerType&&e.pointerType!=='mouse'&&!c.closest('.pchip')){e.preventDefault();e.stopPropagation();tipShow(c)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
+document.addEventListener('scroll',tipHide,true);addEventListener('resize',tipHide);
 
 /* ===== Team pickers and editors ===== */
 function teamSel(k,cur,lbl){return`<select data-k="${k}" aria-label="${lbl}">${teamOpts(cur)}</select>`}
