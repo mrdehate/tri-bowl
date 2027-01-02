@@ -1438,10 +1438,12 @@ function newSeason(){const seed=Math.floor(Math.random()*1e9);seedRng(seed);cons
    dr a permanent rating change. It moves once a week, after the games, on dice of its own, so it never alters a result. */
 const HF={early:.15,setback:.1,hurt:.02,con:.2,z:[.4,.48],start:3,clear:2,sit:3,long:6,perm:.2,dr:[3,6],cap:10,hot:2.8};
 const condOf=x=>[x.inj&&x.inj.c,x.form&&x.form.c].filter(Boolean);
-function startCx(){const cx={};for(const T of LG.teams)for(const p of T.ros)for(const c of p.cond){const x=cx[p.id]||(cx[p.id]={});COND[c].wk?x.inj={c,left:COND[c].wk}:x.form={c,wk:0,str:0,sat:0}}return cx}
-/* teams are made with slumps but no hot streaks, so a new season puts as many players On a Roll as are slumping */
-function evenHot(){const r=mulberry(gseed(0,98)),pool=LG.teams.flatMap(T=>T.ros).filter(p=>!p.cond.length);let n=Object.values(S.cx).reduce((a,x)=>a-(x.form?COND[x.form.c].s:0),0);
- while(n-->0&&pool.length)S.cx[pool.splice(Math.floor(r()*pool.length),1)[0].id]={form:{c:'On a Roll',wk:0,str:0,sat:0}}}
+/* a new season (cap) opens mostly healthy: one injury and one slump a team at most, plus any condition you set in the editor */
+function startCx(cap){const cx={};LG.teams.forEach((T,t)=>{const n={};for(const p of T.ros)for(const c of p.cond){const k=COND[c].wk?'inj':'form',b=LG.base[t].ros.find(q=>q.id===p.id);
+  if(cap&&b&&b.cond.includes(c)&&n[k])continue;n[k]=1;const x=cx[p.id]||(cx[p.id]={});COND[c].wk?x.inj={c,left:COND[c].wk}:x.form={c,wk:0,str:0,sat:0}}});return cx}
+/* teams are made with slumps but no hot streaks, so a new season puts as many players On a Roll as are slumping, one a team at most */
+function evenHot(){const r=mulberry(gseed(0,98)),pool=LG.teams.map(T=>T.ros.filter(p=>!p.cond.length)).filter(L=>L.length);let n=Object.values(S.cx).reduce((a,x)=>a-(x.form?COND[x.form.c].s:0),0);
+ while(n-->0&&pool.length){const L=pool.splice(Math.floor(r()*pool.length),1)[0];S.cx[L[Math.floor(r()*L.length)].id]={form:{c:'On a Roll',wk:0,str:0,sat:0}}}}
 /* a league team as it stands this season: ratings and conditions from S.cx, then your lineup or the staff's */
 function seaTeam(t,lu){const T=fresh(t,0,lu);for(const p of T.ros){const x=S.cx[p.id]||{};p.cond=condOf(x);if(x.dr)p.rat=clamp(p.rat+x.dr,35,97)}if(!lu)suggestLineup(T);return T}
 const reseat=t=>{S.teams[t]=seaTeam(t,t===S.you?S.teams[t]:null)};
@@ -1612,7 +1614,7 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  if(!SIM||!SIM.season)return false;
  const hub=()=>{renderHub();return true};
  if(a==='steam'){NL.you=+v;renderPick();return true}
- if(a==='begin'){S=NL;S.cx=startCx();evenHot();S.teams=LG.teams.map((_,i)=>seaTeam(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
+ if(a==='begin'){S=NL;S.cx=startCx(true);evenHot();S.teams=LG.teams.map((_,i)=>seaTeam(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
  if(a==='reset'&&arm!=='reset'){ARM='reset';return hub()}
  if(a==='anew'||a==='reset'){S=null;LV=null;saveLV();put(SKEY,null);NL=null;openSeason();return true}
  if(a==='htab'){HUB.tab=v;return hub()}
