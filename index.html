@@ -183,6 +183,14 @@ table.st td.num{font-size:19px;font-weight:800}table.st th,table.st td{white-spa
 .champ{display:grid;gap:4px;color:#fff;border-radius:16px;padding:26px 22px}.champ b{font:800 clamp(34px,6vw,54px)/1 "Saira Condensed",Impact,sans-serif}
 details.wk{border-top:1px solid var(--line)}details.wk .gboxes{margin-bottom:12px}
 
+/* team and player editors */
+.seat{display:inline-flex;gap:4px;flex-wrap:wrap}.match{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
+.inp{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px}.inp:focus-visible,.sw:focus-visible,input[type=color]:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.fl{display:grid;align-content:start;gap:4px;margin-bottom:12px;font-weight:700}.fl .mini{font-weight:400}.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0 12px}
+.sws{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.sw{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);padding:0}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}input[type=color]{width:56px;height:40px;padding:2px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.abs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}.abs label{display:grid;gap:2px;font-weight:600;font-size:15px}
+table.st td .tlk{min-height:36px}table.st .chip{display:inline-block;white-space:nowrap;margin:1px 2px 1px 0}
+
 /* in-game player tracker */
 #pImp{display:grid;gap:12px}#pImp:empty,#pRolls:has(ul:empty){display:none}
 .hud{display:grid;grid-template-columns:minmax(0,1fr) clamp(156px,34%,250px);grid-template-rows:auto 1fr;gap:10px}
@@ -216,6 +224,7 @@ details.wk{border-top:1px solid var(--line)}details.wk .gboxes{margin-bottom:12p
     <button class="mode" data-s="season" id="mSeason"></button>
     <button class="mode" data-s="sim"><b>Sim a game</b><span>Scout two opponents, set your lineup and game plan, then watch it play out with the key plays and a few big calls.</span></button>
     <button class="mode" data-s="pbp"><b>Play by play</b><span>Call every snap yourself. CPU teams, rule options and the balance lab are here too.</span></button>
+    <button class="mode" data-s="teams" data-v="menu"><b>Teams and players</b><span>The same 12 teams play in every mode. Rename them, change their colors, and edit any player.</span></button>
   </div>
 </div></div>
 <div id="sim" class="band" hidden><div class="wrap">
@@ -228,7 +237,7 @@ details.wk{border-top:1px solid var(--line)}details.wk .gboxes{margin-bottom:12p
 <div id="pbp" hidden>
 <div class="band"><div class="wrap">
   <div class="simhead"><h1 id="pbpT">Tri-Bowl v2</h1><button class="go dark" data-s="menu" id="pbpBack">Menu</button></div>
-  <p class="sub" id="pbpSub">Generated 25-man rosters, d20 rolls with crits, and the Spoiler as an uneasy ally. Prototype for testing the design doc's rules.</p>
+  <p class="sub" id="pbpSub">Any three of the league's 12 teams, d20 rolls with crits, and the Spoiler as an uneasy ally. Choose the teams and rules under the field.</p>
   <div class="board" id="board"></div>
   <div class="game sim" id="pbpGame">
     <div class="hud" id="hud"><div class="stadium"><svg id="field" viewBox="0 40 600 500" role="img" aria-label="Y-shaped field with three end zones"></svg></div>
@@ -244,16 +253,16 @@ details.wk{border-top:1px solid var(--line)}details.wk .gboxes{margin-bottom:12p
 </div></div>
 <div class="band" style="padding-top:0"><div class="wrap">
   <div class="card row" id="cfgRow" style="margin-bottom:16px">
-    <label>Red <select id="c0"><option value="human">Human</option><option value="cpu">CPU</option></select></label>
-    <label>Blue <select id="c1"><option value="cpu">CPU</option><option value="human">Human</option></select></label>
-    <label>Gold <select id="c2"><option value="cpu">CPU</option><option value="human">Human</option></select></label>
+    <span class="seat"><select id="s0" data-k="pbp.0" aria-label="Team 1"></select><select id="c0" aria-label="Who coaches team 1"><option value="human">Human</option><option value="cpu">CPU</option></select></span>
+    <span class="seat"><select id="s1" data-k="pbp.1" aria-label="Team 2"></select><select id="c1" aria-label="Who coaches team 2"><option value="cpu">CPU</option><option value="human">Human</option></select></span>
+    <span class="seat"><select id="s2" data-k="pbp.2" aria-label="Team 3"></select><select id="c2" aria-label="Who coaches team 3"><option value="cpu">CPU</option><option value="human">Human</option></select></span>
     <label>Period <select id="len"><option value="180">3:00</option><option value="300">5:00</option><option value="480" selected>8:00</option></select></label>
     <label><input type="checkbox" id="lock" checked> Rotation lock</label>
     <label><input type="checkbox" id="pay" checked> Spoilers get paid</label>
     <label>Target bonus <select id="bonus"><option value="bounty" selected>Moving bounty</option><option value="tax">Leader tax (+2)</option><option value="none">None</option></select></label>
     <label><input type="checkbox" id="rev"> Revenge (+1)</label>
     <label><input type="checkbox" id="tired" checked> Show tired defenses</label>
-    <button class="go dark" data-act="new">New game (new rosters)</button>
+    <button class="go dark" data-act="new">New game</button>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="rosters" aria-selected="true">Rosters</button>
@@ -268,7 +277,7 @@ details.wk{border-top:1px solid var(--line)}details.wk .gboxes{margin-bottom:12p
   <section id="tab-lab" class="lab" hidden>
     <div class="card">
       <h3>Simulate computer-only games</h3>
-      <p class="verdict">Each game uses fresh random rosters and a random kickoff order. Uses the rule options set above. Give Red a rating edge to test calibration, or change Red's targeting to see whether always attacking the leader pays. Compare rule sets runs all four combinations with even teams.</p>
+      <p class="verdict">Each game uses fresh random rosters, not the league's teams, so results stay comparable, and a random kickoff order. Uses the rule options set above. Give Red a rating edge to test calibration, or change Red's targeting to see whether always attacking the leader pays. Compare rule sets runs all four combinations with even teams.</p>
       <div class="row">
         <label>Games <select id="labn"><option>200</option><option selected>1000</option><option>3000</option></select></label>
         <label>Red position-rating edge <select id="labb"><option value="0">0</option><option value="5">+5</option><option value="10" selected>+10</option><option value="15">+15</option></select></label>
@@ -496,7 +505,8 @@ function newGameCore(boost,strat,teams,plans,host){
   flash(`Opening kickoff. ${g.host==null?'Neutral field':nm(g.host)+' hosts'}. ${nm(g.order[0])} receives.`);
   kickoff(g.order[0],g.order[2]);
 }
-function newGame(){cfg=readCfg();SIMV.peek=SIMV.tsel=null;newGameCore(0);render()}
+/* a single game between three league teams. Computer teams play their own coaching style, as they do in Sim and a season */
+function newGame(){cfg=readCfg();RNG=Math.random;SIMV.peek=SIMV.tsel=null;const T=LG.ex.map((i,k)=>fresh(i,k));setSeats(T);fillSeats();newGameCore(0,[],T,T.map((t,k)=>cfg.ctrl[k]==='cpu'?clonePlan(t.cpu):null));render()}
 const bounty=t=>Math.min(3,Math.floor(g.since[t]/3));
 function tdv(X,V){let v=6;if(cfg.bonus==='tax'&&V===leader()&&X!==V)v+=2;if(cfg.bonus==='bounty')v+=bounty(V);if(cfg.revenge&&g.lastBy[X]===V)v+=1;return v}
 const defSt=t=>g.teams[t].def6.reduce((a,p)=>a+p.st,0)/6;
@@ -770,7 +780,7 @@ function runLab(){
   const G=S.games||1,pct=x=>(100*x/G).toFixed(0)+'%',f1=x=>x.toFixed(1),callN=Object.values(S.calls).reduce((a,c)=>a+c.n,0)||1;
   const first=100*S.place[0][0]/G,exp=boost>=10?'Target is about 50%.':boost===0?'Target is about 33% for every team.':'';
   $('labout').innerHTML=`<div class="grid">
-   <div class="card"><h3>Finishes over ${G} games</h3><table><thead><tr><th>Team</th><th>Pts/game</th><th>1st</th><th>2nd</th><th>3rd</th></tr></thead><tbody>${[0,1,2].map(i=>`<tr><td>${nm(i)}${i===0&&boost?` (+${boost})`:''}</td><td>${f1(S.pts[i]/G)}</td><td>${pct(S.place[i][0])}</td><td>${pct(S.place[i][1])}</td><td>${pct(S.place[i][2])}</td></tr>`).join('')}</tbody></table><p class="verdict">Red finished 1st in ${first.toFixed(0)}% of games. ${exp} Drives that attacked the leader when it was an option: ${(100*S.tgtL/(S.tgtN||1)).toFixed(0)}%.${S.commits?` Spoilers abdicated ${(100*S.abd/S.commits).toFixed(0)}% of drives; ${(S.assist/G).toFixed(1)} assists per game.`:''}</p></div>
+   <div class="card"><h3>Finishes over ${G} games</h3><table><thead><tr><th>Team</th><th>Pts/game</th><th>1st</th><th>2nd</th><th>3rd</th></tr></thead><tbody>${[0,1,2].map(i=>`<tr><td>${BASE3[i].n}${i===0&&boost?` (+${boost})`:''}</td><td>${f1(S.pts[i]/G)}</td><td>${pct(S.place[i][0])}</td><td>${pct(S.place[i][1])}</td><td>${pct(S.place[i][2])}</td></tr>`).join('')}</tbody></table><p class="verdict">Red finished 1st in ${first.toFixed(0)}% of games. ${exp} Drives that attacked the leader when it was an option: ${(100*S.tgtL/(S.tgtN||1)).toFixed(0)}%.${S.commits?` Spoilers abdicated ${(100*S.abd/S.commits).toFixed(0)}% of drives; ${(S.assist/G).toFixed(1)} assists per game.`:''}</p></div>
    <div class="card"><h3>Game shape</h3><table><tbody>
     <tr><td>Plays per game</td><td>${f1(S.plays/G)}</td></tr>
     <tr><td>Points per team per game</td><td>${f1((S.pts[0]+S.pts[1]+S.pts[2])/G/3)}</td></tr>
@@ -848,8 +858,8 @@ document.addEventListener('click',e=>{
   if(a==='lab'||a==='cmp'){const lbl=b.textContent;b.disabled=true;b.textContent='Running…';setTimeout(()=>{try{a==='lab'?runLab():runCompare()}finally{b.disabled=false;b.textContent=lbl}},30);return}
   if(a==='new')newGame();
   else if(a==='uncover')g.cover=false;
-  else if(a==='snap')resolve();
-  else{const live=SIM&&SIM.season&&LV;if(live){LV.a.push([a,v]);saveLV()}doAct(a,v);if(live&&g.phase==='over')finishWeek()}
+  else if(a==='snap'){g.touched=true;resolve()}
+  else{const live=SIM&&SIM.season&&LV;if(live){LV.a.push([a,v]);saveLV()}g.touched=true;doAct(a,v);if(live&&g.phase==='over')finishWeek()}
   render();
 });
 /* ===== Sim mode: plans, CPU coach hooks, intel ===== */
@@ -992,13 +1002,11 @@ function simPast(t,n){const agg=newStats(),res=[];QUIET=true;
  QUIET=false;return{agg,res}}
 function tend(a){const o=a.off,pa=o.short.n+o.deep.n,tot=pa+o.run.n||1,d=a.def,dt=d.stop.n+d.zone.n+d.blitz.n||1,sp=a.spo,st=sp.support+sp.jump+sp.strip+sp.layoff||1,cm=a.commit.help+a.commit.abdicate;
  return{pass:pa/tot,deep:o.deep.n/(pa||1),stop:d.stop.n/dt,zone:d.zone.n/dt,blitz:d.blitz.n/dt,abd:cm?a.commit.abdicate/cm:0,hunt:(sp.jump+sp.strip)/st,leader:a.tgt.ln?a.tgt.l/a.tgt.ln:.5}}
-function newSim(){const you=SIM?SIM.you:0,speed=SIM?SIM.speed:'key',involve=SIM?SIM.involve:'key';
- SIM={you,speed,involve,seed:(Date.now()%1e9)|0,week:1,live:false,step:1,view:'setup'};
- seedRng(SIM.seed);cfg={...SIMCFG};
- SIM.teams=[0,1,2].map(i=>genTeam(i,0));
- SIM.cpu=[0,1,2].map(()=>stylePlan(pickA(STYLES)));
- SIM.ltab='off';
- SIM.mine=newPlan();resetPrep()}
+/* your team sits in seat 0. Keeps your lineup and plan when only the opponents change */
+function newSim(ids){const o=SIM&&!SIM.season?SIM:null;ids=ids||[...LG.ex];const same=o&&o.ids[0]===ids[0];
+ SIM={you:0,ids,speed:o?o.speed:'key',involve:o?o.involve:'key',seed:(Date.now()%1e9)|0,week:1,live:false,step:1,view:'setup',ltab:'off',mine:same?o.mine:newPlan()};
+ cfg={...SIMCFG};SIM.teams=ids.map((i,k)=>fresh(i,k,same&&!k?o.teams[0]:null));SIM.cpu=SIM.teams.map(T=>T.cpu);if(same)newOpps(SIM.mine,SIM.teams[0]);
+ resetPrep();setSeats(SIM.teams)}
 function autoBackups(T){const os=new Set(SLOTS.map(x=>T.dep[x].s));
  const val=id=>offVal(T.ros.find(p=>p.id===id));
  for(const x of SLOTS){const b=T.ros.filter(p=>!os.has(p.id)&&offFits(p,x)).sort((a,c)=>offVal(c)-offVal(a))[0];T.dep[x].b=b?b.id:null;T.dep[x].use=''}
@@ -1035,17 +1043,17 @@ function staffPlan(){const P=newPlan({tgt:'smart',hub:'stalled',orders:['protect
 function simShow(v){
  const hud=$('hud');
  const ses=!!(SIM&&SIM.season),wk=ses&&S&&SIM.week?weekName(SIM.week):'';
- $('menu').hidden=v!=='menu';$('pbp').hidden=v!=='pbp';$('sim').hidden=!['setup','viewer','post','hub','pick'].includes(v);
- $('simT').textContent=v==='pick'?'New season':v==='hub'?'Season':ses?wk:'Tri-Bowl Sim';$('pbpT').textContent=ses?wk:'Tri-Bowl v2';
+ $('menu').hidden=v!=='menu';$('pbp').hidden=v!=='pbp';$('sim').hidden=!['setup','viewer','post','hub','pick','teams'].includes(v);
+ $('simT').textContent=v==='teams'?'Teams and players':v==='pick'?'New season':v==='hub'?'Season':ses?wk:'Tri-Bowl Sim';$('pbpT').textContent=ses?wk:'Tri-Bowl v2';
  for(const[id,home]of[['simBack',ses&&!['hub','pick'].includes(v)],['pbpBack',ses]]){$(id).dataset.s=home?'season':'menu';$(id).textContent=home?'Season':'Menu'}
  $('pbpSub').hidden=$('cfgRow').hidden=ses;document.querySelector('[data-tab=lab]').hidden=ses;if(ses&&v==='pbp')document.querySelector('[data-tab=rosters]').click();
  if(v!=='viewer'){clearTimeout(SIMV.timer);clearTimeout(SIMV.ptimer)}
- if(!['setup','post','hub','pick'].includes(v)){$('simFoot').hidden=true;$('sim').classList.remove('hasfoot')}
+ if(!['setup','post','hub','pick','teams'].includes(v)){$('simFoot').hidden=true;$('sim').classList.remove('hasfoot')}
  if(v==='pbp'){if(SIM)SIM.live=false;$('pbpGame').prepend(hud);if(ses){viewTeam=0;render();window.scrollTo(0,0)}else newGame();return}
  if(v==='menu')return renderMenu();
  SIM.view=v;
- $('simHub').hidden=!['hub','pick'].includes(v);$('simSetup').hidden=v!=='setup';
- if(v==='hub')renderHub();if(v==='pick')renderPick();$('simView').hidden=v!=='viewer';$('simPost').hidden=v!=='post';
+ $('simHub').hidden=!['hub','pick','teams'].includes(v);$('simSetup').hidden=v!=='setup';
+ if(v==='hub')renderHub();if(v==='pick')renderPick();if(v==='teams')renderTeams();$('simView').hidden=v!=='viewer';$('simPost').hidden=v!=='post';
  if(v==='setup')renderSetup();
  if(v==='viewer'){renderViewer();$('vSlot').append(hud);SIMV.peek=SIMV.tsel=null;vTrack();updField();if(SIM.back){SIM.back();SIM.back=null;vBoard();vTri();$('vFlash').textContent=g.flash}vLoop()}
  if(v==='post')renderPost();
@@ -1056,13 +1064,14 @@ function segBtns(name,cur,opts,extra=''){return`<div class="seg" role="group">${
 function sel(k,cur,opts){return`<select data-k="${k}">${Object.entries(opts).map(([v,l])=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
 function renderSetup(){
  const Y=SIM.you,steps=['Lineup','Game plan','Kickoff'];
- let h=SIM.season?`<p class="sub">${nm(0)} vs ${nm(1)} and ${nm(2)}${SIM.host==null?', neutral field':`, at ${nm(SIM.host)}`}</p>`:`<div class="row" style="margin-bottom:6px"><b>You coach</b>${TEAMS.map((t,i)=>`<button class="tab" data-s="you" data-v="${i}" aria-selected="${i===Y}" style="${i===Y?`background:${t.c};border-color:${t.c};color:#fff`:''}">${t.n}</button>`).join('')}<span class="mini">Week ${SIM.week}. Opponents: ${opps().map(nm).join(' and ')}.</span></div>`;
+ let h=SIM.season?`<p class="sub">${nm(0)} vs ${nm(1)} and ${nm(2)}${SIM.host==null?', neutral field':`, at ${nm(SIM.host)}`}</p>`:`<div class="row" style="margin-bottom:6px"><b>You coach</b>${teamSel('sm.0',SIM.ids[0],'Your team')}<span>against</span>${teamSel('sm.1',SIM.ids[1],'First opponent')}<span>and</span>${teamSel('sm.2',SIM.ids[2],'Second opponent')}<button class="morebtn" data-s="teams" data-v="sim">Edit teams and players</button></div>`;
  h+=`<nav aria-label="Setup progress"><ol class="stepper" style="--tc:${tc(Y)}">${steps.map((x,i)=>{const n=i+1,st=n<SIM.step?'done':n===SIM.step?'cur':'todo';return`<li class="${st}"><button data-s="step" data-v="${n}"${st==='cur'?' aria-current="step"':''}><span class="n">${st==='done'?'✓':n}</span><span class="l"><small>Step ${n} of 3</small>${x}</span></button></li>`}).join('')}</ol></nav>`;
  h+=[null,lineupHTML,planHTML,kickHTML][SIM.step]();
  $('simSetup').innerHTML=h;renderFoot();if(SIM.season)saveS()}
 function lineupOk(){const T=SIM.teams[SIM.you];return T.def6.length===6&&T.spo.length===3}
 function renderFoot(){const F=$('simFoot'),v=SIM.view,st=SIM.step,ses=SIM.season,T=ses?null:SIM.teams[SIM.you],Y=SIM.you;let info='',act='';
- if(ses)[info,act]=seasonFoot();
+ if(v==='teams')[info,act]=teamsFoot();
+ else if(ses)[info,act]=seasonFoot();
  else if(v==='setup'){const oop=SLOTS.filter(sl=>!offFits(T.ros.find(p=>p.id===T.dep[sl].s),sl)).length;
   if(st===1){info=`${nm(Y)} lineup${oop?` · <span class="warn">${oop} out of position on offense</span>`:' · everyone in position on offense'}`;act=`<button class="go dark" data-s="suggest">Reset to suggested lineup</button><button class="go" data-s="step" data-v="2">Next: Game plan</button>`}
   if(st===2){info='Game plan';act=`<button class="go dark" data-s="step" data-v="1">Back</button><button class="go dark" data-s="staff">Use my staff's plan</button><button class="go" data-s="step" data-v="3">Next: Kickoff</button>`}
@@ -1195,7 +1204,7 @@ const impOf=p=>g.imp[p.id]||{v:0,n:0,last:[],b:{}};
 const stCol=x=>x>=70?'#2f9e48':x>=45?'#e8a317':'#e04848',vCls=v=>v>0?'up':v<0?'dn':'',vTxt=v=>v?sgn(v):'0';
 const dots=q=>Array.from({length:5},(_,i)=>{const l=q.last[i-5+q.last.length];return`<i class="${!l?'':l.v>0?'u':l.v<0?'d':''}"${l?'':' style="opacity:.35"'}></i>`}).join('');
 const bdgs=q=>Object.entries(q.b).map(([b,n])=>`<span class="bdg" title="${BADGE[b]}">${n>1?n:''}${b}</span>`).join('');
-const lastN=p=>esc(p.n.split(' ').slice(1).join(' '));
+const lastN=p=>esc(p.n.split(' ').slice(1).join(' ')||p.n);
 /* u: the unit to show (the one that just played, or the one coming up); cr: credits from the play just run */
 function vTrack(u,cr){if(!$('vWhy'))return;const Y=trkT();$('hud').style.setProperty('--tc',tc(Y));$('trk').setAttribute('aria-label',`${nm(Y)}'s players`);u=u||unitNow();if(u!==SIMV.unit||Y!==SIMV.tteam){SIMV.unit=u;SIMV.tteam=Y;SIMV.peek=null}
  const su=SIMV.peek||u,men=unitMen(su),hit=new Map((cr||[]).map(c=>[c.p.id,c.v]));
@@ -1303,21 +1312,20 @@ function setUnitDepth(u,sl,w,id){const T=SIM.teams[SIM.you],L=UK[u].sl,dep=T[UK[
  T.def6=DSL.map(x=>by(T.ddep[x].s));T.spo=SSL.map(x=>by(T.sdep[x].s))}
 function findP(id){return SIM.teams[SIM.you].ros.find(p=>p.id===+id)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const a=b.dataset.s,v=b.dataset.v,t=b.dataset.t!=null?+b.dataset.t:null;
- if(seasonAct(a,v))return;
+ if(teamsAct(a,v)||seasonAct(a,v))return;
  if(a==='menu')return simShow('menu');
  if(a==='pbp'){leaveSeason();return simShow('pbp')}
- if(a==='sim'){leaveSeason();if(!SIM)newSim();return simShow(SIM.live&&g.plans&&g.phase!=='over'?'viewer':'setup')}
+ if(a==='sim'){leaveSeason();if(!SIM||(!SIM.live&&SIM.ids.join()!==LG.ex.join()))newSim();setSeats(SIM.teams);return simShow(SIM.live&&g.plans&&g.phase!=='over'?'viewer':'setup')}
  if(a==='ans')return answer(v);
  if(a==='resume'){$('vPrompt').innerHTML='';endAdjust();return vLoop()}
  if(a==='post')return simShow('post');
  if(a==='speed'){SIMV.speed=v;SIM.speed=v==='instant'?SIM.speed:v;if(SIM.season)saveS();vControls();if(v==='instant'){if(g.phase==='prompt')return answer(g.prompt.def);if(g.phase==='adjust')endAdjust();$('vPrompt').innerHTML=''}if(g.phase==='snap')vLoop();return}
  if(a==='involve'){SIM.involve=v;if(SIM.season)saveS();SIM.view==='viewer'?vControls():renderSetup();return}
  if(a==='again'){SIM.week++;SIM.live=false;SIM.step=1;restAll();return simShow('setup')}
- if(a==='newopp'){newSim();return simShow('setup')}
+ if(a==='newopp'){const y=SIM.ids[0],o=[...LG.teams.keys()].filter(i=>i!==y);RNG=Math.random;LG.ex=[y,...shuf(o).slice(0,2)];saveLG();newSim();return simShow('setup')}
  if(a==='kick')return kickoffSim();
  const P=curPlan();
  if(a==='step')SIM.step=+v;
- else if(a==='you'){SIM.you=+v;SIM.selChip=null;resetPrep();SIM.mine=newPlan()}
  else if(a==='staff')staffPlan();
  else if(a==='suggest'){suggestLineup(SIM.teams[SIM.you]);SIM.selChip=null}
  else if(a==='feat')SIM.teams[SIM.you].feat=v;
@@ -1332,7 +1340,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b
  else if(a==='speed0')SIM.speed=v;
  else return;
  if(SIM.view==='viewer'){if(g.phase==='adjust')showAdjust()}else renderSetup()});
-function onDial(e){const el=e.target.closest('[data-k]');if(!el||!SIM)return;const k=el.dataset.k,P=curPlan(),v=el.value;
+function onDial(e){const el=e.target.closest('[data-k]');if(!el)return;const k=el.dataset.k,v=el.value;
+ if(k.startsWith('ed.'))return edDial(k.slice(3),el,e.type);
+ if(k.startsWith('pbp.')||k.startsWith('sm.')){if(e.type==='change')pickSeat(k,+v);return}
+ if(!SIM)return;const P=curPlan();
  if(k==='spos'||k==='steam2'){if(e.type==='change'){k==='spos'?HUB.pos=v:HUB.team=+v;renderHub()}return}
  if(k==='pass'||k==='deep'){P[k]=+v/100;if(SIM.view==='setup'&&SIM.season&&e.type==='change')saveS();const o=$('o-'+k);if(o)o.textContent=k==='pass'?pc(P.pass)+' pass':pc(P.deep)+' of passes deep';return}
  if(e.type==='input')return;
@@ -1363,9 +1374,9 @@ document.addEventListener('input',onDial);document.addEventListener('change',onD
 
 /* ===== Season mode =====
    A season is S (saved after every change). A week's game runs in the same engine as the other modes: your team takes seat 0
-   and TEAMS is re-labelled for the three clubs on the field. LV is the game in progress: its decisions are saved as you make
+   and TEAMS is re-labelled for the three clubs on the field. LV is the game in progress: its three teams and its decisions are saved as you make
    them, and because every game has its own seed, replaying them brings back the exact spot you left. */
-const SKEY='tribowl.season.v1',LKEY='tribowl.season.live.v1',WEEKS=15;
+const GKEY='tribowl.league.v1',SKEY='tribowl.season.v1',LKEY='tribowl.season.live.v1',WEEKS=15;
 const BASE3=TEAMS.map(t=>({...t}));
 /* 15 weeks of 4 tri-games, 3 teams each, host first. Every pair meets 2 or 3 times, never in back-to-back weeks, and everyone hosts 5 */
 const SCHED='582401a6973b 6871b24593a0 5a7b38240691 41809a2736b5 47a062513b89 a6834b057291 a9381527406b 82a3614b5970 3509b217a846 567182ba0934 7b1038a64259 106793b2a854 35a980b17624 1435208ba796 9b4a51780623'.split(' ');
@@ -1376,18 +1387,38 @@ let S=null,LV=null,LVI=0,EXH=null,NL=null,ARM='',SAVEOK=true,LASTG=0;
 const HUB={tab:'week',cat:'imp',pos:'',po:false,team:0};
 function setSeats(L){TEAMS.forEach((t,i)=>{const s=L?L[i]:BASE3[i];t.n=s.city||s.n;t.c=s.c;t.a=s.ab||s.n});drawField()}
 function put(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));SAVEOK=true}catch(e){SAVEOK=false}}
-const packTeam=({city,nick,ab,c,cpu,ros,dep,ddep,sdep,feat})=>({city,nick,ab,c,cpu,ros,dep,ddep,sdep,feat});
-function saveS(){if(!S)return;if(SIM&&SIM.season&&SIM.mine){S.plan=SIM.mine;S.speed=SIM.speed;S.involve=SIM.involve}put(SKEY,{...S,teams:S.teams.map(packTeam)})}
-const saveLV=()=>put(LKEY,LV);
+const clone=x=>JSON.parse(JSON.stringify(x));
+/* ---- the league: one set of 12 teams that every mode plays with ----
+   LG.teams is the only place team and player details live, and the editors change it. Games never use those objects directly:
+   fresh() hands each mode its own copy, with the staff's lineup or the one you set. LG.base is the unedited original, for the
+   reset buttons. LG.ex is the last three teams picked for a single game. */
+let LG=null;const LGSEED=5;
+const packP=({id,n,num,pos,ab,rat,tags,cond})=>({id,n,num,pos,ab,rat,tags,cond}),packClub=({city,nick,ab,c,cpu,ros})=>clone({city,nick,ab,c,cpu,ros:ros.map(packP)});
+const lineupOf=({dep,ddep,sdep,feat})=>clone({dep,ddep,sdep,feat}),packTeam=T=>({...packClub(T),...lineupOf(T)});
+const saveLG=()=>put(GKEY,{v:1,base:LG.base,teams:LG.teams.map(packClub),ex:LG.ex});
 function hydrate(T){const by=id=>T.ros.find(p=>p.id===id);T.grade=spoGrade;T.def6=DSL.map(x=>by(T.ddep[x].s));T.spo=SSL.map(x=>by(T.sdep[x].s));return T}
-function loadS(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s||s.v!==1)return;s.teams.forEach(hydrate);s.teams.forEach(T=>T.ros.forEach(p=>{p.st=100;pid=Math.max(pid,p.id)}));S=s;
+function fresh(i,k=0,lu){const T=packTeam({...LG.teams[i],...(lu?lineupOf(lu):{})});T.ros.forEach(p=>{p.team=k;p.st=100});return hydrate(T)}
+const staffed=T=>{T.grade=spoGrade;suggestLineup(T);return T};
+function setLG(teams,base,ex){LG={teams:clone(teams).map(staffed),base,ex:ex||[0,1,2]};pid=Math.max(pid,...teams.flatMap(T=>T.ros.map(p=>p.id)))}
+function genTeams(seed){seedRng(seed);pid=0;const ci=shuf(CITY),ni=shuf(NICK),co=shuf(COLS),seen=new Set();
+ const L=co.map((c,i)=>{const T={...genTeam(0,clamp(gauss(0,2.5),-5,5)),city:ci[i][0],ab:ci[i][1],nick:ni[i],c,cpu:stylePlan(pickA(STYLES))};
+  for(const p of T.ros){while(seen.has(p.n))p.n=pickA(FIRST)+' '+pickA(LAST);seen.add(p.n)}return packClub(T)});RNG=Math.random;return L}
+/* a season saved before the league was shared carries its own teams, so those become the league */
+function loadLG(){const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},l=get(GKEY),s=get(SKEY);
+ try{if(l&&l.v===1&&l.teams.length===12)return setLG(l.teams,l.base,l.ex)}catch(e){}
+ const b=s&&s.v===1&&s.teams?s.teams.map(packClub):genTeams(LGSEED);setLG(b,b);saveLG()}
+/* an edit reaches the season and your Sim setup right away. A game already under way keeps the players it started with */
+function syncLG(ts){for(const t of ts){staffed(LG.teams[t]);if(S)S.teams[t]=fresh(t,0,t===S.you?S.teams[t]:null);
+  if(SIM&&!SIM.season)SIM.ids.forEach((i,k)=>{if(i===t){SIM.teams[k]=fresh(t,k,k?null:SIM.teams[0]);SIM.cpu[k]=SIM.teams[k].cpu}})}saveLG()}
+function saveS(){if(!S)return;if(SIM&&SIM.season&&SIM.mine){S.plan=SIM.mine;S.speed=SIM.speed;S.involve=SIM.involve}const{teams,...r}=S;put(SKEY,{...r,lu:lineupOf(teams[S.you])})}
+const saveLV=()=>put(LKEY,LV);
+function loadS(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(!s||s.v!==1)return;s.teams=LG.teams.map((_,i)=>fresh(i,0,i===s.you?s.lu||s.teams[i]:null));delete s.lu;S=s;HUB.team=s.you;
   const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l&&l.seed===S.seed&&l.w===S.week)LV=l}catch(e){S=null}}
-/* new league */
+/* new season */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function genLeague(){const seed=Math.floor(Math.random()*1e9);seedRng(seed);const ci=shuf(CITY),ni=shuf(NICK),co=shuf(COLS),perm=shuf([...Array(12).keys()]),off=Math.floor(rnd()*WEEKS);
- const teams=co.map((c,i)=>({...genTeam(0,clamp(gauss(0,2.5),-5,5)),city:ci[i][0],ab:ci[i][1],nick:ni[i],c,cpu:stylePlan(pickA(STYLES))}));
+function newSeason(){const seed=Math.floor(Math.random()*1e9);seedRng(seed);const perm=shuf([...Array(12).keys()]),off=Math.floor(rnd()*WEEKS);
  const sched=SCHED.map((_,w)=>[0,3,6,9].map(k=>[...SCHED[(w+off)%WEEKS].slice(k,k+3)].map(x=>perm[parseInt(x,12)])));
- return{v:1,seed,you:null,week:1,mode:'pbp',speed:'key',involve:'key',plan:newPlan({orders:['protect','chase','restSpo']}),planW:1,teams,sched,results:[],st:{},pst:{},seeds:null,fin:null}}
+ RNG=Math.random;return{v:1,seed,you:null,week:1,mode:'pbp',speed:'key',involve:'key',plan:newPlan({orders:['protect','chase','restSpo']}),planW:1,teams:null,sched,results:[],st:{},pst:{},seeds:null,fin:null}}
 /* standings */
 const rankOf=sc=>sc.map(x=>1+sc.filter(y=>y>x).length);
 const ptsOf=sc=>rankOf(sc).map((r,i,a)=>{const n=a.filter(x=>x===r).length;return[3,1,0].slice(r-1,r-1+n).reduce((x,y)=>x+y,0)/n});
@@ -1421,14 +1452,17 @@ function finishWeek(){const w=S.week;if(w>17||(SIM.week!==w))return;const my=myI
  if(w===16){const win=res.map(r=>r.t[r.pl.indexOf(1)]),run=S.seeds.find(t=>res.some(r=>r.pl[r.t.indexOf(t)]===2));S.fin=[...win,run].sort((a,b)=>S.seeds.indexOf(a)-S.seeds.indexOf(b))}
  saveS()}
 /* ---- playing your week ---- */
+/* new opponents: drop plan and lineup settings that named the old ones */
+function newOpps(P,T){if(P.tgt[0]==='f')P.tgt='smart';if(P.def[1]!==P.def[2])P.def={0:'bal',1:'bal',2:'bal'};if(P.post[1]!==P.post[2])P.post={0:'opp',1:'opp',2:'opp'};
+ for(const sl of SLOTS)if(T.dep[sl].use&&T.dep[sl].use[0]==='v')T.dep[sl].use=''}
 function buildWeek(){const my=myIdx(),gm=my>=0?weekGames(S.week)[my]:null,ids=gm?[S.you,...gm.t.filter(t=>t!==S.you)]:null;
- if(S.planW!==S.week){S.planW=S.week;const P=S.plan;if(P.tgt[0]==='f')P.tgt='smart';if(P.def[1]!==P.def[2])P.def={0:'bal',1:'bal',2:'bal'};if(P.post[1]!==P.post[2])P.post={0:'opp',1:'opp',2:'opp'};
-  const d=S.teams[S.you].dep;for(const sl of SLOTS)if(d[sl].use&&d[sl].use[0]==='v')d[sl].use=''}
+ if(S.planW!==S.week){S.planW=S.week;newOpps(S.plan,S.teams[S.you])}
+ const tm=LV&&LV.tm&&ids?LV.tm.map((T,k)=>{const{city,nick,ab,c}=S.teams[ids[k]];return hydrate({...clone(T),city,nick,ab,c})}):ids?ids.map(t=>S.teams[t]):[];
  SIM={season:true,you:0,ids,seed:my>=0?gseed(S.week,my):1,week:S.week,host:!gm||gm.h==null?null:ids.indexOf(gm.h),live:false,step:1,view:'hub',ltab:'off',mine:S.plan,speed:S.speed,involve:S.involve,prep:{scout:[0,0,0],inst:[]},
-  teams:ids?ids.map(t=>S.teams[t]):[],cpu:ids?ids.map(t=>S.teams[t].cpu):[]};
+  teams:tm,cpu:tm.map(T=>T.cpu)};
  SIM.teams.forEach((T,k)=>T.ros.forEach(p=>{p.team=k;p.st=100}));if(ids)setSeats(SIM.teams)}
 const liveSim=()=>SIM&&SIM.season&&SIM.live&&LV;
-function playWeek(){const resume=!!LV;if(!resume){LV={seed:S.seed,w:S.week,m:S.mode,plan:clonePlan(S.plan),n:0,w01:'',a:[],p:[]};saveS();if(S.mode!=='quick')saveLV()}LVI=0;
+function playWeek(){const resume=!!LV;if(!resume){LV={seed:S.seed,w:S.week,m:S.mode,plan:clonePlan(S.plan),n:0,w01:'',a:[],p:[],tm:S.mode==='quick'?null:SIM.teams.map(packTeam)};saveS();if(S.mode!=='quick')saveLV()}LVI=0;
  if(LV.m!=='pbp')return kickoffSim(resume);
  SIM.live=false;cfg={...SIMCFG,ctrl:['human','cpu','cpu']};restAll();seedRng(SIM.seed);SIMV.peek=SIMV.tsel=null;
  newGameCore(0,[],SIM.teams.map(teamCopy),[null,clonePlan(SIM.cpu[1]),clonePlan(SIM.cpu[2])],SIM.host);
@@ -1443,15 +1477,17 @@ function replaySim(){let i=0,j=0,k=0;const dr=[],nt=[];
 function simToPlayoffs(){const m=S.mode;S.mode='quick';while(S.week<=WEEKS){buildWeek();playWeek()}S.mode=m;saveS()}
 /* ---- screens ---- */
 function openSeason(){if(SIM&&!SIM.season){SIM.live=false;EXH=SIM}ARM='';
- if(!S){NL=NL||genLeague();SIM={season:true,view:'pick'};return simShow('pick')}
+ if(!S){NL=NL||newSeason();SIM={season:true,view:'pick'};return simShow('pick')}
  buildWeek();simShow('hub')}
-function leaveSeason(){if(SIM&&SIM.season){SIM=EXH;setSeats(null)}}
+function leaveSeason(){if(SIM&&SIM.season)SIM=EXH}
 const tName=t=>{const T=S.teams[t];return`<button class="tlk" data-s="team" data-v="${t}"><span class="dot" style="background:${T.c}"></span>${esc(T.city)}</button>${t===S.you?' <span class="you">You</span>':''}`};
 const ovr=T=>{const by=id=>T.ros.find(p=>p.id===id),o=avg(SLOTS.map(x=>by(T.dep[x].s)),p=>p.rat),d=avg(DSL.map(x=>by(T.ddep[x].s)),p=>p.rat);return{o:Math.round(o),d:Math.round(d),a:(o+d)/2}};
 const recTxt=q=>`${q.pl.join('-')}, ${fp(q.p)} pts`;
-function pickHTML(){const L=[...NL.teams.keys()].sort((a,b)=>ovr(NL.teams[b]).a-ovr(NL.teams[a]).a);
+const byStrength=()=>[...LG.teams.keys()].sort((a,b)=>ovr(LG.teams[b]).a-ovr(LG.teams[a]).a);
+function teamCard(i,act,x=''){const T=LG.teams[i],o=ovr(T),b=[...T.ros].sort((x,y)=>y.rat-x.rat)[0];return`<button class="tcard" data-s="${act}" data-v="${i}" ${x} style="--c:${T.c}"><span class="th">${esc(T.city)} <b>${esc(T.nick)}</b></span><span class="tb"><span class="num">${o.o}</span> Offense <span class="num">${o.d}</span> Defense<br><span class="mini">${esc(T.cpu.style)}. Best player: ${esc(b.n)}, ${b.pos} ${b.rat}</span></span></button>`}
+function pickHTML(){const L=byStrength();
  return`<h2>Pick your team</h2><p class="sub">Strongest first. Offense and Defense are the average ratings of the starters. A stronger team wins more often, and a weaker one is the harder season.</p>
- <div class="tgrid">${L.map(i=>{const T=NL.teams[i],o=ovr(T),b=[...T.ros].sort((x,y)=>y.rat-x.rat)[0];return`<button class="tcard" data-s="steam" data-v="${i}" aria-pressed="${NL.you===i}" style="--c:${T.c}"><span class="th">${esc(T.city)} <b>${esc(T.nick)}</b></span><span class="tb"><span class="num">${o.o}</span> Offense <span class="num">${o.d}</span> Defense<br><span class="mini">${esc(T.cpu.style)}. Best player: ${esc(b.n)}, ${b.pos} ${b.rat}</span></span></button>`}).join('')}</div>`}
+ <div class="tgrid">${L.map(i=>teamCard(i,'steam',`aria-pressed="${NL.you===i}"`)).join('')}</div>`}
 const MODEN={pbp:'Play by play',sim:'Watch the sim',quick:'Instant result'},MODED={pbp:'Call every snap yourself.',sim:'Your game plan runs it. Watch the key plays and make the big calls.',quick:'Your game plan runs it, and you go straight to the result.'};
 const modePick=()=>`${segBtns('smode',S.mode,MODEN)}<p class="mini">${MODED[S.mode]}</p>`;
 function gameBox(r){return`<div class="gbox${r.t.includes(S.you)?' me':''}">${[0,1,2].sort((a,b)=>r.pl[a]-r.pl[b]).map(i=>`<div class="gr"><span>${tName(r.t[i])}</span><span class="num">${r.s[i]}</span></div>`).join('')}${r.ot?'<div class="mini">Overtime</div>':''}</div>`}
@@ -1485,7 +1521,7 @@ function wkLine(w){const r=(S.results[w-1]||[]).find(x=>x.t.includes(S.you));if(
  const m=weekGames(w).find(x=>x.t.includes(S.you));return m?'You play '+m.t.filter(t=>t!==S.you).map(t=>esc(S.teams[t].city)).join(' and '):w===17&&!S.fin?'':'You’re not in this one'}
 function teamHTML(){const t=HUB.team,T=S.teams[t],o=ovr(T),R=standings(),q=R.find(x=>x.t===t),start=new Set([...SLOTS.map(x=>T.dep[x].s),...DSL.map(x=>T.ddep[x].s)]),sp=new Set(SSL.map(x=>T.sdep[x].s));
  const gs=S.results.flatMap((rs,w)=>rs.filter(r=>r.t.includes(t)).map(r=>({r,w:w+1})));
- return`<div class="row" style="margin-bottom:12px"><label>Team <select data-k="steam2">${R.map(x=>x.t).map(i=>`<option value="${i}"${i===t?' selected':''}>${esc(S.teams[i].city)} ${esc(S.teams[i].nick)}</option>`).join('')}</select></label></div>
+ return`<div class="row" style="margin-bottom:12px"><label>Team <select data-k="steam2">${R.map(x=>x.t).map(i=>`<option value="${i}"${i===t?' selected':''}>${esc(S.teams[i].city)} ${esc(S.teams[i].nick)}</option>`).join('')}</select></label><button class="morebtn" data-s="teams" data-v="season:${t}">Edit this team</button></div>
  <div class="card"><div class="bandhd" style="background:${T.c}"><h3 style="margin:0">${esc(T.city)} ${esc(T.nick)}</h3><span>${ord3(R.indexOf(q)+1)} place, ${recTxt(q)}</span></div><p>Offense ${o.o}, defense ${o.d}.${t===S.you?'':` Style: ${esc(T.cpu.style)}.`}</p>
  ${gs.length?`<h3>Results</h3><ul class="plain mini">${gs.map(({r,w})=>{const i=r.t.indexOf(t);return`<li><b>${weekName(w)}:</b> ${ord3(r.pl[i])}, ${r.s[i]} points vs ${r.t.filter(x=>x!==t).map(x=>esc(S.teams[x].city)+' '+r.s[r.t.indexOf(x)]).join(' and ')}</li>`}).join('')}</ul>`:''}</div>
  <div class="card" style="margin-top:16px"><h3>Roster</h3><div class="scroll"><table class="wide st"><thead><tr><th>Player</th><th>Rating</th><th>Impact</th><th>Games</th><th>Role</th></tr></thead><tbody>${T.ros.map(p=>{const s=S.st[p.id];return`<tr><td class="wrapc">#${p.num} ${esc(p.n)} <span class="mini">${p.pos}</span> ${tagPills(p)}</td><td class="num">${p.rat}</td><td class="num ${s?vCls(s.v):''}">${s?vTxt(s.v):'–'}</td><td>${s?s.g:0}</td><td class="mini">${[start.has(p.id)||['K','KR'].includes(p.pos)?'Starter':'Backup',sp.has(p.id)?'Spoiler':''].filter(Boolean).join(', ')}</td></tr>`}).join('')}</tbody></table></div></div>`}
@@ -1494,9 +1530,9 @@ function renderHub(){const Y=S.teams[S.you];
  $('simHub').innerHTML=`<p class="sub">${esc(Y.city)} ${esc(Y.nick)}</p>${SAVEOK?'':'<p class="warn">This browser isn’t letting the game save, so this season will be lost when you close the page.</p>'}
  <div class="tabs" role="tablist">${Object.entries(HTABS).map(([k,l])=>`<button class="tab" role="tab" data-s="htab" data-v="${k}" aria-selected="${HUB.tab===k}">${l}</button>`).join('')}</div>
  ${{week:weekHTML,stand:()=>`<div class="card"><h3>Standings</h3>${standTable(true)}<p class="mini">3 points for 1st, 1 for 2nd. Teams that tie in a game split the points for the places they share. The line marks the six playoff spots. Season ties are broken by 1st-place finishes, then finishing order in games the tied teams shared, then points scored minus points allowed.</p></div>${S.seeds?`<div style="margin-top:16px">${bracketHTML()}</div>`:''}`,stats:statsHTML,sched:schedHTML,team:teamHTML}[HUB.tab]()}
- ${HUB.tab==='week'&&S.week<=17?`<p style="margin-top:20px"><button class="morebtn" data-s="reset">${ARM==='reset'?'Tap again to delete this season and pick a new team':'Start over with a new league'}</button></p>`:''}`;renderFoot()}
+ ${HUB.tab==='week'&&S.week<=17?`<p style="margin-top:20px"><button class="morebtn" data-s="reset">${ARM==='reset'?'Tap again to delete this season and pick a new team':'Start a new season'}</button></p>`:''}`;renderFoot()}
 function seasonFoot(){const v=SIM.view,w=S&&S.week;
- if(v==='pick')return[NL.you==null?'Choose a team to start':`You coach ${esc(NL.teams[NL.you].city)}`,`<button class="go dark" data-s="reroll">Different league</button><button class="go" data-s="begin" ${NL.you==null?'disabled':''}>Start the season</button>`];
+ if(v==='pick')return[NL.you==null?'Choose a team to start':`You coach ${esc(LG.teams[NL.you].city)}`,`<button class="go dark" data-s="teams" data-v="season">Edit teams</button><button class="go" data-s="begin" ${NL.you==null?'disabled':''}>Start the season</button>`];
  if(v==='post')return[`${weekName(SIM.week)} is in the books`,`<button class="go" data-s="season">${SIM.week===17?'See the final result':'See the rest of the league'}</button>`];
  const kick=LV?`Resume ${w===17?weekName(w):weekName(w).toLowerCase()}`:S.mode==='quick'?'Sim '+(w===17?weekName(w):weekName(w).toLowerCase()):'Kick off';
  if(v==='setup'){const st=SIM.step,T=SIM.teams[0],oop=SLOTS.filter(sl=>!offFits(T.ros.find(p=>p.id===T.dep[sl].s),sl)).length,bk=`<button class="go dark" data-s="${st===1?'season':'step'}" data-v="${st-1}">Back</button>`;
@@ -1513,8 +1549,7 @@ function seasonAct(a,v){const arm=ARM;ARM='';
  if(!SIM||!SIM.season)return false;
  const hub=()=>{renderHub();return true};
  if(a==='steam'){NL.you=+v;renderPick();return true}
- if(a==='reroll'){NL=genLeague();renderPick();return true}
- if(a==='begin'){S=NL;NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
+ if(a==='begin'){S=NL;S.teams=LG.teams.map((_,i)=>fresh(i));NL=null;LV=null;LASTG=0;saveLV();HUB.tab='week';HUB.team=S.you;buildWeek();saveS();simShow('hub');return true}
  if(a==='reset'&&arm!=='reset'){ARM='reset';return hub()}
  if(a==='anew'||a==='reset'){S=null;LV=null;saveLV();put(SKEY,null);NL=null;openSeason();return true}
  if(a==='htab'){HUB.tab=v;return hub()}
@@ -1531,7 +1566,82 @@ function seasonAct(a,v){const arm=ARM;ARM='';
 function renderPick(){$('simHub').innerHTML=pickHTML();renderFoot()}
 function renderMenu(){const q=S&&S.teams[S.you];$('mSeason').innerHTML=S?`<b>Continue your season</b><span>${esc(q.city)} ${esc(q.nick)}. ${S.week>17?'Season complete':weekName(S.week)+(S.week<=WEEKS?` of ${WEEKS}`:'')}${LV?', game in progress':''}.</span>`:`<b>Play a season</b><span>Pick one of 12 teams. Play or sim a game a week for 15 weeks, and finish in the top six to chase the Tri-Bowl.</span>`}
 
-drawField();newGame();loadS();simShow('menu');
+/* ===== Team pickers and editors ===== */
+function teamSel(k,cur,lbl){return`<select data-k="${k}" aria-label="${lbl}">${teamOpts(cur)}</select>`}
+const teamOpts=cur=>LG.teams.map((T,i)=>({T,i})).sort((a,b)=>a.T.city<b.T.city?-1:1).map(({T,i})=>`<option value="${i}"${i===cur?' selected':''}>${esc(T.city)} ${esc(T.nick)}</option>`).join('');
+function fillSeats(){LG.ex.forEach((t,i)=>{$('s'+i).innerHTML=teamOpts(t)})}
+/* single games: picking a team that already has a seat swaps the two */
+function pickSeat(k,t){const[m,i]=k.split('.'),ex=[...LG.ex],j=ex.indexOf(t);if(j>=0)ex[j]=ex[+i];ex[+i]=t;LG.ex=ex;saveLG();
+ if(m==='sm'){newSim();renderSetup();const q=document.querySelector(`[data-k="${k}"]`);if(q)q.focus();return}
+ fillSeats();if(!g.touched||g.phase==='over')newGame()}
+const ABN={STR:'Strength',DEX:'Dexterity',CON:'Constitution',INT:'Intelligence',WIS:'Wisdom',CHA:'Charisma',LCK:'Luck'},MAXTAGS=3;
+const ED={t:null,p:null,back:'menu',arm:''};
+const edT=()=>LG.teams[ED.t],edP=()=>edT().ros.find(p=>p.id===ED.p),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const baseP=()=>LG.base[ED.t].ros.find(p=>p.id===ED.p);
+/* names go into the play-by-play text, so leave out characters that mean something in HTML */
+const clean=(v,n)=>v.replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,n).trim();
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+/* white text sits on team colors, so darken any color that is too light to read it on */
+function inkSafe(c){let q=rgb(c);const lum=q=>{const[a,b,d]=q.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return.2126*a+.7152*b+.0722*d};
+ while(1.05/(lum(q)+.05)<3.2)q=q.map(x=>Math.floor(x*.95));return'#'+q.map(x=>x.toString(16).padStart(2,'0')).join('')}
+const nearCol=(c,t)=>LG.teams.find((T,i)=>i!==t&&Math.hypot(...rgb(c).map((x,k)=>x-rgb(T.c)[k]))<45);
+function edHead(){const T=edT(),p=ED.p!=null&&edP(),o=ovr(T);
+ return p?`<div class="bandhd" style="background:${T.c}"><b>#${p.num} ${esc(p.n)}</b><span>${p.pos}, ${esc(T.city)}</span></div><p><span class="num grade">${p.rat}</span> rating, worth ${sgn(pmod(p))} on his rolls. ${esc(T.city)}: offense ${o.o}, defense ${o.d}.</p>`
+  :`<div class="bandhd" style="background:${T.c}"><b>${esc(T.city)} ${esc(T.nick)}</b><span>${esc(T.ab)}</span></div><p>Offense ${o.o}, defense ${o.d}.</p>`}
+const colNote=()=>{const T=edT(),q=nearCol(T.c,ED.t);return q?`Close to ${esc(q.city)}’s color, so the two may be hard to tell apart on the field.`:'Used on the field, the scoreboard and player cards. Very light colors are darkened so white text stays readable.'};
+const fld=(k,l,v,x='',note='')=>`<label class="fl">${l}<input class="inp" data-k="ed.${k}" value="${esc(v)}" autocomplete="off" ${x}><span class="mini" id="edn-${k}">${note}</span></label>`;
+const styleTxt=P=>`About ${pc(P.pass)} passes. ${DEFN[P.def[0]]} on defense. ${POSN[P.post[0]]} as the Spoiler. Used whenever the computer coaches this team.`;
+function teamEdHTML(){const T=edT();
+ return`<div id="edHead">${edHead()}</div><div class="g2"><div class="card"><h3>Team</h3><div class="f2">${fld('city','City',T.city,'maxlength="14"')}${fld('nick','Nickname',T.nick,'maxlength="16"')}${fld('ab','Short name',T.ab,'maxlength="4"','2 to 4 letters, shown in the end zone.')}</div>
+ <div class="fl"><span>Color</span><div class="sws">${COLS.map(c=>`<button class="sw" data-s="edcol" data-v="${c}" style="background:${c}" aria-pressed="${T.c===c}" aria-label="Color ${c}"></button>`).join('')}<input type="color" data-k="ed.c" value="${T.c}" aria-label="Any other color"></div><span class="mini" id="edn-c">${colNote()}</span></div>
+ <label class="fl">Coaching style<select data-k="ed.style">${STYLES.map(x=>`<option${x.name===T.cpu.style?' selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="mini" id="edn-style">${styleTxt(T.cpu)}</span></label></div>
+ <div class="card"><h3>Players</h3><p class="mini">Choose a player to edit him.</p><div class="scroll"><table class="wide st"><thead><tr><th>Player</th><th>Pos</th><th>Rating</th></tr></thead><tbody>${T.ros.map(p=>`<tr><td class="wrapc"><button class="tlk" data-s="edplayer" data-v="${p.id}">#${p.num} ${esc(p.n)}</button> ${tagPills(p)}</td><td>${p.pos}</td><td class="num">${p.rat}</td></tr>`).join('')}</tbody></table></div></div></div>`}
+function playerEdHTML(){const p=edP(),tags=[...new Set([...TAGS[p.pos],'Clutch','Kingmaker',...p.tags])],conds=['In a Funk',...(p.pos==='QB'?['Rattled']:[]),'Nagging Hamstring'];
+ const pick=(a,t,on,off)=>`<button class="pick" data-s="${a}" data-v="${esc(t)}" aria-pressed="${on}" ${off?'disabled':''}><b>${esc(t)}</b><span class="mini">${esc(TAG[t].d)}</span></button>`;
+ return`<div id="edHead">${edHead()}</div><div class="g2"><div class="card"><h3>Player</h3><div class="f2">${fld('name','Name',p.n,'maxlength="24"')}${fld('num','Number',p.num,'type="number" min="0" max="99" inputmode="numeric"')}</div>
+ <label class="fl"><span>Rating: <output id="edo-rat">${p.rat}</output></span><input type="range" min="35" max="97" value="${p.rat}" data-k="ed.rat"><span class="mini">How good he is at his position. Every 5 points is worth +1 on his rolls.</span></label>
+ <h3 style="margin-top:16px">Abilities</h3><p class="mini">3 to 20, and 10 is average. The bonus is added to rolls that use that ability.</p><div class="abs">${AB.map(k=>`<label>${ABN[k]}<input class="inp" type="number" min="3" max="20" inputmode="numeric" value="${p.ab[k]}" data-k="ed.ab.${k}"><span class="mini" id="edn-ab.${k}">${abNote(p,k)}</span></label>`).join('')}</div></div>
+ <div class="card"><h3>Tags: ${p.tags.length} of ${MAXTAGS}</h3><div class="picks">${tags.map(t=>pick('edtag',t,p.tags.includes(t),!p.tags.includes(t)&&p.tags.length>=MAXTAGS)).join('')}</div>
+ <h3 style="margin-top:16px">Condition</h3><p class="mini">${p.cond.length?'This stays until you clear it.':'He’s healthy.'}</p><div class="picks">${conds.map(t=>pick('edcond',t,p.cond.includes(t))).join('')}</div></div></div>`}
+const abNote=(p,k)=>k==='LCK'?(critAt(p)<20?`Crits on ${critAt(p)} to 20`:p.ab.LCK<=7?'Must confirm crits':'Crits on 20'):`${sgn(mod(p.ab[k]))} bonus`;
+function renderTeams(){const live=S&&S.week<=17;
+ $('simHub').innerHTML=(SAVEOK?'':'<p class="warn">This browser isn’t letting the game save, so your edits will be lost when you close the page.</p>')+(ED.t==null?`<p class="sub">These 12 teams play in every mode. Choose one to edit it or its players.${live?' Your season uses them too: edits count from its next game.':''}</p><div class="tgrid">${byStrength().map(i=>teamCard(i,'edteam')).join('')}</div>`:ED.p==null?teamEdHTML():playerEdHTML());renderFoot()}
+function teamsFoot(){const n=ED.arm,done={menu:'Done',season:'Back to the season',sim:'Back to Sim'}[ED.back],b=(w,l,ask,on)=>`<button class="go dark" data-s="edreset" data-v="${w}" ${on?'':'disabled'}>${n===w?ask:l}</button>`;
+ if(ED.t==null){const ch=!same(LG.teams.map(packClub),LG.base);return[S?'To get all-new teams, delete or finish your season first.':'Edits save in this browser as you make them',b('new','All-new random teams','Tap again to replace all 12',!S)+b('all','Undo all edits','Tap again to undo every edit',ch)+`<button class="go" data-s="${ED.back}">${done}</button>`]}
+ const inf='Changes save as you make them';
+ if(ED.p==null)return[inf,b('team','Undo team edits','Tap again to undo',!same(packClub(edT()),LG.base[ED.t]))+`<button class="go dark" data-s="edteam" data-v="">All teams</button><button class="go" data-s="${ED.back}">${done}</button>`];
+ return[inf,b('player','Undo player edits','Tap again to undo',!same(packP(edP()),baseP()))+`<button class="go" data-s="edplayer" data-v="">Back to ${esc(edT().city)}</button>`]}
+/* editor buttons; returns true when it handled the click */
+function teamsAct(a,v){const arm=ED.arm,top=()=>{renderTeams();window.scrollTo(0,0);return true};if(!/^(teams|ed)/.test(a))return false;ED.arm='';
+ if(a==='teams'){const[b,t]=v.split(':');ED.back=b;ED.t=t==null?null:+t;ED.p=null;leaveSeason();if(!SIM)newSim();simShow('teams');return true}
+ if(a==='edteam'){ED.t=v===''?null:+v;ED.p=null;return top()}
+ if(a==='edplayer'){ED.p=v===''?null:+v;return top()}
+ if(a==='edreset'){if(arm!==v){ED.arm=v;renderFoot();const q=document.querySelector(`[data-s=edreset][data-v=${v}]`);if(q)q.focus();return true}
+  if(v==='new'){if(S)return true;const b=genTeams(Math.floor(Math.random()*1e9));setLG(b,b,LG.ex);saveLG();SIM=null;newSim();SIM.view='teams'}
+  else if(v==='all'){LG.teams=clone(LG.base);syncLG([...LG.teams.keys()])}
+  else if(v==='team'){LG.teams[ED.t]=clone(LG.base[ED.t]);syncLG([ED.t])}
+  else{const R=edT().ros,b=clone(baseP()),o=R.find(p=>p.id!==b.id&&p.num===b.num);if(o)b.num=edP().num;R[R.findIndex(p=>p.id===b.id)]=b;syncLG([ED.t])}
+  renderTeams();return true}
+ if(a==='edcol')edT().c=v;
+ else{const p=edP(),L=a==='edtag'?p.tags:p.cond,i=L.indexOf(v);if(i>=0)L.splice(i,1);else if(a==='edcond'||L.length<MAXTAGS)L.push(v)}
+ syncLG([ED.t]);renderTeams();const q=[...document.querySelectorAll(`[data-s=${a}]`)].find(x=>x.dataset.v===v);if(q)q.focus({preventScroll:true});return true}
+/* editor fields. They update in place, so moving to the next field never loses your spot */
+function edDial(k,el,type){const T=edT(),p=ED.p!=null?edP():null,v=el.value;
+ if(k==='rat')$('edo-rat').textContent=v;if(type!=='change')return;ED.arm='';
+ const say=(m,bad)=>{const n=$('edn-'+k);if(n){n.textContent=m;n.classList.toggle('warn',!!bad)}},back=(x,m)=>{el.value=x;say(m,true)};
+ const whole=(lo,hi)=>v.trim()!==''&&Number.isFinite(+v)?clamp(Math.round(+v),lo,hi):null;
+ if(k==='city'||k==='nick'){const x=clean(v,k==='city'?14:16);if(!x)return back(T[k],'This can’t be blank.');
+  if(k==='city'&&LG.teams.some((q,i)=>i!==ED.t&&q.city.toLowerCase()===x.toLowerCase()))return back(T[k],`There’s already a team in ${x}.`);T[k]=x;el.value=x;say('')}
+ else if(k==='ab'){const x=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(x.length<2)return back(T.ab,'Use 2 to 4 letters.');T.ab=x;el.value=x;say('2 to 4 letters, shown in the end zone.')}
+ else if(k==='c'){T.c=el.value=inkSafe(v);document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===T.c));say(colNote())}
+ else if(k==='style'){RNG=Math.random;T.cpu=stylePlan(STYLES.find(x=>x.name===v));say(styleTxt(T.cpu))}
+ else if(k==='name'){const x=clean(v,24);if(!x)return back(p.n,'This can’t be blank.');p.n=x;el.value=x;say('')}
+ else if(k==='num'){const x=whole(0,99);if(x==null)return back(p.num,'Use a number from 0 to 99.');const o=T.ros.find(q=>q!==p&&q.num===x);if(o)return back(p.num,`${o.n} already wears #${x}.`);p.num=x;el.value=x;say('')}
+ else if(k==='rat')p.rat=whole(35,97);
+ else if(k.startsWith('ab.')){const q=k.slice(3),x=whole(3,20);if(x==null){el.value=p.ab[q];return}p.ab[q]=x;el.value=x;say(abNote(p,q))}
+ syncLG([ED.t]);$('edHead').innerHTML=edHead();renderFoot()}
+
+loadLG();newGame();loadS();simShow('menu');
 }
 </script>
 </body>
